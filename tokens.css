@@ -1,0 +1,486 @@
+/* ================================================================
+   ⚠ DROPLOFT-REVIEW · 2026-04-30  (PLAN-2026-04-30.md status block)
+   ----------------------------------------------------------------
+   Resolved this round:
+     §1.3 TYPOGRAPHY — Inter only. Both Satoshi + Source Serif 4 +
+          JetBrains Mono webfonts dropped; --font-sans → Inter;
+          --font-serif → alias of --font-sans (safety net, sweep
+          in follow-up); --font-mono → system mono stack only,
+          consumed only by literal code blocks (option B).
+     §3.4 CODE TOKENS — added --code-ok / --code-string / --code-key
+          for terminal/code-mock syntax (developers.html only today;
+          reusable system-wide).
+
+   Still open (PLAN §1.1/§1.2 — eyedropper verification needed):
+     §1.1 SUBSTRATE — neutrals may shift slightly warmer. Estimates
+          stand below as comments; do not commit without sampling
+          from the source dashboard mockup.
+     §1.2 VIZ-SOFT — six pastel card-top tints likely change; see
+          per-token TODO[WV-TOKENS-05] below for estimates.
+
+   Per-page TODO markers carry IDs `WV-INDEX-…` / `WV-PROD-…` etc.
+   ================================================================ */
+
+/* ================================================================
+   Droploft · Release tokens
+   ----------------------------------------------------------------
+   Source of truth: extracted from stage-a.droploft.ai's actual
+   compiled CSS (light mode) on 2026-04-29.
+
+   Palette intent — warm-paper neutrals + deep forest green brand
+   (#1f3c1d) + ochre/ember earth-tone accents. NO blue. NO cyan.
+   The earlier "design-as-concept" verdigris teal (#1e7d70) is
+   retired in favour of the deeper forest green.
+
+   Type stack — release v1 is sans-first.  Satoshi (sans) carries
+   all display + body + UI; JetBrains Mono carries eyebrow / code.
+   Source Serif 4 still imported as `--font-serif` so individual
+   pages can opt-in for an editorial moment, but no release v1
+   page uses it by default.  Loaded from Fontshare + Google Fonts.
+
+   This file is consumed by every page under /release.
+   ================================================================ */
+
+/* RESOLVED[WV-TOKENS-01] · 2026-04-30 · Inter only (PLAN §1.3 + §3 decision ①).
+   Both Satoshi and Source Serif 4 + JetBrains Mono webfonts dropped.
+   Mono (option B) keeps a system stack via --font-mono, which is consumed only
+   by literal code blocks (developers.html .term-line + .code-mock-body, .feat-card
+   code). All decorative mono uses (eyebrows, badges, tag rows) sweep to --font-sans
+   in this same round. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..900;1,300..900&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap');
+/* Cabinet Grotesk — brand wordmark font (R20.3 · 2026-05-12).
+   Free + commercial use from Indian Type Foundry via Fontshare.
+   Used only for the brand wordmark "Droploft" (--font-brand);
+   body / UI / headings stay on Inter (--font-sans) and Playfair
+   (--font-display). Three-scenario typography system:
+     Scenario 1 (mark + signature) → Cabinet Grotesk 17/600/-0.02em
+     Scenario 2 (mark only)        → n/a
+     Scenario 3 (signature only)   → Cabinet Grotesk 24-120px,
+                                      600 default, 700 if >60px,
+                                      -0.02em default, -0.03em if >60px */
+@import url('https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,600,700,800&display=swap');
+
+:root {
+  /* ── NEUTRALS — warm paper ───────────────────────────────── */
+  /* TODO[WV-TOKENS-02] P1 · substrate · PLAN §1.1
+     Dashboard mockup shows a slightly warmer cream. Sample exact
+     hex from the source mockup file. Estimates:
+       --bg              #f4eee0  (was #f8f8f5)
+       --bg-elevated     #fbf7ec  (was #fdfcf9)
+       --chrome-bg       #ebe5d4  (was #efede6)
+     Do NOT commit estimates without eyedropper verification. */
+  --bg:               #f8f8f5;
+  --bg-elevated:      #fdfcf9;
+  --surface:          #ffffff;
+  --chrome-bg:        #efede6;
+  --sidebar-bg:       #f8f8f5;
+  --hover:            #efede6;
+  --hover-strong:     #e4dfcf;
+  --code-bg:          #f0ecdd;
+
+  /* ── BORDERS ─────────────────────────────────────────────── */
+  /* TODO[WV-TOKENS-03] P1 · borders track the new bg shift · PLAN §1.1
+     Estimates:  --border #e4dec9 · --border-subtle #ede7d4 */
+  --border:           #e6e2d5;
+  --border-subtle:    #eeebe0;
+  --border-hover:     #d6d3cc;
+
+  /* ── TEXT ────────────────────────────────────────────────── */
+  /* TODO[WV-TOKENS-04] P1 · text-2 slightly cooler-warm gray · PLAN §1.1
+     Estimate:  --text-2 #6e6857 (was #6f6a5e). --text and --text-3 OK. */
+  --text:             #1a1a16;
+  --text-2:           #6f6a5e;
+  --text-3:           #a69f91;
+
+  /* ── BRAND — deep forest green ───────────────────────────── */
+  --accent:           #1f3c1d;
+  --accent-hover:     #2a4b3b;
+  --accent-text:      #28503c;
+  --accent-bg:        #e5ece4;
+
+  /* ── BRAND MARK · 3-forest palette (R22 · 2026-05-12) ────────
+     For the 2-element filled brand mark (platform + drop) — Cohere
+     influence (multi-pebble + color contrast). Three forest tones
+     within the existing green family:
+       Deep  → maximum anchor / standalone wordmark backing
+       Brand → main forest (= --accent, the canonical brand color)
+       Sage  → softer, "lit content" / drop fill
+     Used by .woven-mark via --mark-platform-color + --mark-drop-color
+     in components.css. All within forest family — no hue drift. */
+  --forest-deep:      #0e1f0d;
+  --forest-brand:     #1f3c1d;   /* alias of --accent */
+  --forest-sage:      #7a9272;
+  --accent-light:     #efede6;
+  --accent-border:    #d6d3cc;
+  --accent-ring:      #1f3c1d2e;
+
+  /* Grove — alias of accent, used for sidebar/active states */
+  --grove:            #1f3c1d;
+  --grove-hover:      #2a4b3b;
+  --grove-text:       #28503c;
+  --grove-bg:         #e5ece4;
+
+  /* ── EARTH-TONE ACCENTS ──────────────────────────────────── */
+  --ochre:            #b89560;
+  --ochre-text:       #8a6d3f;
+  --ochre-bg:         #f2ead4;
+
+  /* DEPRECATED · the ember/orange family is BANNED in release v1
+     (see RELEASE-CANON §8.1).  Tokens kept as forest-green
+     aliases so any legacy `var(--ember-*)` usage renders brand
+     green instead of orange.  Do not redefine these. */
+  --ember:            var(--accent);            /* was #b85433 */
+  --ember-text:       var(--accent-text);       /* was #a04a2c — banned */
+  --ember-bg:         var(--accent-bg);         /* was #f5e5db */
+
+  /* ── STATUS ──────────────────────────────────────────────── */
+  --success:          #059669;
+  --success-bg:       #05966914;
+  --warn:             var(--ochre);
+  --warn-bg:          var(--ochre-bg);
+  --danger:           #b91c1c;
+  --danger-bg:        #b91c1c14;
+  /* Note: stage-a's CSS keeps a single `--info: #2563eb` token only
+     used for blue link-info chrome; we don't expose it in release v1. */
+
+  /* ── HIGHLIGHT ───────────────────────────────────────────── */
+  --hl:               var(--accent);
+  --hl-light:         var(--accent-bg);
+  --hl-border:        #1f3c1d2e;
+
+  /* ── VIZ PALETTE — 6 categorical document-identity hues.
+     Sourced from the Figma dashboard mockup's card-top bands
+     (the 6 distinct tints over warm cream).  Used for: data-point
+     dots in the parametric grid, card-band fills via --viz-N-soft,
+     category badges.
+
+     IMPORTANT: these are NOT chrome / text / button colours.  For
+     brand chrome (buttons, italic emphasis, links) always use
+     --accent / --accent-text (forest).  See RELEASE-CANON §8.1
+     for the exemption that allows muted slate (`--viz-4`) as a
+     data-id only — chrome blue remains banned. */
+  --viz-1:            #1f3c1d;   /* deep forest (brand)         */
+  --viz-2:            #547c32;   /* mid-forest / olive bright   */
+  --viz-3:            #a88744;   /* saffron beige               */
+  --viz-4:            #32587c;   /* slate-blue (data-id only)   */
+  --viz-5:            #49327c;   /* iris purple                 */
+  --viz-6:            #54733b;   /* olive                       */
+
+  /* RESOLVED[WV-TOKENS-05] · 2026-04-30 · 8-color palette · PLAN §C-Color
+     Extended from 6 → 8 hues to match dashboard-mockup card-top tints
+     (the 8-9 distinct pastel cards in the doc-cards mockup). viz-7
+     (madder) and viz-8 (slate-dust) are data-id ONLY (same exemption as
+     viz-4): card-top fills, particle dots, category badges. NEVER chrome.
+     See RELEASE-CANON §8.1 for the data-id exemption rules. */
+
+  --viz-7:            #b8452f;   /* madder red (data-id only)   */
+  --viz-8:            #3c5058;   /* slate dust (data-id only)   */
+
+  /* Soft tints — ~16-26% alpha hue baked over warm cream.
+     These approximate the rgba(...) band fills in the Figma mockup.
+     Use as background for category bands, badge fills.
+     Topic mapping (RELEASE-CANON §3 viz semantics):
+       1 forest   2 olive-bright   3 saffron   4 slate
+       5 iris     6 olive          7 madder    8 slate-dust */
+  --viz-1-soft:       #e5ece4;   /* forest tint    — sage       */
+  --viz-2-soft:       #e8eedd;   /* olive-bright   — pale lime  */
+  --viz-3-soft:       #efe7d5;   /* saffron        — cream      */
+  --viz-4-soft:       #dbe1e8;   /* slate          — fog blue   */
+  --viz-5-soft:       #e1dcec;   /* iris           — lavender   */
+  --viz-6-soft:       #e6ebdc;   /* olive          — moss       */
+  --viz-7-soft:       #f5e4de;   /* madder         — peach      */
+  --viz-8-soft:       #dee3e5;   /* slate-dust     — gray fog   */
+
+  /* ── CODE BLOCK SYNTAX — for terminal mocks + code samples.
+     Resolves WV-DEV-01a/01b (PLAN §3.4 decision A · 2026-04-30).
+     These are visual-system tokens, not chrome — they sit in the
+     warm-pastel palette range that matches the new viz tints, and
+     belong in the design system rather than as a CANON exemption.
+     Currently consumed only by developers.html (.term-line.* +
+     .code-mock-body .l-*). Future code blocks (changelog, blog,
+     real <pre><code>) should reuse these instead of inlining hex. */
+  --code-ok:          #8fbda1;   /* sage · success / output / ✓ / →   */
+  --code-string:      #c4d3a8;   /* lime cream · strings / URLs / args */
+  --code-key:         #d6c79e;   /* saffron · keys / numbers / literals */
+
+  /* ── SHADOWS — stage-a values, warm-tinted ───────────────── */
+  --shadow-xs:        0 1px 2px #1c19170a;
+  --shadow-sm:        0 1px 3px #1c19170f, 0 1px 2px #1c19170a;
+  --shadow-md:        0 4px 12px #1c19170f, 0 2px 4px #1c19170a;
+  --shadow-lg:        0 12px 32px #1c191714, 0 4px 12px #1c19170a;
+  --shadow-xl:        0 24px 60px #1c19171f, 0 8px 24px #1c19170f;
+
+  /* ── RADIUS ──────────────────────────────────────────────── */
+  --radius-sm:        6px;
+  --radius-md:        8px;
+  --radius-lg:        12px;
+  --radius-xl:        16px;
+  --radius-2xl:       20px;
+  --radius-full:      9999px;
+
+  /* ── SPACING — 4-based ───────────────────────────────────── */
+  --space-px:         1px;
+  --space-1:          4px;
+  --space-2:          8px;
+  --space-3:          12px;
+  --space-4:          16px;
+  --space-5:          20px;
+  --space-6:          24px;
+  --space-7:          28px;
+  --space-8:          32px;
+  --space-10:         40px;
+  --space-12:         48px;
+  --space-14:         56px;
+  --space-16:         64px;
+  --space-20:         80px;
+  --space-24:         96px;
+
+  /* ── MOTION ──────────────────────────────────────────────── */
+  --ease-out:         cubic-bezier(.16, 1, .3, 1);
+  --ease-spring:      cubic-bezier(.34, 1.56, .64, 1);
+  --motion-micro:     0.12s;
+  --motion-small:     0.2s;
+  --motion-medium:    0.3s;
+  --motion-large:     0.4s;
+
+  /* ── TYPOGRAPHY ──────────────────────────────────────────── */
+  /* RESOLVED[WV-TOKENS-06] · 2026-04-30 · Inter only (PLAN §1.3 decision ①B).
+     - --font-sans → Inter (was Satoshi).
+     - --font-serif → ALIAS to --font-sans (Source Serif 4 dropped). Kept as a
+       safety net so legacy `var(--font-serif)` references render in Inter
+       instead of falling to system serif Georgia/Times. Sweep usages in
+       follow-up round, then delete the token entirely.
+     - --font-mono → SYSTEM STACK ONLY (JetBrains Mono webfont dropped). Per
+       PLAN §1.3 option B: mono allowed only in literal code/terminal blocks
+       (developers.html .term-line + .code-mock-body + .feat-card code). All
+       decorative mono uses (eyebrows / badges / tag rows) swept to --font-sans
+       in this same round. RELEASE-CANON §4 to be updated documenting this
+       narrow exemption. */
+  --font-sans:        "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif:       var(--font-sans);
+  /* `--font-display` — Playfair Display webfont for hero h1 ONLY.
+     Single allowed serif scope per RELEASE-CANON §4b. Editorial /
+     poster weight for the page's biggest headline. Loaded above via
+     Google Fonts (alongside Inter). Georgia/system serif fallback. */
+  --font-display:     "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  /* `--font-brand` — Cabinet Grotesk webfont for the brand wordmark ONLY.
+     (R20.3 · 2026-05-12) Loaded above via Fontshare. Three-scenario
+     system; see component-level rules. Fallback chain ends at system
+     sans, NOT at Inter — body Inter has a different optical character
+     and the wordmark would visually shift if Cabinet fails to load. */
+  --font-brand:       "Cabinet Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* R28.33 (2026-05-25) — `--font-wordmark` — Söhne (paid, Klim Type Foundry)
+     per Figma node 252:284. Dev mockup uses the locally-installed trial
+     `Test Söhne` if present, falls back to Inter (free, similar swiss
+     grotesque register) for any machine without Söhne. For production
+     handoff, replace this with a self-hosted licensed Söhne @font-face. */
+  --font-wordmark:    "Söhne Kräftig", "Söhne", "Test Söhne Kräftig", "Test Söhne", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono:        ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  /* Semantic alias of --font-mono for *legitimate code rendering only*:
+     terminal mocks, <code>/<pre> blocks, syntax-highlighted samples,
+     code-style identifiers (event names, file paths). All decorative
+     "tech caption" mono uses (eyebrows, badges, tag rows) must use
+     --font-sans, NOT this token. The alias indirection is the audit
+     hook: any future `var(--font-mono)` directly in a release page
+     means the author skipped the classification rule. */
+  --font-code:        var(--font-mono);
+
+  /* Display sizes — for hero / page heads */
+  --display-xs:       17px;
+  --display-sm:       20px;
+  --display-md:       24px;
+  --display-lg:       28px;
+  --display-xl:       36px;
+  --display-2xl:      48px;
+  --display-3xl:      64px;
+  --display-4xl:      80px;
+
+  /* Eyebrow / overline */
+  --eyebrow-size:     11px;
+  --eyebrow-tracking: 0.08em;
+  --eyebrow-weight:   600;
+
+  /* ── CHROME GEOMETRY ─────────────────────────────────────── */
+  --topbar-h:         60px;
+  --content-max:      1232px;
+
+  /* ── 12-COL LAYOUT GRID + 80px CELL ──
+     Mies-module discipline (PLAN §B+ · 2026-04-30): every padding,
+     gap, margin, max-width is a multiple of CELL or its halves
+     (CELL/2 = 40, CELL/4 = 20, CELL/8 = 10).  Stop reaching for
+     arbitrary numbers — pick a CELL fraction.
+
+     Mobile (≤720px) collapses 12-col → 4-col **sub-grid inside
+     a single content column**.  Same `.span-N` utility classes:
+     desktop reads them as 12-col fractions, mobile auto-caps to 4.
+     CELL on mobile is half desktop (40px) so vertical rhythm scales
+     down without losing modular discipline.
+
+     Single column width at canonical 1232px container:
+     (1232 - 11*24) / 12 = 80.667px ≈ CELL.  Don't hard-code;
+     use `grid-template-columns: repeat(var(--grid-cols), 1fr)`. */
+  --cell:                 80px;        /* desktop CELL                       */
+  --cell-half:            40px;        /* CELL/2                             */
+  --cell-q:               20px;        /* CELL/4                             */
+  --cell-e:               10px;        /* CELL/8                             */
+  --cell-mobile:          40px;        /* mobile CELL (= CELL/2)             */
+
+  --grid-cols:            12;
+  --grid-gutter:          24px;
+  --grid-padding:         32px;
+
+  --grid-cols-m:          4;           /* mobile sub-grid columns            */
+  --grid-gutter-m:        8px;
+  --grid-padding-m:       16px;
+
+  --bp-mobile:            720px;       /* sm/md breakpoint                   */
+  --bp-tablet:            1100px;      /* md/lg breakpoint                   */
+
+  /* ── Z-INDEX ─────────────────────────────────────────────── */
+  --z-sticky:         100;
+  --z-topbar:         200;
+  --z-dropdown:       500;
+  --z-popover:        600;
+  --z-overlay:        900;
+  --z-modal:         1000;
+  --z-toast:         1200;
+
+  /* ────────────────────────────────────────────────────────────
+     LIVING TOKENS — homepage iteration drivers
+     ────────────────────────────────────────────────────────────
+     CANON §0.6 Style Propagation Protocol: homepage's experimental
+     visual values live HERE (not as inline CSS) so subpages auto-
+     inherit each iteration. Subpage values derive via calc() from
+     the homepage drivers — change the driver, both update.
+
+     When you tweak the homepage hero, change the token. Don't
+     hardcode in index.html — that's the failure mode the protocol
+     prevents (R7-R8 lesson: 8 subpages fell out of sync because
+     experimental values were inline).
+     ──────────────────────────────────────────────────────────── */
+
+  /* Hero h1 type scale — homepage poster size + subpage derived 0.85× */
+  --font-size-hero:        clamp(48px, 5.6vw, 72px);          /* index .is-poster */
+  --font-size-hero-sub:    clamp(40px, 4.8vw, 60px);          /* subpages default */
+  --font-size-hero-doc:    clamp(32px, 3.6vw, 48px);          /* privacy / terms */
+
+  /* Section / feature title type scale — Playfair editorial */
+  --font-size-feature:     clamp(26px, 3vw, 36px);             /* index .d5-feature-title + brand-style */
+  --font-size-section:     clamp(28px, 3.6vw, 44px);           /* canonical .rel-display.is-section */
+  --font-size-sub:         clamp(20px, 2.4vw, 28px);           /* canonical .rel-display.is-sub */
+
+  /* Card / mock-chrome title type scale — sans, content cards (NOT section heads).
+     R8+: 3-tier system. Existing page-local .xxx-title classes can opt in
+     by adding .rel-card-title-{xs|sm|md} as additional class on the element.
+     Mock-internal labels (chrome / breadcrumb / metadata) → -xs.
+     Card body titles → -sm. Prominent card titles (step / aside) → -md. */
+  --font-size-card-title-xs: 12.5px;     /* mock chrome label */
+  --font-size-card-title-sm: 15px;       /* default card title */
+  --font-size-card-title-md: 17px;       /* prominent card title */
+
+  /* Hero spacing — same derivation logic */
+  --hero-padding-top:      88px;                               /* homepage poster (was 168, R8+ tightened to 120; R28.3 2026-05-16 120→88 — user "dashboard 得更往上一些", 12 Labs landing redesign round A) */
+  --hero-padding-top-sub:  80px;                               /* subpages tighter (matches doc-page convention) */
+
+  /* R8+ unified title style (CANON §0.6, 2026-05-04 user directive
+     "标题字体粗细 / 颜色统一，不要第二种变体"):
+     · All editorial titles share ONE weight (600) across hero/section/sub/feature/chapter/clause.
+     · No em-color variation — em / .soft inside titles inherit parent color.
+     · Token kept for backwards compat but neutralized to var(--text). */
+  --font-weight-title:     600;
+  --text-em-soft:          var(--text);
+
+  /* R8+ unified button shape (2026-05-04 user directive "所有按钮都
+     统一成 pill"): every CTA / nav button reads var(--radius-button)
+     for its border-radius. Default = full (9999px) so both ends form
+     a half-circle. Change this single token to retune all buttons. */
+  --radius-button:         var(--radius-full);
+
+  /* Canvas grid algorithm parameters — page.js reads these via getComputedStyle */
+  /* R9.5 (2026-05-04): grid relaxed per "格子有点太密" feedback.
+     hMinGap 290 → 380 (+31%): roughly -30% horizontal lines on a 4000px doc.
+     vMinGap 150 → 220 (+47%): roughly 8 → 6 vLines at 1280px viewport.
+     ALPHA stays 0.05 — density was the complaint, not brightness; lowering
+     alpha would push canvas grid below CANON §0.4 P2.1 "primary visual
+     structure" threshold. The lines that survive thinning still read
+     clearly; there are simply fewer of them. */
+  --grid-h-min-gap:        380;     /* horizontal line min spacing px (was 290) */
+  --grid-v-min-gap:        220;     /* vertical line min spacing px (was 150)   */
+  --grid-h-weft-cap:       0;       /* ambient horizontal sweep wefts (0 = none) */
+  --grid-v-weft-cap:       0;       /* ambient vertical sweep wefts (0 = none)   */
+  --grid-density:          0.35;    /* particle density (1.0 = sparse prose page) */
+
+  /* ── Ripple intensity tiers (R9.6 · 2026-05-04) ────────────────
+     Three intensities for canvas wave events. Click/rapid-click feed
+     `__wovenWaveRipple`; drop success feeds `__wovenDropWave`.
+
+     - Tier 1 (click): light hint when user clicks the hero canvas
+       background. Smaller reach, lower alpha, faster decay.
+     - Tier 2 (rapid click): no separate token group — handled by
+       page.js feeding the existing Tier-1 ripple instead of spawning
+       new ones (alpha boost +0.10 per feed, max +0.30).
+     - Tier 3 (drop): ceremonial. 3 staggered rings + full-doc settle
+       tint. Larger reach, peak alpha, longer duration. */
+  --ripple-click-op:       0.30;    /* peak alpha for click ripple        */
+  --ripple-click-reach:    480;     /* peak radius px for click ripple    */
+  --ripple-click-dur:      0.9;     /* lifetime seconds for click ripple  */
+  --ripple-click-band:     60;      /* chord band thickness for click     */
+
+  --ripple-drop-op:        0.65;    /* peak alpha per drop ring           */
+  --ripple-drop-reach:     720;     /* peak radius px per drop ring       */
+  --ripple-drop-dur:       1.6;     /* lifetime seconds per drop ring     */
+  --ripple-drop-band:      80;      /* chord band thickness per drop ring */
+  --ripple-drop-rings:     3;       /* number of staggered concentric rings */
+  --ripple-drop-stagger:   250;     /* ms between drop rings              */
+  --ripple-settle-op:      0.06;    /* full-doc tint alpha after drop     */
+  --ripple-settle-dur:     0.8;     /* settle fade-out seconds            */
+
+  /* R22 (2026-05-13) · Tier 4 (error) wave. Fires when the dropped file
+     is unsupported (.txt, .pdf, etc.). Aligned with pill error-state
+     colour (--danger) and the "cracked vessel" motif: the pulse propagates
+     briefly then fragments and dies — the vessel cracks, the wave doesn't
+     reach the page edges. Dashed chord pattern + steeper alpha falloff
+     deliver the dissolution feel. No settle tint (an error doesn't
+     "land" the page). */
+  --ripple-error-op:       0.55;    /* peak alpha for error pulse         */
+  --ripple-error-reach:    380;     /* peak radius px — ~50% of drop reach */
+  --ripple-error-dur:      0.75;    /* lifetime seconds — fast decay       */
+  --ripple-error-band:     60;      /* chord band thickness for error      */
+}
+
+/* ────────────────────────────────────────────────────────────
+   Reset + body defaults
+   ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text);
+  background: var(--bg);
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+
+/* Selection */
+::selection { background: rgba(31, 60, 29, 0.18); color: var(--text); }
+
+/* Subtle paper grain on the body — same SVG noise the
+   design-as-concept tokens used, kept for warmth. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1cec8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }

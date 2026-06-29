@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ════════════════════════════════════════════════════════════════════════
+     ⚠ DROPLOFT-REVIEW · 2026-04-30 · developers.html  (see PLAN-2026-04-30.md §3.4)
+
+     Resolved this round:
+       [P1] WV-DEV-03 · `.hero-h1`, `.block-title` → consolidated to
+                        .rel-display.is-hero / .is-section. Page-local rules removed;
+                        `.soft` selectors re-scoped to .rel-display.is-{hero,section}.
+       [P2] WV-DEV-04 · OG/Twitter meta block added (og:title / og:description /
+                        og:url / og:image + designer-image TODO / twitter:card).
+
+     Resolved this round (continued):
+       [P1] WV-DEV-01a/01b · 9 raw hex tokenized to --code-ok / --code-string /
+                             --code-key in tokens.css (PLAN §3.4 decision A · 2026-04-30).
+                             Final naming uses --code-string (not --code-arg) since the
+                             same hex carries URLs + string literals + value args.
+
+     Resolved this round (continued):
+       [P1] WV-DEV-02 · 10 mono sites swept (PLAN §1.3 decision ①B · 2026-04-30).
+                        4 KEEP routed via var(--font-code) (system-mono stack):
+                        .hero-term (terminal body), .feat-card code, .code-mock-body,
+                        .webhook-event-name (event identifiers like document.published).
+                        6 decorative → var(--font-sans): .hero-eyebrow, .tag,
+                        .term-head + .code-mock-head (terminal title bars are chrome,
+                        not code), .block-eyebrow, .ref-card-eyebrow.
+
+     2026-04-30 scaffold migration:
+       HTML restructured to use shared .hero-split / .plane / .plane.is-wide scaffold
+       from components.css §3a–3i. Removed .sec-hero, .sec-block, .sec-ref, .container,
+       .container-narrow, .hero-inner, .hero-eyebrow, .hero-sub, .block-head,
+       .block-eyebrow, .block-eyebrow-num, .block-lede, .block-grid. Kept all mock/
+       code block CSS unchanged.
+     ════════════════════════════════════════════════════════════════════════ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Developers · Droploft</title>
+<meta name="description" content="Drop from anywhere. Build on top of everything. REST API, webhooks, API keys, the CLI beta, and a GitHub Actions workflow are ready now.">
+<meta property="og:title" content="Developers · Droploft">
+<meta property="og:description" content="Drop from anywhere. Build on top of everything. REST API, webhooks, API keys, the CLI beta, and a GitHub Actions workflow are ready now.">
+<meta property="og:url" content="https://droploft.dify.ai/developers">
+<!-- TODO: replace with 1200x630 hero image when designer ships -->
+<meta property="og:image" content="/release/logo/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* Droploft · Release · developers.html */
+
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+/* Canvas backdrop — gridCanvas (card-derived gridlines) +
+   bgCanvas (warp particles + weft threads).  See release/page.js. */
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* R8+: page-local .soft color + weight overrides removed; em/.soft inherits
+   parent style (CANON §0.6 unified titles, user 2026-05-04). */
+
+/* ── HERO SPACING ───────────────────────────────────────────── */
+/* Eyebrow sits too close to h1 at 12px — open to 20px. */
+.sec-hero .plane-eyebrow { margin-bottom: var(--cell-q); }   /* CELL/4 = 20 (P4) */
+/* CANON §0.4 P4 · 4px is forbidden. Drop lede mt to 0 and let the
+   h1's own margin-bottom own the h1→lede gap. */
+.sec-hero .plane-lede { margin-top: 0; }
+
+/* tag-row deleted 2026-04-30 — pills violate CANON §0.4 P5 + §8.2.
+   The 5-item surface inventory (REST API · Webhooks · API Keys · CLI Beta ·
+   SDKs coming soon) is already in the lede sentence above, so removing
+   the row is information-lossless. Hero pb returns to standard 96px. */
+
+/* ── SECTION SEPARATORS ─────────────────────────────────────── */
+/* border-top removed — canon hLines do the separating (§9b.8) */
+
+/* ── CONTENT SECTION INTERNAL SPACING ──────────────────────── */
+/* plane-lede inside content col: remove implicit top margin that
+   comes from heading block-level defaults (leaves h2→lede gap
+   entirely to h2's own margin-bottom). */
+.plane-content .plane-lede { margin-top: 0; }
+/* CANON §0.4 P4 · 32 is forbidden. Snap to CELL/2 = 40px. */
+.plane-split.g-sub { margin-top: var(--cell-half); }    /* 32 → 40 */
+
+/* ── CONTENT SPLIT — fix broken subgrid inside .plane-content ──
+   .g-sub uses grid-template-columns:subgrid, which requires the
+   element to be a direct child of a grid container. Here the
+   parent (.plane-content) is display:block, so subgrid cannot
+   inherit .g tracks — instead it resolves to a phantom 7-col grid
+   that causes span-5 + span-7 (= 12 cols) to stack vertically.
+   Override with an explicit 5:7 ratio and reset the span classes. */
+.plane-content .plane-split {
+  grid-template-columns: 5fr 7fr;     /* exact span-5 : span-7 within span-10 */
+  column-gap: var(--grid-gutter);     /* 24px — matches .g column gap */
+  align-items: start;
+}
+.plane-content .plane-split > [class*="span-"] { grid-column: auto; }
+
+/* S4 (Reference) has no h2/lede before the split — split IS the first
+   child of .plane-content, so the standard 32px top gap is unwanted. */
+.sec-deep-dives .plane-split { margin-top: 0; }
+/* .ref-grid has margin-top:40px for when it follows body copy.
+   In S4 it's the sole child of the right column; align to split top. */
+.sec-deep-dives .ref-grid { margin-top: 0; }
+
+/* §03 split rebalanced 2026-04-30 (round 2) — webhook-events grid moved
+   out of left col to a full-width row below the split, reducing left col
+   height from 697 → ~290px. Right col code-mock 377px is now the slightly
+   taller side; default top-alignment looks balanced. The earlier
+   `.plane-split:has(.webhook-events) .code-mock { align-self: center }`
+   rule is no longer needed (and would no longer match). */
+
+/* Hero: hero-text (eyebrow + h1 + lede) is ~342px; hero-term is ~222px.
+   Center the terminal vertically against the h1's visual mass per user
+   directive "或者至少图片在高度上居中". */
+.sec-hero .hero-visual { align-self: center; }
+
+/* ── R9+ Tick Blink hero canvas (developers) ─────────────────────────
+   "Sparse dashboard / data point twinkle" metaphor: static faint grid
+   with crosshair ticks at every intersection; every 0.8-2.0s a random
+   tick fires a brief horizontal "bar flash" that grows + fades. No
+   moving scan line, no particles — just the ticks twinkling. Reads
+   like API endpoints occasionally pinging on a status board.
+   Iteration history (developers hero):
+     v1 lab-y Pulse Intersections — "效果有点太混乱了" (user 2026-05-04)
+     v2 lab-c Scan Line — "新的过强，干扰阅读" (user 2026-05-04)
+     v3 Tick Blink (current) — restrained, distinct from product/extension. */
+.sec-hero { position: relative; }
+#developersHeroScan {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.sec-hero .g { position: relative; z-index: 1; }
+
+/* ── REST API SECTION — replace all-inline h3/p ─────────────── */
+.api-h3 {
+  font-family: var(--font-sans); font-weight: 600; font-size: 17px;
+  letter-spacing: -0.01em; color: var(--text);
+  margin-bottom: var(--cell-e);              /* CELL/8 = 10 */
+}
+.api-p {
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.6;
+  color: var(--text-2); margin-bottom: var(--cell-q);   /* CELL/4 = 20 */
+}
+/* .block-actions has margin:40px 0 20px — .api-ba needs higher specificity
+   to override (same-class rules sort by source order; .block-actions comes
+   later, so .api-ba alone loses). Use compound selector to win. */
+.block-actions.api-ba { margin-top: 0; margin-bottom: var(--cell-half); }  /* CELL/2 = 40 */
+
+/* Deep dives reference section — light bg (matches site substrate).
+   Was a dark-themed block (Round 1); reverted 2026-04-30 per design
+   alignment — release surfaces stay on the cream/white substrate. */
+
+/* Hero side — mini terminal preview */
+.hero-term {
+  background: var(--text);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  /* CANON §0.4 P4 · 18 + 22 forbidden. Snap to CELL/4 = 20 both axes. */
+  padding: var(--cell-q) var(--cell-q);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.65;
+  /* CANON §0.4 P5 · no heavy shadows in hero. shadow-lg removed; the
+     dark substrate vs cream already gives enough separation. */
+}
+.term-head {
+  /* CANON §0.4 P4 · 6px gap forbidden. Snap to CELL/8 = 10. */
+  display: flex; align-items: center; gap: var(--cell-e);
+  padding-bottom: var(--cell-e);                /* CELL/8 = 10 */
+  /* CANON §0.4 P4 · 12 forbidden. Snap to CELL/8 = 10. */
+  margin-bottom: var(--cell-e);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+}
+/* gap:4px on the traffic-light dots is the macOS terminal-control
+   spacing — the dots are *content* of the mock visual (P5 mock allows
+   internal visual constants). Same justification for width:8px height:8px. */
+.term-head-dots { display: flex; gap: 4px; }
+.term-head-dots span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+}
+.term-line { color: rgba(255,255,255,0.92); }
+.term-line.muted { color: rgba(255,255,255,0.45); }
+/* RESOLVED[WV-DEV-01a] · 2026-04-30 · option A — tokenized in tokens.css as
+   --code-ok / --code-string / --code-key. (See WV-DEV-01b below for the rest.)
+   Note: --code-arg in the original proposal was renamed to --code-string —
+   the same hex is used for URLs + string literals + value args, so the more
+   general name is honest. */
+.term-line.green { color: var(--code-ok); }
+.term-line.url   { color: var(--code-string); }
+.term-prompt::before { content: '$ '; color: rgba(255,255,255,0.5); }
+
+/* ── FEATURE GRID (3 cards under each block) ──────────────── */
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--grid-gutter);                   /* 24px — grid-aligned gap */
+  margin-top: var(--cell-half);              /* CELL/2 = 40 */
+}
+@media (max-width: 880px) { .feat-grid { grid-template-columns: 1fr; } }
+.feat-grid--single { grid-template-columns: 1fr; margin-top: 0; }
+.feat-card {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);           /* tighter corner — less bubbly */
+}
+.feat-card h4 {
+  font-family: var(--font-sans);
+  font-weight: 600; font-size: 15px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  margin-bottom: var(--cell-e);              /* CELL/8 = 10 */
+}
+.feat-card p {
+  font-family: var(--font-sans); font-size: 13.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+.feat-card code {
+  font-family: var(--font-code); font-size: 12px;
+  /* CANON §0.4 P4 · padding 1px 6px is the inline-chip convention from
+     components.css §rel-pt-search kbd (line ~1097). Sub-CELL chip pad is
+     a documented 5180-derived inline-typography pattern. */
+  padding: 1px 6px; background: var(--code-bg);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+}
+
+.block-actions {
+  display: flex;
+  gap: var(--cell-e);                        /* CELL/8 = 10 between buttons */
+  margin: var(--cell-half) 0 var(--cell-q);  /* CELL/2 above (separates from cards) · CELL/4 below (toward code-mock) */
+  flex-wrap: wrap;
+}
+.btn-block {
+  /* CANON §0.4 P4 · gap 8 + padding 18 forbidden. Snap to CELL/8 = 10
+     and CELL/4 = 20. Vertical padding stays 10 (already CELL/8). */
+  display: inline-flex; align-items: center; gap: var(--cell-e);
+  padding: var(--cell-e) var(--cell-q);
+  font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  transition: background 0.12s, border-color 0.12s, transform 0.15s;
+}
+.btn-block-primary {
+  color: #fff; background: var(--accent);
+  border: 1px solid var(--accent);
+}
+.btn-block-primary:hover {
+  background: var(--accent-hover); border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+.btn-block-secondary {
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--border);
+}
+.btn-block-secondary:hover {
+  background: var(--bg-elevated); border-color: var(--border-hover);
+}
+
+/* ── TERMINAL CODE BLOCK (full mock) ──────────────────────── */
+.code-mock {
+  background: var(--text);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  /* CANON §0.4 P5 · drop shadow-lg; mock dark-bg is content (allowed)
+     but the heavy shadow is decoration we don't need. */
+  overflow: hidden;
+}
+.code-mock-head {
+  /* CANON §0.4 P4 · 12 + 16 forbidden. Snap to CELL/8 = 10 vertical,
+     CELL/4 = 20 horizontal. Gap stays at 10 (CELL/8). */
+  display: flex; align-items: center; gap: var(--cell-e);
+  padding: var(--cell-e) var(--cell-q);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+}
+/* gap:4px = macOS traffic-light spacing; dots are mock content (P5 §0.4) */
+.code-mock-head-dots { display: flex; gap: 4px; }
+.code-mock-head-dots span {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.18);
+}
+.code-mock-body {
+  /* CANON §0.4 P4 · 18 + 22 forbidden. Snap to CELL/4 = 20 both axes. */
+  padding: var(--cell-q) var(--cell-q);
+  font-family: var(--font-code);
+  font-size: 12.5px;
+  line-height: 1.7;
+  white-space: pre;
+  overflow-x: auto;
+}
+.code-mock-body .l-prompt::before { content: '$ '; color: rgba(255,255,255,0.45); }
+.code-mock-body .l-comment { color: rgba(255,255,255,0.42); font-style: italic; display: block; }
+.code-mock-body .l-cmd     { color: #fff; }
+/* RESOLVED[WV-DEV-01b] · 2026-04-30 · tokenized to --code-ok/string/key.
+   Mapping: l-arg & l-str → --code-string (lime cream); l-ok & l-arrow → --code-ok
+   (sage); l-key & l-num → --code-key (saffron). Class names kept page-local for
+   markup readability. */
+.code-mock-body .l-arg     { color: var(--code-string); }
+.code-mock-body .l-out     { color: rgba(255,255,255,0.65); display: block; }
+.code-mock-body .l-ok      { color: var(--code-ok); display: block; }
+.code-mock-body .l-arrow   { color: var(--code-ok); }
+.code-mock-body .l-key     { color: var(--code-key); }
+.code-mock-body .l-str     { color: var(--code-string); }
+.code-mock-body .l-num     { color: var(--code-key); }
+
+/* ── WEBHOOKS — events list ───────────────────────────────── */
+/* Restructured 2026-04-30: was 2-col grid inside split's left col;
+   now 3-col grid spanning plane-content's full width as a sibling
+   of .plane-split. Reads as "directory of event types" below the
+   REST API + Webhooks pair. CANON §0.4 P5 — chrome stripped to
+   hairline-top + topic color (who-card tier per §5b cascade); the
+   data-topic 1-8 distribution makes the row self-color via cascade. */
+.webhook-events {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+  margin-top: var(--cell-half);              /* CELL/2 above the grid */
+}
+@media (max-width: 719px) { .webhook-events { grid-template-columns: 1fr; } }
+.webhook-event {
+  display: flex; flex-direction: column;
+  gap: var(--cell-e);                        /* CELL/8 = 10 */
+  padding: var(--cell-q) 0 0;                /* top only — top hairline + breathing */
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+.webhook-event[data-topic] { border-top: 2px solid var(--topic-fg); }
+.webhook-event[data-topic] .webhook-event-name { color: var(--topic-fg); }
+.webhook-event-name {
+  font-family: var(--font-code); font-size: 12.5px; font-weight: 600;
+  color: var(--accent-text);
+}
+.webhook-event-desc {
+  font-family: var(--font-sans); font-size: 13px;
+  color: var(--text-2);
+}
+
+/* ── REFERENCE CARDS ──────────────────────────────────────── */
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+  margin-top: var(--cell-half);              /* CELL/2 = 40 above grid */
+}
+@media (max-width: 719px) { .ref-grid { grid-template-columns: 1fr; } }
+.ref-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+  align-items: start;
+  padding: var(--cell-q);                    /* CELL/4 = 20 all sides */
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.18s, box-shadow 0.18s;
+}
+.ref-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.ref-card-eyebrow {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: var(--cell-e);              /* CELL/8 = 10 */
+}
+.ref-card h4 {
+  font-family: var(--font-sans);
+  font-weight: 600; font-size: 17px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  margin-bottom: var(--cell-e);              /* CELL/8 = 10 */
+}
+.ref-card p {
+  font-family: var(--font-sans); font-size: 13.5px; line-height: 1.5;
+  color: var(--text-2);
+}
+.ref-card-arrow {
+  color: var(--accent);
+  font-family: var(--font-sans); font-size: 18px; font-weight: 600;
+  /* CANON §0.4 P4 · 4 forbidden. Drop to 0 — let the arrow align to
+     the eyebrow's top-line by default. */
+  margin-top: 0;
+}
+
+/* Dark-mode .sec-deep-dives overrides removed 2026-04-30 — section
+   now uses the standard light substrate; the .ref-card light
+   defaults above (line ~285) carry the styling. */
+</style>
+</head>
+
+<body data-page="developers">
+
+<!-- Parametric grid backdrop — card-derived gridlines + warp particles -->
+<canvas id="gridCanvas" aria-hidden="true"></canvas>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+
+  <!-- ════════════════════════════════════════════════════════════
+       1. HERO
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-hero">
+    <canvas id="developersHeroScan" aria-hidden="true"></canvas>
+    <div class="g">
+      <div class="hero-text span-7">
+        <div class="plane-eyebrow">
+          <span class="eb-num">Developers</span>
+          <span>API · CLI · Webhooks</span>
+        </div>
+        <h1 class="rel-display is-hero">
+          Drop from anywhere.<br>
+          Build on top of <em class="is-focal">everything</em>
+        </h1>
+        <p class="plane-lede">
+          REST API, webhooks, API keys, the CLI beta, and a GitHub Actions workflow
+          are ready now. SDKs are coming soon.
+        </p>
+      </div>
+
+      <div class="hero-visual span-5">
+        <div class="hero-term" data-topic="1" aria-hidden="true">
+          <div class="term-head">
+            <span class="term-head-dots"><span></span><span></span><span></span></span>
+            <span>terminal</span>
+          </div>
+          <div class="term-line muted"># Drop a single file</div>
+          <div class="term-line term-prompt"><span style="color:#fff">droploft push q1-report.html</span></div>
+          <div class="term-line muted">Optimizing&hellip; 342 KB &rarr; 98 KB</div>
+          <div class="term-line muted">Auto TOC&nbsp;&hellip; 5 sections</div>
+          <div class="term-line muted">OG card&nbsp;&nbsp; ready</div>
+          <div class="term-line green">&check; Dropped in 4.2s</div>
+          <div class="term-line url">&rarr; https://stage-a.droploft.work/d/a3x9k2</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       2. CLI
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">01</span>
+        <span>Command line</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Drop from your terminal</h2>
+        <p class="plane-lede">
+          The Droploft CLI is ready for internal testing. Download the package, install it
+          with npm, and drop files from your terminal against Stage-A by default.
+        </p>
+
+        <div class="plane-split g-sub">
+          <div class="span-5">
+            <div class="feat-grid feat-grid--single">
+              <div class="feat-card" data-topic="3">
+                <h4>Stage-A by default</h4>
+                <p>Fresh installs talk to <code>https://stage-a.droploft.work</code>.</p>
+              </div>
+              <div class="feat-card" data-topic="5">
+                <h4>Anonymous first use</h4>
+                <p>First <code>droploft push</code> works without login; sign in later when you need API keys or account-owned documents.</p>
+              </div>
+              <div class="feat-card" data-topic="6">
+                <h4>Pipe from stdin</h4>
+                <p><code>claude --output html "Q1 report" | droploft push -</code> &mdash; drop straight from your AI tool.</p>
+              </div>
+            </div>
+
+            <div class="block-actions">
+              <a class="btn-block btn-block-primary" href="#">
+                Download CLI beta
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                     width="13" height="13">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </a>
+              <a class="btn-block btn-block-secondary" href="#">Generate API key</a>
+            </div>
+          </div>
+
+          <div class="code-mock span-7" data-topic="1">
+            <div class="code-mock-head">
+              <span class="code-mock-head-dots"><span></span><span></span><span></span></span>
+              <span>terminal</span>
+            </div>
+            <div class="code-mock-body"><span class="l-comment"># Internal beta</span><span class="l-prompt"><span class="l-cmd">curl -O</span> <span class="l-arg">https://stage-a.droploft.work/droploft-cli-0.4.0.tgz</span></span>
+<span class="l-prompt"><span class="l-cmd">npm install -g</span> <span class="l-arg">./droploft-cli-0.4.0.tgz</span></span>
+
+<span class="l-prompt"><span class="l-cmd">droploft push</span> <span class="l-arg">q1-report.html</span></span>
+<span class="l-out">Optimizing&hellip; 342 KB &rarr; 98 KB</span>
+<span class="l-out">Auto TOC&nbsp;&hellip; 5 sections</span>
+<span class="l-out">OG card&nbsp;&hellip; ready</span>
+<span class="l-ok">&check; Dropped in 4.2s</span>
+<span class="l-arrow">&rarr;</span> <span class="l-str">https://stage-a.droploft.work/d/a3x9k2</span>
+
+<span class="l-comment"># Override the target app when needed</span>
+<span class="l-prompt"><span class="l-cmd">droploft push</span> <span class="l-arg">q1-report.html</span> \
+  <span class="l-arg">--api-url http://localhost:3000</span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       3. CI/CD
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">02</span>
+        <span>CI / CD</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Ship from your repo</h2>
+        <p class="plane-lede">
+          Ship from GitHub today with a copyable workflow. First run publishes a document;
+          later runs update the same link from the same repo.
+        </p>
+
+        <div class="plane-split g-sub">
+          <div class="span-5">
+            <div class="feat-grid feat-grid--single">
+              <div class="feat-card" data-topic="2">
+                <h4>publish-html.yml</h4>
+                <p>Download the workflow, add your Droploft token, and publish HTML from your repo with the same CLI beta path used locally.</p>
+              </div>
+              <div class="feat-card" data-topic="4">
+                <h4>Outputs the URL</h4>
+                <p>Export <code>url</code>, <code>document_id</code>, <code>slug</code>, and version fields for follow-up steps in the same job.</p>
+              </div>
+              <div class="feat-card" data-topic="6">
+                <h4>Same document, new version</h4>
+                <p>Keep <code>DROPLOFT_DOCUMENT_ID</code> in a repo variable so future runs call <code>droploft update</code> instead of creating a new link.</p>
+              </div>
+            </div>
+
+            <div class="block-actions">
+              <a class="btn-block btn-block-primary" href="#">
+                Download workflow
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                     width="13" height="13">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" y1="15" x2="12" y2="3"/>
+                </svg>
+              </a>
+            </div>
+          </div>
+
+          <div class="code-mock span-7" data-topic="3">
+            <div class="code-mock-head">
+              <span class="code-mock-head-dots"><span></span><span></span><span></span></span>
+              <span>.github/workflows/drop.yml</span>
+            </div>
+            <div class="code-mock-body"><span class="l-key">name</span>: <span class="l-str">Drop to Droploft</span>
+<span class="l-key">on</span>:
+  <span class="l-key">push</span>:
+    <span class="l-key">branches</span>: [<span class="l-str">main</span>]
+    <span class="l-key">paths</span>: [<span class="l-str">'reports/**.html'</span>]
+
+<span class="l-key">jobs</span>:
+  <span class="l-key">drop</span>:
+    <span class="l-key">runs-on</span>: <span class="l-str">ubuntu-latest</span>
+    <span class="l-key">steps</span>:
+      - <span class="l-key">uses</span>: <span class="l-str">actions/checkout@v4</span>
+      - <span class="l-key">run</span>: <span class="l-str">curl -fsSLO .../droploft-cli-0.4.0.tgz</span>
+      - <span class="l-key">run</span>: <span class="l-str">npm install -g ./droploft-cli-0.4.0.tgz</span>
+      - <span class="l-key">id</span>: <span class="l-str">woven</span>
+        <span class="l-key">run</span>: <span class="l-str">droploft push "$REPORT_PATH" --json</span>
+        <span class="l-comment"># later: droploft update "$DROPLOFT_DOCUMENT_ID" ...</span>
+      - <span class="l-key">run</span>: <span class="l-cmd">echo</span> <span class="l-str">"Dropped: $</span>{{ <span class="l-str">steps.woven.outputs.url</span> }}<span class="l-str">"</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       4. REST API + WEBHOOKS
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">03</span>
+        <span>Programmable surface</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Build on top of <em>Droploft</em></h2>
+        <p class="plane-lede">
+          Use the API when you need Droploft inside your own product, scripts, or internal tools.
+          Subscribe to webhooks to trigger workflows or pipe analytics elsewhere.
+        </p>
+
+        <div class="plane-split g-sub">
+          <div class="span-5">
+            <h3 class="api-h3">REST API</h3>
+            <p class="api-p">
+              Request and response shapes, authentication, error codes, pagination, webhooks, and SDK notes.
+            </p>
+            <div class="block-actions api-ba">
+              <a class="btn-block btn-block-primary" href="#">
+                Open API documentation &rarr;
+              </a>
+            </div>
+
+            <h3 class="api-h3">Webhooks &middot; 9 event types</h3>
+            <p class="api-p">
+              HMAC-SHA256 signed, retry on 5xx, delivered in order per endpoint.
+            </p>
+          </div>
+
+          <div class="code-mock span-7" data-topic="5">
+            <div class="code-mock-head">
+              <span class="code-mock-head-dots"><span></span><span></span><span></span></span>
+              <span>POST https://your-server.com/hook</span>
+            </div>
+            <div class="code-mock-body"><span class="l-comment">// headers</span>
+<span class="l-key">X-Droploft-Event</span>:    <span class="l-str">document.viewed</span>
+<span class="l-key">X-Droploft-Signature</span>: <span class="l-str">sha256=a7f...</span>
+
+<span class="l-comment">// body</span>
+{
+  <span class="l-key">"event"</span>: <span class="l-str">"document.viewed"</span>,
+  <span class="l-key">"document_id"</span>: <span class="l-str">"a3x9k2"</span>,
+  <span class="l-key">"visitor_id"</span>: <span class="l-str">"anon_f7d..."</span>,
+  <span class="l-key">"source"</span>: <span class="l-str">"slack"</span>,
+  <span class="l-key">"timestamp"</span>: <span class="l-str">"2026-04-11T..."</span>
+}</div>
+          </div>
+        </div>
+
+        <!-- Webhook events directory — moved out of split's left col 2026-04-30
+             so it spans the full plane-content width. Visually reads as
+             "directory of event types" below the REST API + Webhooks pair,
+             instead of dominating the left column. -->
+        <div class="webhook-events">
+          <div class="webhook-event" data-topic="1">
+            <span class="webhook-event-name">document.published</span>
+            <span class="webhook-event-desc">A new document was published</span>
+          </div>
+          <div class="webhook-event" data-topic="2">
+            <span class="webhook-event-name">document.viewed</span>
+            <span class="webhook-event-desc">First view by a unique visitor</span>
+          </div>
+          <div class="webhook-event" data-topic="3">
+            <span class="webhook-event-name">comment.created</span>
+            <span class="webhook-event-desc">Threaded comment lifecycle</span>
+          </div>
+          <div class="webhook-event" data-topic="6">
+            <span class="webhook-event-name">comment.resolved</span>
+            <span class="webhook-event-desc">Comment marked resolved</span>
+          </div>
+          <div class="webhook-event" data-topic="7">
+            <span class="webhook-event-name">version.created</span>
+            <span class="webhook-event-desc">Version bump on a document</span>
+          </div>
+          <div class="webhook-event" data-topic="8">
+            <span class="webhook-event-name">fork.created</span>
+            <span class="webhook-event-desc">Document forked into a copy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       5. REFERENCE
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-deep-dives">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">04</span>
+        <span>Reference</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="plane-split g-sub" style="align-items: start;">
+          <div class="span-5">
+            <h2 class="rel-display is-section">Deep dives</h2>
+            <p class="plane-lede">Complete specifications for every surface.</p>
+          </div>
+          <div class="ref-grid span-7">
+            <a class="ref-card" data-topic="3" href="#">
+              <div>
+                <div class="ref-card-eyebrow">CLI beta package</div>
+                <h4>Download</h4>
+                <p>Manual install tarball for internal testers. Defaults to Stage-A and supports <code>--api-url</code> overrides.</p>
+              </div>
+              <span class="ref-card-arrow">&rarr;</span>
+            </a>
+            <a class="ref-card" data-topic="5" href="#">
+              <div>
+                <div class="ref-card-eyebrow">REST API reference</div>
+                <h4>Every endpoint</h4>
+                <p>Request / response examples, error codes, pagination, idempotency keys.</p>
+              </div>
+              <span class="ref-card-arrow">&rarr;</span>
+            </a>
+            <a class="ref-card" data-topic="6" href="/release/extension.html">
+              <div>
+                <div class="ref-card-eyebrow">Browser Extension</div>
+                <h4>Coming soon to the Web Store</h4>
+                <p>One-click drop from Claude, ChatGPT, v0. Batch capture with AI source metadata.</p>
+              </div>
+              <span class="ref-card-arrow">&rarr;</span>
+            </a>
+            <a class="ref-card" data-topic="2" href="#">
+              <div>
+                <div class="ref-card-eyebrow">Manage API keys</div>
+                <h4>Account &amp; document keys</h4>
+                <p>Create account-level or document-level keys. Scoped permissions, revocation.</p>
+              </div>
+              <span class="ref-card-arrow">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- R9+ Tick Blink hero canvas (developers).
+     Static faint grid + crosshair ticks at every intersection. Every
+     0.8-2.0s a random tick fires a brief horizontal "bar flash" that
+     grows from ~16px to ~38px and fades over ~0.9s. Click triggers
+     3 immediate flashes. No moving scan line, no particles — just
+     occasional twinkles on a sparse dashboard. -->
+<script>
+(function(){
+  var canvas = document.getElementById('developersHeroScan');
+  if (!canvas) return;
+  var hero = canvas.parentElement;
+  var ctx  = canvas.getContext('2d');
+  var ACCENT = '#1f3c1d';
+
+  var P = {
+    cols:        6,             /* vertical grid lines within hero */
+    rows:        4,             /* horizontal grid lines within hero */
+    grid_op:     0.04,          /* faint backdrop grid */
+    tick_op:     0.12,          /* intersection tick base alpha */
+    pulse_min:   0.8,           /* min seconds between random flashes */
+    pulse_max:   2.0,           /* max seconds between random flashes */
+    flash_life:  0.9,           /* each flash lifetime (seconds) */
+    flash_w:     38,            /* peak bar width in px */
+    flash_op:    0.45,          /* peak alpha at flash birth */
+    breath_per:  5.0
+  };
+
+  var dpr = window.devicePixelRatio || 1;
+  var W = 0, H = 0;
+  var vLines = [], hLines = [], nodes = [];
+  var flashes = [];
+  var visible = true;
+  var last = performance.now();
+  var clockT = 0;
+  var nextPulse = P.pulse_min + Math.random() * (P.pulse_max - P.pulse_min);
+
+  function rebuildGrid() {
+    vLines = []; hLines = []; nodes = [];
+    for (var i = 1; i < P.cols; i++) vLines.push(Math.round((i / P.cols) * W));
+    for (var j = 1; j < P.rows; j++) hLines.push(Math.round((j / P.rows) * H));
+    for (var vi = 0; vi < vLines.length; vi++) {
+      for (var hi = 0; hi < hLines.length; hi++) {
+        nodes.push({ x: vLines[vi], y: hLines[hi] });
+      }
+    }
+  }
+  function resize() {
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    canvas.width  = Math.max(1, W) * dpr;
+    canvas.height = Math.max(1, H) * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildGrid();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function spawnFlash(node) {
+    flashes.push({ x: node.x, y: node.y, age: 0 });
+  }
+
+  hero.addEventListener('click', function(){
+    /* Click → 3 immediate flashes at random nodes (gentle burst) */
+    if (!nodes.length) return;
+    for (var i = 0; i < 3; i++) {
+      spawnFlash(nodes[Math.floor(Math.random() * nodes.length)]);
+    }
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ visible = e.isIntersecting; });
+    }, { threshold: 0 }).observe(hero);
+  }
+
+  function tick(now) {
+    if (!visible) { last = now; requestAnimationFrame(tick); return; }
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now; clockT += dt;
+
+    var breath = 0.5 + 0.5 * Math.sin(2 * Math.PI * clockT / P.breath_per);
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* ── Layer 1: faint grid backdrop ── */
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha = P.grid_op + 0.02 * breath;
+    for (var v = 0; v < vLines.length; v++) {
+      ctx.beginPath(); ctx.moveTo(vLines[v], 0); ctx.lineTo(vLines[v], H); ctx.stroke();
+    }
+    for (var h = 0; h < hLines.length; h++) {
+      ctx.beginPath(); ctx.moveTo(0, hLines[h]); ctx.lineTo(W, hLines[h]); ctx.stroke();
+    }
+
+    /* ── Layer 2: intersection tick crosshairs (always visible) ── */
+    ctx.globalAlpha = P.tick_op + 0.04 * breath;
+    ctx.lineWidth = 1;
+    for (var n = 0; n < nodes.length; n++) {
+      var nd = nodes[n];
+      ctx.beginPath();
+      ctx.moveTo(nd.x - 4, nd.y); ctx.lineTo(nd.x + 4, nd.y);
+      ctx.moveTo(nd.x, nd.y - 4); ctx.lineTo(nd.x, nd.y + 4);
+      ctx.stroke();
+    }
+
+    /* ── Layer 3: self-timer flash spawner ── */
+    nextPulse -= dt;
+    if (nextPulse <= 0 && nodes.length > 0) {
+      spawnFlash(nodes[Math.floor(Math.random() * nodes.length)]);
+      nextPulse = P.pulse_min + Math.random() * (P.pulse_max - P.pulse_min);
+    }
+
+    /* ── Layer 4: draw + age horizontal-bar flashes ── */
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = ACCENT;
+    for (var fi = flashes.length - 1; fi >= 0; fi--) {
+      var f = flashes[fi];
+      f.age += dt;
+      if (f.age > P.flash_life) { flashes.splice(fi, 1); continue; }
+      var t = f.age / P.flash_life;
+      var ease = 1 - (1 - t) * (1 - t);             /* ease-out width growth */
+      var width = P.flash_w * (0.4 + 0.6 * ease);
+      var alpha = (1 - t) * (1 - t) * P.flash_op;   /* quadratic fade-out */
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(f.x - width / 2, f.y);
+      ctx.lineTo(f.x + width / 2, f.y);
+      ctx.stroke();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<!-- Parametric grid algo — see release/page.js -->
+<script>
+window.__wovenSelectors = {
+  cards: [
+    '.hero-term',
+    '.feat-card',
+    '.code-mock',
+    '.ref-card'
+  ],
+  ghosts: [
+    '.plane-eyebrow',
+    '.rel-display.is-hero',
+    '.rel-display.is-section',
+    '.plane-lede',
+    '.block-actions',
+    '.webhook-event',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  titles: '.rel-display.is-hero, .rel-display.is-section',
+  roles: [['--viz-1', '--viz-6'], ['--viz-3', '--viz-5']],
+  /* Phase 2: density 0.35 matches D5 reference — content pages with
+     rich card grids must keep particles SUBORDINATE to the grid (§0.4 P2.1). */
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+</body>
+</html>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Droploft · Default brand mark · V19 (2026-05-10)
+  ────────────────────────────────────────────────────────────
+  Three layers, in DOM order:
+    1. .wm-field-sphere  — Loft / workspace container (outline membrane)
+    2. .wm-pool          — Settled liquid surface (cool grey, EXPANDED)
+    3. .wm-core          — Dropped artifact (symmetric mound silhouette)
+
+  V19 narrative (user 2026-05-10): signal 被 loft 接住，然后沉淀成
+  artifact. SAME three-state semantic as V18. Two structural upgrades
+  per user reference image + annotation:
+    1. Pool expanded from thin strip (60×10) → fills bottom ~60% of
+       field. "Loft is half-full of liquid" — much stronger container
+       semantics. Pool top now sits 10 units above field equator.
+    2. Mound reshaped from asymmetric small (V18) → symmetric taller
+       triangular profile. Reads better at all scales.
+
+  COLOR REGISTER SHIFT — per user "尽量换到黑白色系":
+    V18 → V19: forest green chrome (--accent #1f3c1d) replaced with
+    charcoal (--text #1a1a16) as DEFAULT field stroke. Pool color
+    shifted from pale celadon (#d6e3da) to cool warm grey (#d8d6d2).
+    Mound stays currentColor (= --text), now charcoal by default.
+    Topic colors (data-topic="1..8") still override field stroke for
+    thematic instances. See RELEASE-CANON §3 for full color lock.
+
+  Iteration history:
+    V0    sphere + droplet (uniform stroke).
+    V17   (2026-05-08) pebble outline + settled stone core — basin metaphor.
+    V17.B (2026-05-10) +33% core scale per logo-scale-explore.html option B.
+    V18   (2026-05-10) asymmetric mound + thin pool, V17 forest palette preserved.
+    V19   (2026-05-10) expanded pool (bottom 60% of field), symmetric
+          taller mound, B&W color register (charcoal + cream + grey).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" fill="none" role="img" aria-label="Droploft">
+  <!-- Layer 1 · Field (loft membrane) — V17 path preserved -->
+  <path
+    d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"
+    stroke="currentColor"
+    stroke-width="2.4"
+    stroke-linejoin="round"
+    opacity="0.42"/>
+
+  <!-- Layer 2 · Pool (settled liquid body) — V19 expanded path,
+       fills bottom ~60% of field. Right/left walls smoothly connect
+       to field's interior edges at (±42, -2), so pool stays contained. -->
+  <path
+    d="M-38,-10 L38,-10 C41,-7 42,-3 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 C-42,-3 -41,-7 -38,-10 Z"
+    fill="#d8d6d2"
+    opacity="0.55"/>
+
+  <!-- Layer 3 · Core (artifact mound) — V19 symmetric silhouette,
+       peak at (0, 2), base flat at y=21 resting on pool surface.
+       More triangular profile than V18's asymmetric V18 mound. -->
+  <path
+    d="M-26,21 C-22,21 -14,17 -7,12 C-3,7 -1,2 0,2 C1,2 3,7 7,12 C14,17 22,21 26,21 Z"
+    fill="currentColor"/>
+</svg>

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Today — Droploft</title>
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* ================================================================
+   Droploft · Release · dashboard.html — "Today / Home"
+   ----------------------------------------------------------------
+   The active workbench.  Three sections + drop hint:
+     1. Continue  — single hero card (your in-flight doc)
+     2. Recent    — flex-wrap grid, last 6 docs
+     3. Changes   — activity feed with filter chips (All/Mine/Pinned)
+     4. Drop hint — footer
+   Reuses .ad-card primitive (components.css) for cards.
+   Chrome:
+     · rel-pt topbar (52px)  · loaded partial
+     · rel-sb sidebar (240px) · loaded partial
+   ================================================================ */
+
+body { background: var(--bg); }
+
+/* ── Shell ─────────────────────────────────────────────────── */
+.tdy-shell { padding-top: 52px; min-height: 100vh; }
+.tdy-main {
+  margin-left: 240px;
+  padding: 32px 40px 100px 48px;
+}
+@media (max-width: 860px) {
+  .tdy-main { margin-left: 0; padding: 24px 20px 60px; }
+}
+
+/* ── Greeting + brief ──────────────────────────────────────── */
+.tdy-title {
+  font-family: Georgia, "Source Serif 4", "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  margin: 0 0 4px;
+}
+.tdy-brief {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-3);
+  margin: 0 0 36px;
+}
+.tdy-brief b {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+/* ── Section eyebrow ───────────────────────────────────────── */
+.tdy-eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 36px 0 14px;
+}
+.tdy-eyebrow:first-of-type { margin-top: 0; }
+
+.tdy-eyebrow-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.tdy-eyebrow-action {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-3);
+  text-decoration: none;
+  transition: color 0.12s;
+}
+.tdy-eyebrow-action:hover { color: var(--text); }
+
+/* ── Unified Continue+Recent grid ──────────────────────────
+   CSS Grid with auto-fill columns so hero (span 2) and recent
+   cards (span 1) flow as one fabric — no orphan rows.
+   ─────────────────────────────────────────────────────────── */
+.tdy-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 224px);
+  gap: 16px;
+  justify-content: start;
+  align-items: flex-start;
+}
+.tdy-grid .ad-card--hero {
+  grid-column: span 2;
+  width: auto;
+}
+@media (max-width: 540px) {
+  .tdy-grid { grid-template-columns: 100%; }
+  .tdy-grid .ad-card--hero { grid-column: span 1; width: 100%; }
+  .tdy-grid .ad-card--hero .ad-card-title,
+  .tdy-grid .ad-card--hero .ad-card-desc { width: calc(100% - 31px); }
+}
+
+/* Two-tone eyebrow for the unified Continue+Recent section */
+.tdy-eyebrow-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.tdy-eyebrow-sep {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--text-3);
+  opacity: 0.45;
+}
+.tdy-eyebrow-label--quiet {
+  opacity: 0.55;
+}
+
+/* ── Changes filter chips ──────────────────────────────────── */
+.tdy-chips {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tdy-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  white-space: nowrap;
+  transition: background 0.1s;
+}
+.tdy-chip:hover { background: rgba(0,0,0,0.03); }
+.tdy-chip.is-active {
+  background: rgba(0,0,0,0.05);
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* ── Activity event cards (ghost) ──────────────────────────
+   Same 224px column width as doc cards so they share the grid
+   rhythm, but rendered in a low-key style — transparent fill,
+   barely-there border, muted type — so attention stays on
+   document cards above. */
+.tdy-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 224px);
+  gap: 12px;
+  align-items: flex-start;
+  justify-content: start;
+}
+.tdy-event {
+  position: relative;
+  display: block;
+  width: 224px;
+  min-height: 96px;
+  background: transparent;
+  border: 0.5px solid rgba(0,0,0,0.06);
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.tdy-event:hover {
+  background: rgba(0,0,0,0.018);
+  border-color: rgba(0,0,0,0.10);
+}
+.tdy-event.is-hidden { display: none; }
+
+.tdy-event-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.tdy-event-avatar {
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  color: #fff;
+  flex-shrink: 0;
+  opacity: 0.78;   /* ghosted */
+}
+.tdy-event-person {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tdy-event-time {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-3);
+  flex-shrink: 0;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+.tdy-event-action {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-3);
+  margin: 0;
+}
+.tdy-event-doc {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--text-2);
+  font-weight: 500;
+  margin: 1px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.tdy-event-detail {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text-3);
+  margin: 6px 0 0;
+  opacity: 0.85;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Drop hint ─────────────────────────────────────────────── */
+.tdy-hint {
+  margin-top: 80px;
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--text-3);
+  opacity: 0.5;
+}
+
+/* ── Layout-mode switcher (subtle, top-right of main) ──────── */
+.tdy-main { position: relative; }
+.tdy-mode-switch {
+  position: absolute;
+  top: 36px;
+  right: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  background: rgba(0,0,0,0.05);
+  padding: 2px;
+  border-radius: 9px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+}
+.tdy-mode-switch a {
+  padding: 5px 9px;
+  border-radius: 7px;
+  text-decoration: none;
+  color: var(--text-3);
+  transition: background 0.1s, color 0.1s;
+}
+.tdy-mode-switch a:hover { color: var(--text); }
+.tdy-mode-switch a.is-active {
+  background: #fff;
+  color: var(--text);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+}
+</style>
+</head>
+<body data-nav="today" data-page-title="Today">
+
+<!-- Product topbar + sidebar (loaded via fetch partials) -->
+<div id="relPtMount"></div>
+<div id="relSbMount"></div>
+
+<div class="tdy-shell">
+  <main class="tdy-main">
+
+    <!-- Layout mode switcher (subtle dev-aid) -->
+    <div class="tdy-mode-switch" aria-label="Layout mode">
+      <a href="/release/dashboard.html" class="is-active">Mixed</a>
+      <a href="/release/dashboard-stacked.html">Stacked</a>
+    </div>
+
+    <h1 class="tdy-title">Tuesday afternoon</h1>
+    <p class="tdy-brief"><b>1 doc in flight</b> · last touched 17 min ago. <b>6</b> drops landed this week.</p>
+
+    <!-- ── Continue + Recent (unified grid) ─────────── -->
+    <div class="tdy-eyebrow">
+      <span class="tdy-eyebrow-group">
+        <span class="tdy-eyebrow-label">Continue</span>
+        <span class="tdy-eyebrow-sep" aria-hidden="true">+</span>
+        <span class="tdy-eyebrow-label tdy-eyebrow-label--quiet">Recent · 6</span>
+      </span>
+      <a class="tdy-eyebrow-action" href="/release/all-docs.html">See all →</a>
+    </div>
+
+    <div class="tdy-grid">
+
+      <!-- Hero · spans 2 cols · your in-flight doc -->
+      <a class="ad-card ad-card--hero is-sel" href="#" data-type="html">
+        <div class="ad-band" style="background:rgba(31,60,29,0.18)"></div>
+        <span class="ad-badge">HTML</span>
+        <span class="ad-card-status">Editing</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Notification Strategy v3</p>
+        <p class="ad-card-desc">A multi-channel engagement plan covering push, email, and in-app surfaces.</p>
+
+        <ul class="ad-card-peek">
+          <li class="ad-card-peek-item">
+            <span class="ad-card-peek-time">17m ago</span>
+            <span class="ad-card-peek-text"><b>You</b> tweaked the rollout %</span>
+          </li>
+          <li class="ad-card-peek-item">
+            <span class="ad-card-peek-time">2h ago</span>
+            <span class="ad-card-peek-text"><b>Asha</b> left 3 comments</span>
+          </li>
+          <li class="ad-card-peek-item">
+            <span class="ad-card-peek-time">Yesterday</span>
+            <span class="ad-card-peek-text"><b>Theo</b> merged feedback</span>
+          </li>
+        </ul>
+
+        <p class="ad-card-meta">3 unread &nbsp;·&nbsp; 14 read</p>
+        <span class="ad-card-cta">Continue editing →</span>
+      </a>
+
+      <a class="ad-card" href="#" data-type="html">
+        <div class="ad-band" style="background:rgba(168,135,68,0.16)"></div>
+        <span class="ad-badge">HTML</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Q4 2026 Revenue Analysis &amp; Forecast</p>
+        <p class="ad-card-desc">A slider-based FTE planner that identifies hiring shortages by quarter and department.</p>
+        <p class="ad-card-meta">12 min read &nbsp;·&nbsp; 2 days ago</p>
+      </a>
+
+      <a class="ad-card" href="#" data-type="md">
+        <div class="ad-band" style="background:rgba(50,88,124,0.16)"></div>
+        <span class="ad-badge">MD</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Press Outreach Strategy — Q4 2026</p>
+        <p class="ad-card-desc">A comprehensive media relations plan covering tier-1 publications and newsletter partnerships.</p>
+        <p class="ad-card-meta">8 min read &nbsp;·&nbsp; yesterday</p>
+      </a>
+
+      <a class="ad-card" href="#" data-type="html">
+        <div class="ad-band" style="background:rgba(73,50,124,0.20)"></div>
+        <span class="ad-badge">HTML</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Product Updates — Q3 2026 Summary</p>
+        <p class="ad-card-desc">Release notes and changelog for version 2.4, including new editor features and performance wins.</p>
+        <p class="ad-card-meta">5 min read &nbsp;·&nbsp; yesterday</p>
+      </a>
+
+      <a class="ad-card" href="#" data-type="md">
+        <div class="ad-band" style="background:rgba(84,115,59,0.26)"></div>
+        <span class="ad-badge">MD</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Team Sync — April 2026</p>
+        <p class="ad-card-desc">Weekly alignment meeting notes, action items, and follow-ups from product and engineering.</p>
+        <p class="ad-card-meta">3 min read &nbsp;·&nbsp; 3 days ago</p>
+      </a>
+
+      <a class="ad-card" href="#" data-type="html">
+        <div class="ad-band" style="background:rgba(124,50,50,0.16)"></div>
+        <span class="ad-badge">HTML</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Onboarding Flow — Iteration 2</p>
+        <p class="ad-card-desc">Funnel diagrams, step-level analytics, and proposed copy revisions for the signup wizard.</p>
+        <p class="ad-card-meta">10 min read &nbsp;·&nbsp; 4 days ago</p>
+      </a>
+
+      <a class="ad-card" href="#" data-type="html">
+        <div class="ad-band" style="background:rgba(197,212,209,0.40)"></div>
+        <span class="ad-badge">HTML</span>
+        <span class="ad-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg></span>
+        <p class="ad-card-title">Customer Research — Q1 Insights</p>
+        <p class="ad-card-desc">Quotes, themes, and four hypotheses pulled from 22 user interviews completed last quarter.</p>
+        <p class="ad-card-meta">15 min read &nbsp;·&nbsp; 5 days ago</p>
+      </a>
+
+    </div><!-- /tdy-grid -->
+
+    <!-- ── Changes ──────────────────────────────────── -->
+    <div class="tdy-eyebrow">
+      <span class="tdy-eyebrow-label">Changes</span>
+      <div class="tdy-chips" id="tdyChips">
+        <button class="tdy-chip is-active" data-filter="all">All</button>
+        <button class="tdy-chip" data-filter="mine">Mine</button>
+        <button class="tdy-chip" data-filter="pinned">Pinned</button>
+      </div>
+    </div>
+
+    <div class="tdy-events" id="tdyEvents">
+
+      <a class="tdy-event" href="#" data-types="all">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#b89560">M</span>
+          <span class="tdy-event-person">Maya</span>
+          <span class="tdy-event-time">2m ago</span>
+        </div>
+        <p class="tdy-event-action">edited</p>
+        <p class="tdy-event-doc">Q4 2026 Revenue Analysis</p>
+        <p class="tdy-event-detail">Tweaked the rollout %</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all mine">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#1f3c1d">K</span>
+          <span class="tdy-event-person">You</span>
+          <span class="tdy-event-time">17m ago</span>
+        </div>
+        <p class="tdy-event-action">starred</p>
+        <p class="tdy-event-doc">Notification Strategy v3</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all pinned">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#49327c">A</span>
+          <span class="tdy-event-person">Asha</span>
+          <span class="tdy-event-time">45m ago</span>
+        </div>
+        <p class="tdy-event-action">left 3 comments on</p>
+        <p class="tdy-event-doc">Press Outreach Strategy</p>
+        <p class="tdy-event-detail">Pinned for next week's review</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#32587c">T</span>
+          <span class="tdy-event-person">Theo</span>
+          <span class="tdy-event-time">1h ago</span>
+        </div>
+        <p class="tdy-event-action">published</p>
+        <p class="tdy-event-doc">Product Updates — Q3 Summary</p>
+        <p class="tdy-event-detail">Marked as final</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all mine">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#1f3c1d">K</span>
+          <span class="tdy-event-person">You</span>
+          <span class="tdy-event-time">2h ago</span>
+        </div>
+        <p class="tdy-event-action">merged feedback into</p>
+        <p class="tdy-event-doc">Team Sync — April 2026</p>
+        <p class="tdy-event-detail">Resolved 4 threads</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all pinned">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#547c32">B</span>
+          <span class="tdy-event-person">Bo</span>
+          <span class="tdy-event-time">3h ago</span>
+        </div>
+        <p class="tdy-event-action">uploaded</p>
+        <p class="tdy-event-doc">Press Outreach Strategy — Q4 2026</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#5c8a6d">L</span>
+          <span class="tdy-event-person">Lin</span>
+          <span class="tdy-event-time">5h ago</span>
+        </div>
+        <p class="tdy-event-action">renamed</p>
+        <p class="tdy-event-doc">Q4 Revenue → Revenue Analysis &amp; Forecast</p>
+      </a>
+
+      <a class="tdy-event" href="#" data-types="all mine">
+        <div class="tdy-event-head">
+          <span class="tdy-event-avatar" style="background:#1f3c1d">K</span>
+          <span class="tdy-event-person">You</span>
+          <span class="tdy-event-time">Yesterday</span>
+        </div>
+        <p class="tdy-event-action">drafted</p>
+        <p class="tdy-event-doc">Onboarding Flow — Iteration 2</p>
+        <p class="tdy-event-detail">Saved 4 sections</p>
+      </a>
+
+    </div>
+
+    <p class="tdy-hint">Drop a file anywhere on this page to publish</p>
+
+  </main>
+</div>
+
+<!-- Partial loader -->
+<script>
+(function(){
+  function load(url, id){
+    fetch(url).then(function(r){ return r.text(); }).then(function(html){
+      var m = document.getElementById(id); if (!m) return;
+      var wrap = document.createElement('div');
+      wrap.innerHTML = html;
+      wrap.querySelectorAll('style,link[rel="stylesheet"]').forEach(function(n){
+        document.head.appendChild(n.cloneNode(true));
+      });
+      m.innerHTML = '';
+      Array.from(wrap.childNodes).forEach(function(n){
+        if (n.nodeName !== 'STYLE' && n.nodeName !== 'LINK') m.appendChild(n.cloneNode(true));
+      });
+      m.querySelectorAll('script').forEach(function(s){
+        var ns = document.createElement('script');
+        ns.textContent = s.textContent;
+        document.body.appendChild(ns);
+      });
+    }).catch(function(){});
+  }
+  load('/release/topbar-product.html', 'relPtMount');
+  load('/release/sidebar.html',        'relSbMount');
+})();
+</script>
+
+<!-- Changes filter chips -->
+<script>
+(function(){
+  var chips  = document.getElementById('tdyChips');
+  var events = document.getElementById('tdyEvents');
+  if (!chips || !events) return;
+
+  chips.addEventListener('click', function(e){
+    var btn = e.target.closest('.tdy-chip');
+    if (!btn) return;
+    chips.querySelectorAll('.tdy-chip').forEach(function(b){
+      b.classList.remove('is-active');
+    });
+    btn.classList.add('is-active');
+
+    var f = btn.getAttribute('data-filter');
+    events.querySelectorAll('.tdy-event').forEach(function(item){
+      var types = (item.getAttribute('data-types') || '').split(/\s+/);
+      item.classList.toggle('is-hidden', types.indexOf(f) === -1);
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

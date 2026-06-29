@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product atlas + Droploft System · Droploft</title>
+<meta name="description" content="What Droploft does today, and the layers it's built on. A product atlas + a system diagram.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (product-atlas):
+   v1   lab-as Droploft Plaid — too subtle / "imperceptible shimmer"
+   v2   lab-as + shuttle particle — still "丑死了" (user 2026-05-04)
+   v3   v3.1 standard: lab-af 16 dots — better but generic
+   v4   lab-au Light Topographic Contours — user "可以换一个么"
+   v5   (current, 2026-05-05): 5-layer arch diagram completely rebuilt
+        — user "去 0-1 重构一下". Old SVG-based diagram (16:11 white
+        canvas with 5 colored layer bands stacked + up-arrows) was
+        "5 nearly-identical horizontal cards", visually homogeneous,
+        relied on a 6px left-edge color bar (CLAUDE.md §9 variant)
+        to mark Layer 3 as source of truth.
+
+        v5 is pure editorial typography — no SVG, no bordered
+        container card, no colored chrome. 5 .arch-step blocks
+        stacked top-to-bottom (L1 → L5 = artifact lifecycle reading
+        order), separated by horizontal rules. Each block: mono
+        meta-row (LAYER N · timing) + display name + sans desc.
+        Layer 3 emphasized via accent color on its name + suffix
+        " · SOURCE OF TRUTH" on the LAYER 3 label — typographic
+        emphasis, not chrome.
+
+        Earlier v3 standardization preserved:
+        · 720px article column
+        · zone left-stripe REMOVED (§9) — 6px dot in zone-tag
+        · zone h3 → h2 (semantic)
+        · lab-au topographic contours bg
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── Self-contained token bundle (extracted from /release/tokens.css) ── */
+:root {
+  --bg:           #f8f8f5;
+  --surface:      #ffffff;
+  --border:       #e6e2d5;
+  --text:         #1a1a16;
+  --text-2:       #6f6a5e;
+  --text-3:       #a69f91;
+  --accent:       #1f3c1d;
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  margin: 0;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+
+/* ── H1 + lede ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 80px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Body sections ── */
+.demo-section { margin: 0 0 80px; }
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+
+.section-note {
+  margin-top: 24px;
+  color: var(--text-3);
+  font-size: 13px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* ── 6 zones grid ──
+   v3 fix: removed `border-left: 3px solid` per-topic stripe
+   (CLAUDE.md §9 anti-pattern). Topic color now lives only as a 6px
+   dot in the zone-tag — same restraint as outcome-tag callouts. */
+.zones {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  margin: 40px 0;
+}
+.zone {
+  --zone-color: var(--text-3);
+  padding: 24px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 0 rgba(20,20,20,0.02), 0 6px 18px rgba(20,20,20,0.04);
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.zone:hover {
+  box-shadow: 0 1px 0 rgba(20,20,20,0.02), 0 10px 28px rgba(20,20,20,0.07);
+  transform: translateY(-1px);
+}
+.zone[data-topic="1"] { --zone-color: #1f3c1d; }
+.zone[data-topic="2"] { --zone-color: #54733b; }
+.zone[data-topic="3"] { --zone-color: #a88744; }
+.zone[data-topic="4"] { --zone-color: #706B5F; }
+.zone[data-topic="5"] { --zone-color: #a04025; }
+.zone[data-topic="6"] { --zone-color: #30487c; }
+.zone-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.zone-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--zone-color);
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.zone-tag .stat {
+  color: var(--text-2);
+  font-weight: 500;
+  margin-left: auto;
+  letter-spacing: 0.04em;
+}
+.zone-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+  color: var(--text);
+  margin: 0 0 10px;
+}
+.zone p {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 0 0 12px;
+}
+.zone-points {
+  font-size: 13px;
+  color: var(--text-2);
+  margin: 12px 0 0;
+  padding-left: 18px;
+  line-height: 1.7;
+}
+.zone-points li { margin: 0; padding: 0; }
+.ship-status {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(31,60,29,0.10);
+  color: var(--accent);
+}
+.ship-status.beta    { background: rgba(168,135,68,0.14); color: #8b6f30; }
+.ship-status.preview { background: rgba(112,107,95,0.14); color: var(--text-2); }
+
+/* ── Droploft System · 5-layer flow (v5: pure editorial typography) ──
+   No SVG, no card frame, no colored chrome. Five typographic blocks
+   separated by horizontal rules. L1 → L5 reading order = artifact
+   lifecycle from drop to view. Layer 3's "source of truth" status
+   shown via accent color on the layer name (not via box chrome). */
+.arch-flow {
+  margin: 56px 0;
+  list-style: none;
+  padding: 0;
+}
+.arch-step {
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+  display: block;
+}
+.arch-step:first-child { border-top: 1px solid var(--border); }
+.arch-step:last-child { border-bottom: 1px solid var(--border); }
+.arch-step-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.arch-step-num {
+  color: var(--text-3);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+.arch-step-mark {
+  color: var(--accent);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin-left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.arch-step-mark::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+}
+.arch-step-time {
+  color: var(--text-3);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.arch-step-name {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3.2vw, 30px);
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  line-height: 1.18;
+  color: var(--text);
+  margin: 0 0 10px;
+  max-width: 28ch;
+}
+.arch-step.is-truth .arch-step-name { color: var(--accent); }
+.arch-step.is-truth .arch-step-num   { color: var(--accent); }
+.arch-step-desc {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 0;
+  max-width: 60ch;
+}
+
+/* ── Footer signature ── */
+.artifact-sig {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artifact-sig em {
+  font-style: italic;
+  color: var(--text-3);
+  font-weight: inherit;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .zones { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">HTML</span>
+    <span>10 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 05</span>
+  </div>
+
+  <h1 class="demo-title">Product atlas + <em>Droploft System.</em></h1>
+
+  <p class="lede">
+    We've shipped 6 zones, with 2 more in beta. Underneath sits the Droploft System —
+    an artifact passes through 5 layers from drop to view. A map shows scope, a diagram shows mechanism.
+  </p>
+
+  <section class="demo-section">
+    <h2>01 · 6 zones</h2>
+    <p>
+      Each zone is a set of user-facing features + APIs that cover one core need top-to-bottom.
+      Ordered by "what users touch most often":
+    </p>
+
+    <div class="zones">
+      <div class="zone" data-topic="1">
+        <div class="zone-tag"><span>ZONE 01</span><span class="ship-status">Shipped</span><span class="stat">42 endpoints</span></div>
+        <h2 class="zone-name">Drop &amp; Loft</h2>
+        <p>"Drop" AI artifacts onto your desktop; they auto-route into lofts (soft-named containers).
+        Supports 5 base formats: HTML / Markdown / data sheets / code snippets / images.</p>
+        <ul class="zone-points">
+          <li>Desktop / browser / API — three drop entry points</li>
+          <li>Auto-loft recommendations (based on recent output + keywords)</li>
+          <li>Batch drop (folder-at-a-time supported)</li>
+        </ul>
+      </div>
+
+      <div class="zone" data-topic="2">
+        <div class="zone-tag"><span>ZONE 02</span><span class="ship-status">Shipped</span><span class="stat">28 endpoints</span></div>
+        <h2 class="zone-name">Reader Layers</h2>
+        <p>Auto-render any artifact into multiple "reads": 3-line summary / chapter outline / full / mobile card /
+        cross-doc synthesis. Readers switch by context.</p>
+        <ul class="zone-points">
+          <li>5 built-in readers (summary / outline / full / mobile / synthesis)</li>
+          <li>Custom reader templates (enterprise)</li>
+          <li>Audience-aware (recommends a reader based on receiver role)</li>
+        </ul>
+      </div>
+
+      <div class="zone" data-topic="3">
+        <div class="zone-tag"><span>ZONE 03</span><span class="ship-status">Shipped</span><span class="stat">19 endpoints</span></div>
+        <h2 class="zone-name">Knowledge Graph</h2>
+        <p>Every artifact is auto-parsed into entities + relations.
+        The graph spans lofts, accounts, and time — it's the substrate for search / recommendation / auto-archiving.</p>
+        <ul class="zone-points">
+          <li>22 entity types (person / org / concept / artifact / event / …)</li>
+          <li>Live incremental indexing (~3s from drop to graph)</li>
+          <li>Visualization (cluster / timeline / role views of the graph)</li>
+        </ul>
+      </div>
+
+      <div class="zone" data-topic="4">
+        <div class="zone-tag"><span>ZONE 04</span><span class="ship-status">Shipped</span><span class="stat">14 endpoints</span></div>
+        <h2 class="zone-name">Search &amp; Recall</h2>
+        <p>Not just keyword search — semantic retrieval across the graph.
+        Natural-language queries like "alignment methods I've read" hit the entity directly.</p>
+        <ul class="zone-points">
+          <li>Semantic search + entity-direct lookup</li>
+          <li>Recall timeline ("last week / last month / last quarter")</li>
+          <li>Cross-person search ("who on the team has touched this?")</li>
+        </ul>
+      </div>
+
+      <div class="zone" data-topic="5">
+        <div class="zone-tag"><span>ZONE 05</span><span class="ship-status beta">Beta</span><span class="stat">9 endpoints</span></div>
+        <h2 class="zone-name">Distribute &amp; Routing</h2>
+        <p>"Smart route" — infers from the graph who should see an artifact and notifies them via Slack / email /
+        workspace, attaching a receiver-customized summary.</p>
+        <ul class="zone-points">
+          <li>Routing engine (history + role + topic weights)</li>
+          <li>Slack / email / Notion / Linear integrations</li>
+          <li>Comment loop (reviewer feedback flows back into the artifact)</li>
+        </ul>
+      </div>
+
+      <div class="zone" data-topic="6">
+        <div class="zone-tag"><span>ZONE 06</span><span class="ship-status preview">Preview</span><span class="stat">6 endpoints</span></div>
+        <h2 class="zone-name">Translation Engine</h2>
+        <p>Cross-language / cross-format auto-translation.
+        An English RFC gets a side-by-side Chinese version for the Chinese team; HTML auto-renders to PDF / slides / email body.</p>
+        <ul class="zone-points">
+          <li>11 target languages (based on receiver locale)</li>
+          <li>5 target formats (PDF / slides / email / mobile / API JSON)</li>
+          <li>Domain glossary (enterprise can upload proprietary terms)</li>
+        </ul>
+      </div>
+    </div>
+
+    <p class="section-note">
+      Not listed: admin / billing / settings / SCIM / audit log — enterprise-required surfaces that don't serve
+      daily workflow, so they're hidden from this map.
+    </p>
+  </section>
+
+  <section class="demo-section">
+    <h2>02 · Droploft System · the journey of an artifact</h2>
+    <p>
+      The 6 zones above share the same data pipeline underneath.
+      An artifact passes through 5 layers from drop to woven view — the diagram below stacks them bottom-up:
+    </p>
+
+    <!-- Droploft System · 5-layer flow (v5 editorial rebuild) -->
+    <ol class="arch-flow" aria-label="Droploft System 5-layer flow, drop to view">
+
+      <li class="arch-step">
+        <div class="arch-step-row">
+          <span class="arch-step-num">Layer 1</span>
+          <span class="arch-step-time">drop → ~50ms</span>
+        </div>
+        <h3 class="arch-step-name">Drop &amp; Storage</h3>
+        <p class="arch-step-desc">The raw artifact lands. Desktop drop / browser / API · loft assignment · raw content archived.</p>
+      </li>
+
+      <li class="arch-step">
+        <div class="arch-step-row">
+          <span class="arch-step-num">Layer 2</span>
+          <span class="arch-step-time">parse → ~300ms</span>
+        </div>
+        <h3 class="arch-step-name">Parse &amp; Extract</h3>
+        <p class="arch-step-desc">Raw → structured. HTML / MD / table / code parsing · entity NER · prompt metadata.</p>
+      </li>
+
+      <li class="arch-step is-truth">
+        <div class="arch-step-row">
+          <span class="arch-step-num">Layer 3<span class="arch-step-mark">Source of truth</span></span>
+          <span class="arch-step-time">indexed → ~3s</span>
+        </div>
+        <h3 class="arch-step-name">Knowledge Graph</h3>
+        <p class="arch-step-desc">Entity · relation · cluster. 22 entity types · incremental indexing · semantic graph across lofts and accounts. Everything above pulls from here.</p>
+      </li>
+
+      <li class="arch-step">
+        <div class="arch-step-row">
+          <span class="arch-step-num">Layer 4</span>
+          <span class="arch-step-time">on-demand</span>
+        </div>
+        <h3 class="arch-step-name">Reader Logic</h3>
+        <p class="arch-step-desc">Who's reading + where → which view. Audience inference · device adaptation · format negotiation.</p>
+      </li>
+
+      <li class="arch-step">
+        <div class="arch-step-row">
+          <span class="arch-step-num">Layer 5</span>
+          <span class="arch-step-time">on-request</span>
+        </div>
+        <h3 class="arch-step-name">Droploft View</h3>
+        <p class="arch-step-desc">The "woven" form readers actually see. Summary / outline / full / mobile / synthesis / slides / email view.</p>
+      </li>
+
+    </ol>
+
+    <p>
+      What you see as "upload a file" in Drop &amp; Loft (zone 01) — underneath, 5 layers are running.
+      Layers 1–3 are async background pipelines; layers 4–5 are computed on request.
+    </p>
+    <p>
+      The key decision: <strong>Layer 3 (Knowledge Graph) is the single source of truth</strong>.
+      Everything above — reader / search / route / translate — pulls from the same graph,
+      so an artifact's relations are consistent across all views. No "search finds it but reader doesn't" inconsistency.
+    </p>
+  </section>
+
+  <footer class="artifact-sig">
+    <span>Droploft / Founding narrative · 2026-04</span>
+    <span><em>end of artifact</em></span>
+  </footer>
+
+</article>
+</main>
+
+<!-- ── Background motion · lab-au adapted (Light Topographic Contours) ──
+     Marching-squares contour lines over a slow noise field, drawn as
+     dark ink on parchment. Sepia (outer / lower) → forest green
+     (inner / higher). Reads like an animated topographic atlas —
+     direct semantic match for the page (Product atlas + system atlas).
+     DZ peak / DZ boost code stripped (subpage has no drop zone).
+     PERIOD 6s release-wide. -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var PERIOD = 6;
+
+  function noise2d(x, y, t){
+    return (
+      0.500 * Math.sin(x*0.009 + t*0.42) * Math.cos(y*0.007 + t*0.31) +
+      0.250 * Math.sin(x*0.020 - t*0.63) * Math.cos(y*0.015 + t*0.38) +
+      0.125 * Math.sin(x*0.040 + t*0.28) * Math.cos(y*0.030 - t*0.22)
+    ) / 0.875;
+  }
+
+  /* Marching squares lookup — segment endpoints (edge index pairs) */
+  var MS = [
+    [],[[3,2]],[[1,2]],[[3,1]],
+    [[0,1]],[[0,3],[1,2]],[[0,2]],[[0,3]],
+    [[0,3]],[[0,2]],[[0,1],[2,3]],[[0,1]],
+    [[3,1]],[[1,2]],[[3,2]],[]
+  ];
+  var STEP = 14;
+  var LEVELS = [-0.68, -0.44, -0.20, 0.06, 0.30, 0.54, 0.78];
+  /* Level colors: sepia outer → forest inner (matches Droploft palette) */
+  var LEVEL_COLORS = [
+    [148, 118, 72],
+    [138, 112, 58],
+    [105, 120, 55],
+    [50,  90,  40],
+    [42,  80,  35],
+    [38,  72,  30],
+    [30,  58,  22]
+  ];
+
+  var grid = null, gCols = 0, gRows = 0;
+
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gCols = Math.ceil(W/STEP) + 2;
+    gRows = Math.ceil(H/STEP) + 2;
+    grid = new Float32Array(gCols * gRows);
+  }
+  window.addEventListener('resize', resize); resize();
+
+  function lerp01(v0, v1, level){ return (level - v0) / (v1 - v0); }
+  function edgePoint(e, cx, cy, v, step, level){
+    if (e === 0){ var t0 = lerp01(v[0], v[1], level); return [cx + t0*step, cy]; }
+    if (e === 1){ var t1 = lerp01(v[1], v[2], level); return [cx + step,    cy + t1*step]; }
+    if (e === 2){ var t2 = lerp01(v[3], v[2], level); return [cx + t2*step, cy + step]; }
+    var t3 = lerp01(v[0], v[3], level); return [cx, cy + t3*step];
+  }
+
+  var last = performance.now(), clockT = 0;
+  function draw(now){
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now; clockT += dt;
+    var breath = 0.5 + 0.5 * Math.sin(2 * Math.PI * clockT / PERIOD);
+    var opacityMul = 0.55 + 0.45 * breath;
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* Centered warm glow — restrained, just enough to give depth */
+    var r1 = Math.min(W, H) * 0.55;
+    var inner = ctx.createRadialGradient(W/2, H/2, 0, W/2, H/2, r1);
+    inner.addColorStop(0,   'rgba(31,60,29,' + (0.05 + 0.03*breath) + ')');
+    inner.addColorStop(0.5, 'rgba(31,60,29,' + (0.02 + 0.01*breath) + ')');
+    inner.addColorStop(1,   'rgba(31,60,29,0)');
+    ctx.fillStyle = inner; ctx.fillRect(0, 0, W, H);
+
+    var r2 = Math.min(W, H) * 0.80;
+    var outer = ctx.createRadialGradient(W/2, H/2, r1*0.3, W/2, H/2, r2);
+    outer.addColorStop(0,   'rgba(168,135,68,' + (0.016 + 0.008*breath) + ')');
+    outer.addColorStop(0.6, 'rgba(168,135,68,' + (0.006 + 0.004*breath) + ')');
+    outer.addColorStop(1,   'rgba(168,135,68,0)');
+    ctx.fillStyle = outer; ctx.fillRect(0, 0, W, H);
+
+    /* Subtle vignette */
+    var vig = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.32, W/2, H/2, Math.min(W,H)*0.72);
+    vig.addColorStop(0, 'rgba(26,26,22,0)');
+    vig.addColorStop(1, 'rgba(26,26,22,' + (0.04 + 0.02*breath) + ')');
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, W, H);
+
+    /* Build the noise field */
+    for (var gy = 0; gy < gRows; gy++) {
+      for (var gx = 0; gx < gCols; gx++) {
+        var px = gx*STEP, py = gy*STEP;
+        grid[gy*gCols + gx] = noise2d(px, py, clockT);
+      }
+    }
+
+    /* Draw contour lines via marching squares */
+    ctx.lineWidth = 0.6;
+    ctx.lineCap = 'round';
+    for (var li = 0; li < LEVELS.length; li++) {
+      var level = LEVELS[li];
+      var lc = LEVEL_COLORS[li];
+      var levelFrac = (li + 1) / LEVELS.length;
+      var baseAlpha = (0.10 + 0.12 * levelFrac) * opacityMul;
+      ctx.strokeStyle = 'rgba(' + lc[0] + ',' + lc[1] + ',' + lc[2] + ',' + baseAlpha + ')';
+      for (var gy2 = 0; gy2 < gRows - 1; gy2++) {
+        for (var gx2 = 0; gx2 < gCols - 1; gx2++) {
+          var TL = grid[gy2*gCols + gx2];
+          var TR = grid[gy2*gCols + gx2 + 1];
+          var BR = grid[(gy2+1)*gCols + gx2 + 1];
+          var BL = grid[(gy2+1)*gCols + gx2];
+          var state = ((TL>level)?8:0) | ((TR>level)?4:0) | ((BR>level)?2:0) | ((BL>level)?1:0);
+          var segs = MS[state];
+          if (!segs.length) continue;
+          var cx = gx2*STEP, cy = gy2*STEP;
+          var v = [TL, TR, BR, BL];
+          for (var si = 0; si < segs.length; si++) {
+            var seg = segs[si];
+            var p0 = edgePoint(seg[0], cx, cy, v, STEP, level);
+            var p1 = edgePoint(seg[1], cx, cy, v, STEP, level);
+            ctx.beginPath();
+            ctx.moveTo(p0[0], p0[1]);
+            ctx.lineTo(p1[0], p1[1]);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.lineCap = 'butt';
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

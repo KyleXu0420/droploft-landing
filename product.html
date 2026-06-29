@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ════════════════════════════════════════════════════════════════════════
+     ⚠ DROPLOFT-REVIEW · 2026-04-30 · product.html
+     STAGE A reference implementation for PLAN v2 (design-as-concept canon port)
+
+     This page is the reference for the 5-page restructure. Layout uses
+     `.rel-section` + `.g` 12-col grid (RELEASE-CANON v2 §5a). Per-section:
+       · Hero    → .sec-hero · .hero-text span-7 + .hero-visual span-5
+       · 01–05   → .rel-section · .plane-eyebrow span-2 + .plane-content span-10
+       · 06 CTA  → .rel-section · centered CTA inside .plane-content
+
+     Note: legacy scaffold names (.plane / .plane.is-wide / .hero-split) were
+     retired 2026-04-30 in favour of the .rel-section + .g grid above. They
+     remain referenced only in this comment block for historical grep.
+
+     Mobile: components.css §3i defines breakpoints (≥1100 desktop · 720–1099
+     tablet · ≤719 mobile). Page-local mocks have their own collapse rules where
+     needed (loft floors stack 1-col, steps-3 stacks 1-col, personas wrap 4→2→1).
+
+     Page-local CSS (below) keeps only the mock illustrations and CTA buttons —
+     all section / hero / eyebrow / lede / heading scaffold lives in components.css.
+
+     Earlier rounds resolved (preserved for grep):
+       WV-PROD-01..07 cleanup round done 2026-04-30 morning (banned ember dots,
+       radii tokenization, heading consolidation, OG meta, mono+serif sweeps).
+       WV-PROD-06 italic weight visual-only check still open — re-verify after
+       Stage A lands.
+     ════════════════════════════════════════════════════════════════════════ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product tour · Droploft</title>
+<meta name="description" content="Take the tour — Droploft turns any AI-generated HTML or Markdown into a living document with reading analytics, paragraph comments, and version history.">
+<meta property="og:title" content="Product tour · Droploft">
+<meta property="og:description" content="Take the tour — Droploft turns any AI-generated HTML or Markdown into a living document with reading analytics, paragraph comments, and version history.">
+<meta property="og:url" content="https://droploft.dify.ai/product">
+<meta property="og:image" content="/release/logo/favicon.svg">
+<!-- TODO: replace with 1200x630 hero image when designer ships -->
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* ================================================================
+   Droploft · Release · product.html (Take the tour)
+   ----------------------------------------------------------------
+   Sections:
+     1. Hero            "Product tour" + headline
+     2. The Problem     downloads-folder mock
+     3. The Drop        3-step (Drop / Auto-enhance / Share & track)
+     4. The Loft        4 floors (L1 Archive / L2 Track / L3 Organize / L4 Collaborate)
+     5. Anti-positioning  comparison table
+     6. Who it's for    4 personas
+     7. Closing CTA     "See for yourself"
+
+   Wiring: same as other subpages — gridCanvas + bgCanvas + page.js,
+   __wovenSelectors declared at the bottom.
+   ================================================================ */
+
+/* ── Wave ripple: full-viewport reach (user 2026-05-04) ──────────────
+   Default --ripple-reach is 640px. Product page is tall + multi-section;
+   user wants the chord illumination to sweep the entire viewport on click.
+   1600px covers the full diagonal of a 1440×900 viewport (~1700px) so a
+   click anywhere illuminates grid lines all the way to the farthest edge. */
+:root {
+  --ripple-reach: 1600;
+  --ripple-dur: 1.8;
+}
+
+/* Canvas backdrop */
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* ════════════════════════════════════════════════════════════════
+   Page-local mocks for product.html
+   ----------------------------------------------------------------
+   Layout scaffold (.rel-section / .g grid / .plane-eyebrow / .plane-lede /
+   .plane-actions / .hero-text / .hero-visual / .rel-display) lives in
+   components.css §3a–3i and is shared across all 5 release subpages.
+   This block owns ONLY the per-page mock illustrations + CTA buttons:
+     · .btn-hero / -primary / -secondary  hero CTA buttons
+     · .hero-mock / .hero-mock-zone       hero right-side drop-zone visual
+     · .tour-bullets / .tour-bullet       custom CSS-drawn checkmark bullets
+     · .plane-split                       internal 2-col split inside .plane
+     · .dl-mock + family                  Section 01 Downloads folder mock
+     · .steps-3 + .step-card              Section 02 three-step cards
+     · .loft-stack + .loft-floor          Section 03 four-floor stacked illustration
+     · .cmp-table + .cmp-mark             Section 04 compare table
+     · .personas + .persona               Section 05 four-persona grid
+     · .close-trust                       Section 06 small trust line
+   ════════════════════════════════════════════════════════════════ */
+
+/* ─── Hero h1 punchline scale — short 5-word headline, can run larger ─ */
+/* R8+ Living tokens: page-local font-size override removed; .rel-display.is-hero
+   from components.css now reads --font-size-hero-sub. Add .is-display class
+   on the h1 if you want the bigger --font-size-hero (poster) scale. */
+
+/* R8+ A2-style ripple canvas — sits BEHIND hero content. Concentric circles
+   slowly emanate from hero center every ~5s; click hero to spawn extra. */
+.sec-hero { position: relative; }
+#productHeroRipple {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.sec-hero .g { position: relative; z-index: 1; }
+
+/* ─── Hero CTA buttons (page-local) ───────────────────────── */
+.btn-hero {
+  display: inline-flex; align-items: center; gap: 10px; /* CANON §0.4 P4 — 8 → 10 (CELL/8) */
+  padding: 10px 20px; /* CANON §0.4 P4 — 12 22 → 10 20 (CELL/8 · CELL/4, btn padding token) */
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  border-radius: var(--radius-button); text-decoration: none;
+  transition: background 0.12s, border-color 0.12s, transform 0.15s;
+}
+.btn-hero-primary {
+  color: #fff; background: var(--accent); border: 1px solid var(--accent);
+}
+.btn-hero-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); transform: translateY(-1px); }
+.btn-hero-secondary {
+  color: var(--text); background: var(--surface); border: 1px solid var(--border);
+}
+.btn-hero-secondary:hover { background: var(--bg-elevated); border-color: var(--border-hover); }
+
+/* Hero right-side drop-zone visual removed 2026-04-30 — the .span-12
+   text column carries the full hero punchline; no mock needed. */
+
+/* ── CONTENT SPLIT — fix broken subgrid inside .plane-content ──
+   .g-sub uses grid-template-columns:subgrid which requires the element to
+   be a direct child of a grid container. Here .plane-content is display:
+   block, so subgrid resolves to a phantom 7-col grid that wraps span-5 +
+   span-7 (= 12 cols) into stacked rows. Same bug as developers.html.
+   Override with explicit 5:7 ratio. (CANON §0.4 P2 + P6) */
+.plane-content .plane-split {
+  grid-template-columns: 5fr 7fr;     /* exact span-5 : span-7 within span-10 */
+  column-gap: var(--grid-gutter);     /* 24px — matches .g column gap */
+  align-items: start;
+}
+.plane-content .plane-split > [class*="span-"] { grid-column: auto; }
+/* lede → split gap: CELL/2 = 40px, was 0 (P4 + readability) */
+.plane-split.g-sub { margin-top: var(--cell-half); }
+
+/* ─── Tour bullets (custom CSS-drawn checkmark glyph) ─── */
+.tour-bullets {
+  list-style: none; padding: 0; margin: 0; /* CANON §0.4 P6 — drop margin-top so left col aligns with right .dl-mock top edge in same .plane-split row */
+  display: flex; flex-direction: column; gap: 10px; /* CANON §0.4 P4 — 12 → 10 (CELL/8) */
+}
+.tour-bullet {
+  position: relative;
+  padding-left: 20px; /* CANON §0.4 P4 — 22 → 20 (CELL/4) */
+  font-family: var(--font-sans);
+  font-size: 14.5px; line-height: 1.55;
+  color: var(--text);
+}
+.tour-bullet::before {
+  content: '';
+  position: absolute; left: 0; top: 8px;
+  width: 10px; height: 7px; /* CANON §0.4 P4 — 12 → 10 (CELL/8) */
+  border-left: 1.6px solid var(--accent-text);
+  border-bottom: 1.6px solid var(--accent-text);
+  transform: rotate(-45deg);
+}
+.tour-bullet b { color: var(--text); font-weight: 600; }
+
+/* ─── Section 01 mock — Downloads folder mess ─────────────── */
+.dl-mock {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.dl-chrome {
+  display: flex; align-items: center; gap: 10px; /* CANON §0.4 P4 — 8 → 10 (CELL/8) */
+  padding: 10px 20px; /* CANON §0.4 P4 — 14 → 20 (CELL/4) */
+  background: var(--chrome-bg);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.dl-chrome .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border-hover); }
+/* Mac traffic-light dot color shortcuts — `g` was renamed to `gn`
+   2026-04-30 because the bare `.g` class collided with the layout
+   grid `.g` selector (canvas's structuralVLines() picked up the
+   tiny dot as a phantom 0-width grid, contributing a stray vLine
+   at x=~921). All three dots use the same gray currently. */
+.dl-chrome .dot.r,
+.dl-chrome .dot.y,
+.dl-chrome .dot.gn { background: var(--border-hover); }
+.dl-chrome-title {
+  margin-left: 10px;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: var(--text-2);
+}
+.dl-list { padding: 0 10px 10px; } /* CANON §0.4 P4 — 4px 8px 12px → 0 10 10 (CELL/8 family) */
+.dl-row {
+  display: grid;
+  grid-template-columns: 20px 1fr 80px 80px; /* CANON §0.4 P4 — 22/60 → 20/80 (CELL/4 · CELL) */
+  align-items: center;
+  gap: 10px;
+  padding: 10px; /* CANON §0.4 P4 — 8 10 → 10 (CELL/8) */
+  border-bottom: 1px dashed var(--border-subtle);
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text);
+}
+.dl-row:last-child { border-bottom: none; }
+.dl-icon {
+  width: 20px; height: 20px; /* CANON §0.4 P4 — 22 → 20 (CELL/4) */
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 8.5px; font-weight: 700;
+  color: #fff;
+}
+.dl-icon.html { background: var(--ember); }
+.dl-icon.md   { background: var(--accent); }
+.dl-icon.pdf  { background: var(--viz-6); }
+.dl-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-name .dim { color: var(--text-3); }
+.dl-size, .dl-when {
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-3);
+}
+.dl-foot {
+  display: flex; align-items: center; gap: 10px; /* CANON §0.4 P4 — 8 → 10 (CELL/8) */
+  padding: 10px 20px; /* CANON §0.4 P4 — 18 → 20 (CELL/4) */
+  background: var(--bg);
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--ember-text);
+  letter-spacing: 0.04em;
+}
+.dl-foot::before {
+  content: ''; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ember);
+}
+
+/* ─── Section 02 mock — 3 step columns ────────────────────── */
+.steps-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px; /* CANON §0.4 P4 — 14 → 20 (CELL/4, adjacent-element gap) */
+}
+/* CANON §0.4 P5 (2026-04-30) — was full surface bg + 4-side border + radius.
+   step-card carries data-topic and is a content card → matches §5b who-card
+   tier (hairline + role-color, no full bg). Border-top 2px is colored by
+   [data-topic]→--topic-fg cascade in components.css §3d. */
+.step-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 20px 0 0;                /* top only — top hairline + breathing */
+  display: flex; flex-direction: column; gap: 10px;
+  position: relative;
+}
+.step-card[data-topic] { border-top: 2px solid var(--topic-fg); }
+.step-num {
+  position: absolute; top: 20px; right: 20px; /* CANON §0.4 P4 — 18 22 → 20 20 (CELL/4) */
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.06em;
+}
+.step-icon {
+  width: 40px; height: 40px; /* CANON §0.4 P4 — 36 → 40 (CELL/2) */
+  border-radius: var(--radius-sm);
+  background: var(--accent-bg);
+  color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 10px; /* CANON §0.4 P4 — 6 → 10 (CELL/8) */
+}
+.step-icon svg { width: 20px; height: 20px; stroke-width: 1.6; }
+.step-title {
+  font-family: var(--font-sans);
+  font-weight: 700; font-size: 17px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+.step-body {
+  font-family: var(--font-sans);
+  font-size: 13.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+.step-meta {
+  margin-top: 10px; /* CANON §0.4 P4 — 8 → 10 (CELL/8) */
+  font-family: var(--font-sans); font-size: 10.5px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent-text);
+}
+@media (max-width: 1099px) { .steps-3 { grid-template-columns: 1fr; gap: 10px; } } /* CANON §0.4 P4 — 12 → 10 */
+@media (max-width: 719px)  { .steps-3 { grid-template-columns: 1fr; gap: 10px; } }
+
+/* ─── Section 03 (Loft) — 4 floors stack ──────────────────── */
+.loft-stack {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.loft-floor {
+  display: grid;
+  grid-template-columns: 80px 1fr 1.2fr;
+  gap: 20px; /* CANON §0.4 P4 — 22 → 20 (CELL/4) */
+  padding: 20px 40px; /* CANON §0.4 P4 — 26 28 → 20 40 (CELL/4 · CELL/2) */
+  border-bottom: 1px solid var(--border-subtle);
+  align-items: start;
+}
+.loft-floor:last-child { border-bottom: none; }
+.loft-tag {
+  font-family: var(--font-sans);
+  font-size: 13px; font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  align-self: center;
+}
+.loft-floor.l1 .loft-tag { color: var(--viz-6); }
+.loft-floor.l2 .loft-tag { color: var(--ochre-text); }
+.loft-floor.l3 .loft-tag { color: var(--ember-text); }
+.loft-floor.l4 .loft-tag { color: var(--accent-text); }
+.loft-name {
+  font-family: var(--font-sans);
+  font-weight: 700; font-size: 18px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  margin-bottom: 0; /* CANON §0.4 P4 — 4 → 0 (gap to tagline handled by line-height) */
+}
+.loft-tagline {
+  font-family: var(--font-sans);
+  font-size: 13px; line-height: 1.5;
+  color: var(--text-2);
+}
+.loft-features {
+  list-style: none; padding: 0; margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 20px; /* CANON §0.4 P4 — 6 18 → 10 20 (CELL/8 · CELL/4) */
+}
+.loft-feature {
+  position: relative;
+  padding-left: 20px; /* CANON §0.4 P4 — 16 → 20 (CELL/4) */
+  font-family: var(--font-sans);
+  font-size: 12.5px; line-height: 1.45;
+  color: var(--text-2);
+}
+.loft-feature::before {
+  content: ''; position: absolute; left: 0; top: 7px;
+  width: 6px; height: 1px;
+  background: var(--text-3);
+}
+@media (max-width: 719px) {
+  .loft-floor { grid-template-columns: 1fr; gap: 10px; padding: 20px; } /* CANON §0.4 P4 — 14/22 → 10/20 */
+  .loft-features { grid-template-columns: 1fr; }
+}
+
+/* ─── Section 04 — Anti-positioning comparison table ──────── */
+.cmp-table {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  font-family: var(--font-sans);
+}
+.cmp-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.cmp-table th, .cmp-table td {
+  padding: 10px 20px; /* CANON §0.4 P4 — 14 16 → 10 20 (CELL/8 · CELL/4 row padding) */
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+.cmp-table tr:last-child th,
+.cmp-table tr:last-child td { border-bottom: none; }
+.cmp-table thead th {
+  font-family: var(--font-sans);
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.cmp-table thead th.us {
+  color: var(--accent-text);
+  background: var(--accent-bg);
+}
+.cmp-table tbody th {
+  font-weight: 500;
+  color: var(--text);
+  width: 28%;
+}
+.cmp-table td.us {
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.cmp-table td.dim { color: var(--text-3); }
+.cmp-mark {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; /* CANON §0.4 P4 — 18 → 20 (CELL/4) */
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.cmp-mark.yes { background: var(--accent); color: #fff; }
+.cmp-mark.no  { background: var(--bg); color: var(--text-3); border: 1px solid var(--border-subtle); }
+.cmp-mark.partial { background: var(--ochre-bg); color: var(--ochre-text); }
+.cmp-mark svg { width: 11px; height: 11px; stroke-width: 2.4; }
+
+/* ─── Section 05 — Personas ───────────────────────────────── */
+.personas {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px; /* CANON §0.4 P4 — 14 → 20 (CELL/4 adjacent gap) */
+  margin-top: 40px; /* CANON §0.4 P4 — 32 → 40 (CELL/2 semantic break) */
+}
+/* CANON §0.4 P5 (2026-04-30) — was full surface bg + 4-side border + radius.
+   persona carries data-topic and is a content card → matches §5b who-card
+   tier (hairline + role-color, no full bg). */
+.persona {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 20px 0 0;                /* top only — top hairline + breathing */
+  display: flex; flex-direction: column; gap: 10px;
+}
+.persona[data-topic] { border-top: 2px solid var(--topic-fg); }
+.persona[data-topic] .persona-tag { color: var(--topic-fg); }
+.persona-tag {
+  font-family: var(--font-sans);
+  font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.persona-name {
+  font-family: var(--font-sans);
+  font-weight: 700; font-size: 17px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  line-height: 1.2;
+}
+.persona-line {
+  font-family: var(--font-sans);
+  font-size: 13.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+.persona-quote {
+  margin-top: auto;
+  padding-top: 10px; /* CANON §0.4 P4 — 14 → 10 (CELL/8 intra-element) */
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-sans);
+  font-style: italic;
+  font-size: 13px; line-height: 1.55;
+  color: var(--text);
+}
+.persona-quote .who {
+  display: block;
+  margin-top: 10px; /* CANON §0.4 P4 — 6 → 10 (CELL/8) */
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 10.5px; letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+@media (max-width: 1099px) { .personas { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 719px)  { .personas { grid-template-columns: 1fr; } }
+
+/* ─── Section 06 close — small trust line below action row ─── */
+.close-trust {
+  margin-top: 20px; /* CANON §0.4 P4 — 14 → 20 (CELL/4 adjacent-element gap) */
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+</style>
+</head>
+
+<body data-page="product">
+
+<canvas id="gridCanvas" aria-hidden="true"></canvas>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+
+  <!-- ════════════════════════════════════════════════════════════
+       HERO  · .rel-section.sec-hero  (left: text+CTAs · right: drop-zone visual)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-hero">
+    <canvas id="productHeroRipple" aria-hidden="true"></canvas>
+    <div class="g">
+      <div class="hero-text span-12">
+        <div class="plane-eyebrow">
+          <span class="eb-num">Product</span>
+          <span>Tour the system end-to-end</span>
+        </div>
+        <h1 class="rel-display is-hero">From AI artifact to <em class="is-focal">living document</em></h1>
+        <p class="plane-lede">
+          See what happens after the prompt finishes. One drop turns a raw HTML or Markdown
+          file into a Droploft page &mdash; rendered, mobile-ready, tracked, and open to comment.
+        </p>
+        <div class="plane-actions">
+          <a class="btn-hero btn-hero-primary" href="/release/contact-sales.html">
+            Drop a document
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a class="btn-hero btn-hero-secondary" href="#tour-01">How it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 01 · The problem  · .rel-section (sidebar + 1fr)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section" id="tour-01">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">01</span>
+        <span>The problem</span>
+      </aside>
+      <div class="plane-content span-10">
+        <!-- R21.7 (2026-05-12) · .is-focal removed from section h2
+             per canon "Section h2 should NOT use .is-focal — dilutes
+             punchline signal of hero h1". Plain <em> retained for
+             semantic emphasis without the underline+dot decoration. -->
+        <h2 class="rel-display is-section">AI didn&rsquo;t create an information shortage. It created a <em>flood</em></h2>
+        <p class="plane-lede">
+          Every AI tool ships you a file: an HTML report from Claude, a markdown brief from ChatGPT,
+          a chart from v0. The output multiplies, the question of where it actually lives never gets answered.
+        </p>
+        <div class="plane-split g-sub">
+          <ul class="tour-bullets span-5">
+            <li class="tour-bullet"><b>Outputs scatter</b> across Downloads, Slack DMs, email drafts, and a dozen tabs.</li>
+            <li class="tour-bullet"><b>Versions diverge</b> and no one knows which copy is the one to read.</li>
+            <li class="tour-bullet"><b>Distribution falls apart</b> &mdash; HTML breaks on phones, screenshots lose interactivity, PDFs lose formatting.</li>
+            <li class="tour-bullet"><b>Engagement stays invisible</b> &mdash; you never learn whether anyone opened it, or which section they read.</li>
+          </ul>
+          <div class="dl-mock span-7">
+            <div class="dl-chrome">
+              <span class="dot r"></span><span class="dot y"></span><span class="dot gn"></span>
+              <span class="dl-chrome-title">Downloads</span>
+            </div>
+            <div class="dl-list">
+              <div class="dl-row">
+                <span class="dl-icon html">HTM</span>
+                <span class="dl-name">q1-revenue-dashboard.html</span>
+                <span class="dl-size">412 KB</span>
+                <span class="dl-when">2:14 PM</span>
+              </div>
+              <div class="dl-row">
+                <span class="dl-icon html">HTM</span>
+                <span class="dl-name">q1-revenue-dashboard <span class="dim">(1).html</span></span>
+                <span class="dl-size">418 KB</span>
+                <span class="dl-when">2:31 PM</span>
+              </div>
+              <div class="dl-row">
+                <span class="dl-icon html">HTM</span>
+                <span class="dl-name">q1-revenue-dashboard <span class="dim">(2)-final.html</span></span>
+                <span class="dl-size">421 KB</span>
+                <span class="dl-when">3:02 PM</span>
+              </div>
+              <div class="dl-row">
+                <span class="dl-icon md">MD</span>
+                <span class="dl-name">launch-brief.md</span>
+                <span class="dl-size">14 KB</span>
+                <span class="dl-when">Yest.</span>
+              </div>
+              <div class="dl-row">
+                <span class="dl-icon md">MD</span>
+                <span class="dl-name">launch-brief <span class="dim">(jamie-edits).md</span></span>
+                <span class="dl-size">17 KB</span>
+                <span class="dl-when">Yest.</span>
+              </div>
+              <div class="dl-row">
+                <span class="dl-icon pdf">PDF</span>
+                <span class="dl-name">apac-cohort-export.pdf</span>
+                <span class="dl-size">1.1 MB</span>
+                <span class="dl-when">3 d</span>
+              </div>
+            </div>
+            <div class="dl-foot">3 versions of the same file &middot; nobody knows which one Jamie read</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 02 · The drop  · .rel-section (sidebar + 3 step-cards)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">02</span>
+        <span>The drop</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Drop a file. <em>Get a publishing platform.</em></h2>
+        <p class="plane-lede">
+          Three things happen at once when you drop a document on Droploft. None of them require
+          a signup, a build step, or a deploy.
+        </p>
+
+        <div class="steps-3" style="margin-top: 40px;"><!-- CANON §0.4 P4 — 32 → 40 (CELL/2 semantic break) -->
+        <article class="step-card" data-topic="1">
+          <span class="step-num">01</span>
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3 class="step-title">Drop</h3>
+          <p class="step-body">
+            Drag any .html, .md, .csv, or .xlsx onto the page. No signup required for the first one.
+            Droploft holds it on a permanent URL within ~200&nbsp;ms.
+          </p>
+          <span class="step-meta">~200 ms &middot; no signup</span>
+        </article>
+
+        <article class="step-card" data-topic="3">
+          <span class="step-num">02</span>
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+              <path d="M2 19h20"/>
+            </svg>
+          </div>
+          <h3 class="step-title">Auto-enhance</h3>
+          <p class="step-body">
+            Droploft generates a table of contents, applies a mobile-ready layout, adds a dark-mode toggle,
+            stamps a signature bar, and OG-cards the link for previews.
+          </p>
+          <span class="step-meta">TOC &middot; mobile &middot; OG card &middot; signature</span>
+        </article>
+
+        <article class="step-card" data-topic="5">
+          <span class="step-num">03</span>
+          <div class="step-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="18" cy="5" r="3"/>
+              <circle cx="6" cy="12" r="3"/>
+              <circle cx="18" cy="19" r="3"/>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+            </svg>
+          </div>
+          <h3 class="step-title">Share &amp; track</h3>
+          <p class="step-body">
+            Paste the link anywhere. Watch reads come in &mdash; per-section heatmaps, dwell time,
+            traffic source, and inline feedback &mdash; so you know what landed and what didn&rsquo;t.
+          </p>
+          <span class="step-meta">heatmap &middot; dwell &middot; sources &middot; comments</span>
+        </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 03 · The loft  · .rel-section (top eyebrow + full-width 4-floor stack)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">03</span>
+        <span>The loft</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Every dropped file moves into a <em>four-floor loft.</em></h2>
+        <p class="plane-lede">
+          One link, four layers stacked underneath it. The layer you need today is already there;
+          the layers you don&rsquo;t use stay quiet until you do.
+        </p>
+        <div class="loft-stack" style="margin-top: 40px;"><!-- CANON §0.4 P4 — 32 → 40 (CELL/2 semantic break) -->
+
+        <div class="loft-floor l4" data-topic="7">
+          <div class="loft-tag">L4</div>
+          <div>
+            <div class="loft-name">Collaborate</div>
+            <p class="loft-tagline">Conversation pinned to the paragraph it&rsquo;s about.</p>
+          </div>
+          <ul class="loft-features">
+            <li class="loft-feature">Paragraph-anchored comments</li>
+            <li class="loft-feature">@-mentions &amp; threads</li>
+            <li class="loft-feature">Inline edits, version-aware</li>
+            <li class="loft-feature">Stateful checklists</li>
+          </ul>
+        </div>
+
+        <div class="loft-floor l3" data-topic="2">
+          <div class="loft-tag">L3</div>
+          <div>
+            <div class="loft-name">Organize</div>
+            <p class="loft-tagline">A library that titles, groups, and finds itself.</p>
+          </div>
+          <ul class="loft-features">
+            <li class="loft-feature">AI-generated titles &amp; summaries</li>
+            <li class="loft-feature">Cmd+K open across all docs</li>
+            <li class="loft-feature">Collections &amp; auto-changelog</li>
+            <li class="loft-feature">Source filters (Claude / GPT / Cursor)</li>
+          </ul>
+        </div>
+
+        <div class="loft-floor l2" data-topic="3">
+          <div class="loft-tag">L2</div>
+          <div>
+            <div class="loft-name">Track</div>
+            <p class="loft-tagline">Reading analytics, not vanity metrics.</p>
+          </div>
+          <ul class="loft-features">
+            <li class="loft-feature">Per-section reading heatmap</li>
+            <li class="loft-feature">Dwell time &amp; drop-off</li>
+            <li class="loft-feature">Viewer count &amp; identities</li>
+            <li class="loft-feature">Traffic source breakdown</li>
+          </ul>
+        </div>
+
+        <div class="loft-floor l1" data-topic="6">
+          <div class="loft-tag">L1</div>
+          <div>
+            <div class="loft-name">Archive</div>
+            <p class="loft-tagline">Permanent &amp; verifiable. The link still works in two years.</p>
+          </div>
+          <ul class="loft-features">
+            <li class="loft-feature">Stable URL forever</li>
+            <li class="loft-feature">OpenTimestamps anchored</li>
+            <li class="loft-feature">Version history</li>
+            <li class="loft-feature">Audit log of every action</li>
+          </ul>
+        </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 04 · Anti-positioning  · .rel-section (top eyebrow + full-width compare table)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">04</span>
+        <span>Anti-positioning</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Built for AI artifacts &mdash; <em>the way generic tools never were.</em></h2>
+        <p class="plane-lede">
+          Droploft is the distribution layer. We don&rsquo;t edit your file, we don&rsquo;t host your blog,
+          we don&rsquo;t manage your team wiki. We take the AI output and make it land like a real document.
+        </p>
+        <div class="cmp-table" style="margin-top: 40px;"><!-- CANON §0.4 P4 — 32 → 40 (CELL/2 semantic break) -->
+        <table>
+          <thead>
+            <tr>
+              <!-- "Capability" added 2026-04-30 per user directive — fills the
+                   empty leftmost header so the column has a peer label to the
+                   product names on the right. Single-word descriptor; rendered
+                   uppercase by .cmp-table thead th. -->
+              <th>Capability</th>
+              <th class="us">Droploft</th>
+              <th>Email attachment</th>
+              <th>Tiiny.host</th>
+              <th>Notion</th>
+              <th>GitHub Pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Drop &rarr; URL</th>
+              <td class="us">~200 ms</td>
+              <td class="dim">5 min</td>
+              <td>~30 s</td>
+              <td>~2 min</td>
+              <td>~5 min</td>
+            </tr>
+            <tr>
+              <th>Mobile-ready</th>
+              <td class="us"><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark partial">~</span></td>
+              <td><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark partial">~</span></td>
+            </tr>
+            <tr>
+              <th>Reading analytics</th>
+              <td class="us"><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark partial">~</span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+            </tr>
+            <tr>
+              <th>Paragraph comments</th>
+              <td class="us"><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+            </tr>
+            <tr>
+              <th>Versioning</th>
+              <td class="us"><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark partial">~</span></td>
+              <td><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+            </tr>
+            <tr>
+              <th>Multi-AI tool aware</th>
+              <td class="us"><span class="cmp-mark yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+              <td><span class="cmp-mark no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="6" y1="18" x2="18" y2="6"/></svg></span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 05 · Who it's for  · .rel-section (sidebar + 4 personas grid)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">05</span>
+        <span>Made for</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Made for everyone whose work now <em>starts with a prompt.</em></h2>
+        <p class="plane-lede">
+          Four roles, one shape: get an AI artifact out of a chat window and into a link your reader actually finishes.
+        </p>
+
+        <div class="personas">
+        <article class="persona" data-topic="8">
+          <span class="persona-tag">Analysts &amp; consultants</span>
+          <h3 class="persona-name">Ship the report your client opens.</h3>
+          <p class="persona-line">Drop a weekly analysis or a deliverable. Watch which sections the partner team actually read.</p>
+          <blockquote class="persona-quote">
+            &ldquo;I stopped sending PDFs &mdash; now I see exactly what my boss read.&rdquo;
+            <span class="who">Senior analyst</span>
+          </blockquote>
+        </article>
+
+        <article class="persona" data-topic="3">
+          <span class="persona-tag">Product managers</span>
+          <h3 class="persona-name">Turn strategy docs into two-way pages.</h3>
+          <p class="persona-line">Roadmaps, experiment results, briefs &mdash; collected feedback pinned to the exact paragraph.</p>
+          <blockquote class="persona-quote">
+            &ldquo;Comments tied to paragraphs killed the &lsquo;the thing in that section&rsquo; problem forever.&rdquo;
+            <span class="who">Head of growth</span>
+          </blockquote>
+        </article>
+
+        <article class="persona" data-topic="5">
+          <span class="persona-tag">Developers</span>
+          <h3 class="persona-name">Publish AI-built UIs from a script.</h3>
+          <p class="persona-line">CLI + GitHub Actions. Pipe your tool&rsquo;s HTML output to <code style="font-family:var(--font-code);font-size:11px;color:var(--accent-text)">droploft push</code> and ship.</p>
+          <blockquote class="persona-quote">
+            &ldquo;Our nightly LLM eval reports auto-publish to a stable URL the team can subscribe to.&rdquo;
+            <span class="who">Staff engineer</span>
+          </blockquote>
+        </article>
+
+        <article class="persona" data-topic="4">
+          <span class="persona-tag">Founders &amp; operators</span>
+          <h3 class="persona-name">Hand AI work straight to clients.</h3>
+          <p class="persona-line">Drag an .html in, get a link, send. The first time AI output is presentable end-to-end.</p>
+          <blockquote class="persona-quote">
+            &ldquo;Drag a file in, get a shareable link in seconds &mdash; finally a polished surface for AI output.&rdquo;
+            <span class="who">CTO</span>
+          </blockquote>
+        </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       SECTION 06 · See for yourself  · .rel-section (sidebar + center CTA)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">06</span>
+        <span>See for yourself</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section is-close">Drop a file. <em>See for yourself.</em></h2>
+        <p class="plane-lede">
+          No signup. No build step. Five seconds from the file on your desk to a URL you can paste anywhere.
+        </p>
+        <div class="plane-actions">
+          <a class="btn-hero btn-hero-primary" href="/release/contact-sales.html">
+            Try Droploft free
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a class="btn-hero btn-hero-secondary" href="/release/extension.html">Get the browser extension</a>
+        </div>
+        <p class="close-trust">No signup required &middot; Free forever &middot; ~5 sec to a shareable URL</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="relFooterMount"></div>
+
+
+<!-- Shared partial loader (matches other release pages) -->
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+
+<!-- Parametric grid backdrop (release/page.js) -->
+<script>
+window.__wovenSelectors = {
+  /* Anchor cards — only the strong rectangular mocks. Trimmed 2026-04-30
+     to reduce gridline density (was 6 selectors → 4). Removed:
+       · .hero-mock (mock deleted from hero — no longer in DOM)
+       · .persona (4 small cards in row 5 — duplicated vLines added noise) */
+  cards: [
+    '.dl-mock',       /* §01 downloads folder */
+    '.step-card',     /* §02 three steps (× 3) */
+    '.loft-stack',    /* §03 four-floor stack */
+    '.cmp-table'      /* §04 compare table */
+  ],
+  /* Ghost rects — only major section anchors. Trimmed 2026-04-30 to
+     reduce hLine density (was 7 → 3). Removed: .plane-eyebrow,
+     .plane-actions, .tour-bullets, .close-trust (small/decorative). */
+  ghosts: [
+    '.rel-display.is-hero',
+    '.rel-display.is-section',
+    '.plane-lede',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  /* Title selectors — receive the verdigris title-edge warp emphasis. */
+  titles: '.rel-display.is-hero, .rel-display.is-section',
+  /* Product page palette — earth-tone spread; particles read more vivid
+     than the calmer index page. */
+  roles: [['--viz-2', '--viz-3'], ['--viz-1', '--viz-5']],
+  /* Phase 2: density 0.35 matches D5 reference — content pages with
+     rich card grids must keep particles SUBORDINATE to the grid (§0.4 P2.1). */
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+<!-- R8+ A2-style ripple canvas (hero only). "Drop a doc → ripple out"
+     visualizes the page narrative. Auto-pulse every ~5s + click to seed. -->
+<script>
+(function(){
+  var canvas = document.getElementById('productHeroRipple');
+  if (!canvas) return;
+  var hero = canvas.parentElement;
+  var ctx  = canvas.getContext('2d');
+  var ACCENT = '#1f3c1d';
+  var dpr = window.devicePixelRatio || 1;
+  var W = 0, H = 0;
+  var ripples = [];
+  var visible = true;
+  var last = performance.now();
+  var nextAuto = 0;
+
+  function resize() {
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function spawn(cx, cy) {
+    ripples.push({ cx: cx, cy: cy, r: 4, op: 0.28, age: 0 });
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  hero.addEventListener('click', function(e){
+    var r = hero.getBoundingClientRect();
+    spawn(e.clientX - r.left, e.clientY - r.top);
+  });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ visible = e.isIntersecting; });
+    }, { threshold: 0 }).observe(hero);
+  }
+  function tick(now) {
+    if (!visible) { last = now; requestAnimationFrame(tick); return; }
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    /* auto-pulse from hero center every ~5s */
+    nextAuto -= dt;
+    if (nextAuto <= 0) {
+      spawn(W / 2, H * 0.55);
+      nextAuto = 5 + Math.random() * 1.5;
+    }
+    ctx.clearRect(0, 0, W, H);
+    for (var i = ripples.length - 1; i >= 0; i--) {
+      var p = ripples[i];
+      p.age += dt;
+      p.r += dt * 80;          /* expand 80 px/s */
+      p.op = Math.max(0, 0.28 - p.age * 0.08); /* fade ~3.5s */
+      if (p.op <= 0.01) { ripples.splice(i, 1); continue; }
+      ctx.globalAlpha = p.op;
+      ctx.strokeStyle = ACCENT;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.arc(p.cx, p.cy, p.r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!-- ============================================================
+     Droploft · Release topbar  (Stencil wordmark · drop-relay wave-pass · 2026-05-15)
+     Loaded into every marketing page via loadComponent().
+
+     R27 (2026-05-15) — V17 pebble mark + plain "Droploft" text RETIRED.
+     Replaced with stencil wordmark: Cabinet Grotesk "Droploft" with
+     6 background-color bars (Frame 30 / Figma node 42:2136 layout) that
+     cut the letters into a stencil. Default state = complete wordmark
+     (bars off-canvas above, opacity 0). On hover: wave-pass — bars fall
+     from top, briefly flash at home (stencil cuts visible ~144 ms), exit
+     through bottom. Start state = end state.
+
+     Iteration log:
+       R26.7 2026-05-13 — D-letterform mark + wm-core bowl drop
+       V17+R25 2026-05-14 — pebble outline + organic dew
+       R27   2026-05-15 — stencil wordmark replaces mark+text; user
+                          "新 logo 不要 mark 了，直接用 wordmark 替换"
+     Bar percentages from Figma Frame 30 (1353×506 viewBox).
+     ============================================================ -->
+<nav class="rel-nav" aria-label="Primary">
+  <div class="rel-nav-inner">
+    <a class="rel-logo" href="/release/index.html" aria-label="Droploft home">
+      <!-- R28.30 (2026-05-24) — Droplet + echo mark (Figma moodboard
+           201:176). Replaces R28 MBA-V2 chord-weave loose perpetual
+           (retired with this round; engine deleted below). The new mark
+           is 3 elements: drop (sage, opacity 0.4) + big pill (animated
+           with gap motion) + small pill (static). Topbar instance stays
+           STATIC per R28.5 ("左上角的 topbar icon 需要去掉动画") — only
+           brand-seal animates. Color = var(--accent). -->
+      <!-- R30 (2026-06-25) — canvas mark + text wordmark RETIRED, replaced
+           with single gradient SVG lockup (logo/logo-lockup.svg). Notch is a
+           true transparent cutout (mask), so it holds on any background. -->
+      <img class="topbar-logo" src="/release/logo/logo-lockup.svg" alt="Droploft" width="138" height="32" />
+    </a>
+    <!-- R28.4 (2026-05-16) — .rel-nav-links 升级为 .rel-nav-inner 直接子节点
+         (用户 "logo 要放在最左边, topbar 最好要完全像 12 labs 一样"). 砍 .rel-nav-left
+         wrapper. Grid layout 1fr/auto/1fr 让 logo 贴左 / nav 真正居中 / CTA 贴右. -->
+    <div class="rel-nav-links">
+      <a href="/release/product.html" data-nav="product">Product</a>
+      <a href="/release/extension.html" data-nav="extension">Extension</a>
+      <a href="/release/developers.html" data-nav="developers">Developers</a>
+      <a href="/release/team.html" data-nav="team">For teams</a>
+      <a href="/release/contact-sales.html" data-nav="contact-sales">Request a demo</a>
+    </div>
+    <div class="rel-nav-right">
+      <a class="rel-btn-ghost" href="/release/sign-in.html">Sign in</a>
+      <a class="rel-btn-primary" href="/release/index.html">
+        Start free
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="5" y1="12" x2="19" y2="12"/>
+          <polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+      <button type="button" class="rel-mobile-menu-btn" id="relMobileMenuBtn"
+              aria-label="Open menu" aria-expanded="false" aria-controls="relMobileMenu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"/>
+          <line x1="4" y1="13" x2="20" y2="13"/>
+          <line x1="4" y1="19" x2="20" y2="19"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile menu panel (collapsed by default) -->
+  <div class="rel-mobile-menu" id="relMobileMenu">
+    <div class="rel-mobile-menu-inner">
+      <div class="rel-mobile-menu-links">
+        <a href="/release/product.html">Product</a>
+        <a href="/release/extension.html">Extension</a>
+        <a href="/release/developers.html">Developers</a>
+        <a href="/release/team.html">For teams</a>
+        <a href="/release/contact-sales.html">Request a demo</a>
+      </div>
+      <div class="rel-mobile-menu-cta">
+        <a class="rel-btn-ghost" href="/release/sign-in.html">Sign in</a>
+        <a class="rel-btn-primary" href="/release/index.html">
+          Start free
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<script>
+/* Mobile menu toggle. Active-nav highlight is driven by each page
+   setting <body data-page="..."> — the loader script below hooks it. */
+(function(){
+  var btn  = document.getElementById('relMobileMenuBtn');
+  var menu = document.getElementById('relMobileMenu');
+  if (btn && menu) {
+    btn.addEventListener('click', function(){
+      var open = menu.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+  /* Highlight current page in nav */
+  var page = document.body.getAttribute('data-page');
+  if (page) {
+    document.querySelectorAll('.rel-nav-links a[data-nav]').forEach(function(a){
+      if (a.getAttribute('data-nav') === page) a.setAttribute('aria-current', 'page');
+    });
+  }
+
+  /* R28.32 (2026-05-25) — Drop + anchor + tilted tick · Figma 252:268.
+     Geometry pulled via Figma MCP asset SVG (vector, not raster trace).
+     Replaces R28.30 2-vertical-pill engine.
+
+     Composition (bbox 1032×1273):
+       Drop    Vector 37 path at (0,0..511×1273), sage backdrop
+       Pill 1  big anchor 100×1066 rx=50 at (641,177), animated single gap
+               (70/30 down/up, ~10% gap, drop-echo loose perpetual)
+       Pill 2  tilted tick path at Group 7 local coords, static
+     2-tone: sage drop #7A8B78 + dark forest pills #223D1E (light mode);
+     muted-sage drop #4A5547 + cream pills #f5f4f1 (dark mode).
+
+     Surfaces:
+       Topbar     data-droplet-mark="static" → no RAF, static render
+       Climax     data-droplet-mark         → animated (gap loops)
+
+     Iteration history (topbar mark):
+       R26.7 (5-13)  D-letterform + wm-core drop
+       V17+R25 (5-14) pebble outline + organic dew
+       R27   (5-15) stencil wordmark
+       R28   (5-16) MBA-V2 13-pill chord, STATIC in topbar per user
+                     "左上角的 topbar icon 需要去掉动画"
+       R28.30 (5-24) drop + 2-pill echo (Figma 201:176)
+       R28.32 (5-25) drop + anchor + tilted tick (Figma 252:268) */
+  (function() {
+    var DROP_PATH = 'M96.9619 458.903C58.9613 526.903 -2.71032 640.301 0.0922952 816.302C2.89491 992.304 122 1139.5 187 1186C252 1232.5 340.863 1272.5 380 1272.5C440.697 1272.5 469.662 1239.13 484.831 1172.52C500 1105.9 511.782 940.903 511.782 684.614C511.782 487.117 492.644 122.459 483.816 59.1806C474.987 -4.09741 410.967 -20.5972 371.966 29.1239C306.818 112.178 134.962 390.903 96.9619 458.903Z';
+    /* Tilted small pill — path in Group 7 LOCAL coords, requires translate(GROUP_X, GROUP_Y) at render.
+       R29 (2026-05-25) — updated per Figma 256:329 (拉宽小斜条). Group 7
+       width 390.801 → 391.366; tick path coords nudged ~0.5-1 unit wider. */
+    var TICK_PATH = 'M280.918 525.259C285.189 509.819 298.852 497.613 311.812 492.068C350.028 475.717 391.403 509.777 380.993 549.019L314.977 797.874C303.057 842.805 242.184 853.127 214.062 814.986C203.652 800.866 200.631 782.927 205.905 766.541L280.918 525.259Z';
+    var GROUP_X = 641, GROUP_Y = 177;
+    var PILL1 = { x: 641, y: 177, w: 100, h: 1066 };  /* absolute bbox coords */
+    var BBOX_W = 1032, BBOX_H = 1273;
+    var GAP_SIZE = 105;                              /* ~10% of pill 1 height (1066) */
+    var GAP_SPEED_MIN = 420, GAP_SPEED_MAX = 620;    /* scaled to new pill height */
+    var IS_DARK = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    var DROP_COLOR = IS_DARK ? '#4A5547' : '#7A8B78';
+    var INK_COLOR  = IS_DARK ? '#f5f4f1' : '#223D1E';
+
+    function mulberry32(a) {
+      return function() {
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        let t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    function setupDPR(c) {
+      var dpr = window.devicePixelRatio || 1;
+      var lw = c.width, lh = c.height;
+      c.dataset.lw = lw; c.dataset.lh = lh;
+      c.width = lw * dpr; c.height = lh * dpr;
+      c.getContext('2d').scale(dpr, dpr);
+    }
+    function roundRect(ctx, x, y, w, h, r) {
+      if (h <= 0) return;
+      r = Math.min(r, h/2, w/2);
+      ctx.beginPath();
+      ctx.moveTo(x+r, y);
+      ctx.lineTo(x+w-r, y);
+      ctx.arcTo(x+w, y, x+w, y+r, r);
+      ctx.lineTo(x+w, y+h-r);
+      ctx.arcTo(x+w, y+h, x+w-r, y+h, r);
+      ctx.lineTo(x+r, y+h);
+      ctx.arcTo(x, y+h, x, y+h-r, r);
+      ctx.lineTo(x, y+r);
+      ctx.arcTo(x, y, x+r, y, r);
+      ctx.closePath();
+      ctx.fill();
+    }
+    function birthGap(rng) {
+      var down = rng() < 0.7;
+      var pT = PILL1.y, pB = PILL1.y + PILL1.h;
+      var speed = GAP_SPEED_MIN + rng() * (GAP_SPEED_MAX - GAP_SPEED_MIN);
+      var startY = down ? pT - GAP_SIZE * 0.3 : pB - GAP_SIZE * 0.7;
+      return { y: startY, vy: down ? speed : -speed };
+    }
+    function update(state, t) {
+      if (!state.started) { state.lastT = t; state.started = true; }
+      var dt = Math.min(t - state.lastT, 0.1);
+      state.lastT = t;
+      if (state.gap) {
+        state.gap.y += state.gap.vy * dt;
+        var pT = PILL1.y, pB = PILL1.y + PILL1.h;
+        if (state.gap.y > pB || state.gap.y + GAP_SIZE < pT) state.gap = null;
+      }
+      if (!state.gap) state.gap = birthGap(state.rng);
+    }
+    function render(canvas, state) {
+      var ctx = canvas.getContext('2d');
+      var W = parseFloat(canvas.dataset.lw) || canvas.width;
+      var H = parseFloat(canvas.dataset.lh) || canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      /* Fit bbox H to canvas H, center horizontally. */
+      var sc = H / BBOX_H;
+      var bbW_px = BBOX_W * sc;
+      var ox = (W - bbW_px) / 2;
+
+      ctx.save();
+      ctx.translate(ox, 0);
+      ctx.scale(sc, sc);
+
+      /* Drop · sage backdrop (full alpha — colors already baked) */
+      ctx.fillStyle = DROP_COLOR;
+      ctx.fill(new Path2D(DROP_PATH));
+
+      ctx.fillStyle = INK_COLOR;
+
+      /* Pill 2 (tilted tick) · static, path in Group 7 local coords */
+      ctx.save();
+      ctx.translate(GROUP_X, GROUP_Y);
+      ctx.fill(new Path2D(TICK_PATH));
+      ctx.restore();
+
+      /* Pill 1 (anchor) · animated when state.gap exists */
+      var p1r = PILL1.w / 2;
+      var pT = PILL1.y, pB = PILL1.y + PILL1.h;
+      if (!state.gap) {
+        roundRect(ctx, PILL1.x, pT, PILL1.w, PILL1.h, p1r);
+      } else {
+        var gT = state.gap.y, gB = gT + GAP_SIZE;
+        if (gT > pT) {
+          var topH = Math.min(gT, pB) - pT;
+          if (topH > 0) roundRect(ctx, PILL1.x, pT, PILL1.w, topH, p1r);
+        }
+        if (gB < pB) {
+          var bStart = Math.max(gB, pT);
+          var bH = pB - bStart;
+          if (bH > 0) roundRect(ctx, PILL1.x, bStart, PILL1.w, bH, p1r);
+        }
+      }
+      ctx.restore();
+    }
+    document.querySelectorAll('[data-droplet-mark]').forEach(function(canvas, i){
+      setupDPR(canvas);
+      var animate = canvas.dataset.dropletMark !== 'static';
+      var state = { rng: mulberry32(42 + i), gap: null, lastT: 0, started: false };
+      if (!animate) {
+        render(canvas, state);
+        return;
+      }
+      function tick(realMs) {
+        var t = realMs / 1000;
+        update(state, t);
+        render(canvas, state);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  })();
+})();
+</script>

@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>User pain × priority matrix · Droploft</title>
+<meta name="description" content="The 32 user pains we heard over the past year + what we shipped against each. A public product-decision sheet.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (pain-priority-matrix):
+   v1   lab-am Pulse Intersections + 1180px shell + emoji badge
+   v1.1 v3.1 standard applied (2026-05-05): typography unified
+   v1.2 (2026-05-05): sheet-wrap viewport-centered breakout
+   v2   (current, 2026-05-05) bg swapped lab-af → lab-aw String
+        Harmonics (Light) — user "其他的背景动画可以换成再显眼一些
+        的逻辑". 8 horizontal strings drawn as Fourier sums (4 modes
+        each), per-string pluck position + per-mode speed. Maps to
+        the page metaphor: pain rows as standing waves of varying
+        urgency, "the frequency spectrum of user discomfort."
+        PERIOD 6s.
+   ──────────────────────────────────────────────────────────────── */
+
+/* Page-local tokens for /release/tokens.css fallback */
+:root {
+  --persona-high: #a04025;
+  --persona-mid:  #a88744;
+  --persona-low:  #54733b;
+}
+
+html { background: var(--bg); color: var(--text); }
+body {
+  background: transparent;
+  font-family: var(--font-sans);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid #8b6f30;
+  border-radius: 4px;
+  background: rgba(168,135,68,0.10);
+  color: #8b6f30;
+  font-weight: 700;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+.demo-meta .download-row {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.demo-meta .download-link {
+  color: var(--text-2);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.demo-meta .download-link:hover { color: var(--text); border-color: var(--text-3); }
+
+/* ── H1 + lede ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 64px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Summary stats ── */
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 40px 0 56px;
+}
+.s-stat {
+  padding: 22px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 1px 0 rgba(20,20,20,0.02);
+}
+.s-stat-num {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+.s-stat-num .unit { font-size: 18px; color: var(--text-2); }
+.s-stat-label {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.45;
+}
+
+/* ── Sheet (breakout wider than 720, viewport-centered) ──
+   v1.2 (2026-05-05): user "matrix 最好要居中". Switched to
+   position-based viewport-centered breakout (same pattern as
+   droploft-three-layers .tri-stage v1.2). */
+.sheet-wrap {
+  margin: 32px 0;
+  width: min(1080px, 100vw - 48px);
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.sheet-tools {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px 10px 0 0;
+  border-bottom: none;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  flex-wrap: wrap;
+}
+.sheet-tools .stt-pill {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-tools .stt-pill.is-active {
+  background: rgba(31,60,29,0.06);
+  border-color: rgba(31,60,29,0.30);
+  color: var(--accent);
+}
+.sheet-tools .stt-pill svg { width: 12px; height: 12px; }
+.sheet-tools .stt-spacer { flex: 1; }
+.sheet-tools .stt-status {
+  color: var(--text-3);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sheet {
+  border: 1px solid var(--border);
+  border-radius: 0 0 10px 10px;
+  overflow: hidden;
+  background: var(--surface);
+  box-shadow: 0 1px 0 rgba(20,20,20,0.02), 0 8px 22px rgba(20,20,20,0.04);
+}
+.sheet table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+.sheet thead th {
+  text-align: left;
+  padding: 10px 14px;
+  background: rgba(31,60,29,0.04);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-2);
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+.sheet thead th:last-child { border-right: none; }
+.sheet thead th.col-num {
+  width: 44px;
+  text-align: center;
+  padding: 10px 0;
+  background: rgba(31,60,29,0.06);
+}
+.sheet thead th .sort-arr { color: var(--text-3); font-size: 9px; margin-left: 4px; }
+
+.sheet tbody td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.55;
+}
+.sheet tbody td:last-child { border-right: none; }
+.sheet tbody tr:last-child td { border-bottom: none; }
+.sheet tbody tr:hover td { background: rgba(31,60,29,0.025); }
+.sheet tbody td.col-num {
+  width: 44px;
+  text-align: center;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  background: rgba(31,60,29,0.025);
+  font-weight: 500;
+}
+.sheet tbody td.col-pain {
+  font-weight: 500;
+  color: var(--text);
+  max-width: 280px;
+}
+.sheet tbody td.col-pain .pain-quote {
+  display: block;
+  font-style: italic;
+  color: var(--text-2);
+  font-size: 12px;
+  margin-top: 4px;
+  padding-left: 10px;
+  border-left: 2px solid var(--border);
+}
+.sheet tbody td.col-source { color: var(--text-2); font-size: 12px; }
+.sheet tbody td.col-priority,
+.sheet tbody td.col-status { white-space: nowrap; }
+
+/* Severity / freq badges */
+.sev {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.sev::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.sev.s-high { color: #a04025; background: rgba(160,64,37,0.08); }
+.sev.s-high::before { background: #a04025; }
+.sev.s-mid  { color: #8b6f30; background: rgba(168,135,68,0.10); }
+.sev.s-mid::before  { background: #a88744; }
+.sev.s-low  { color: #54733b; background: rgba(84,115,59,0.08); }
+.sev.s-low::before  { background: #54733b; }
+
+.freq {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+.freq strong { color: var(--text); font-weight: 600; }
+.freq .freq-bar {
+  display: inline-block;
+  height: 4px;
+  vertical-align: middle;
+  background: var(--accent);
+  border-radius: 2px;
+  margin-left: 6px;
+  opacity: 0.6;
+}
+
+.feat {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: rgba(31,60,29,0.06);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.status.shipped { color: #54733b; }
+.status.beta    { color: #8b6f30; }
+.status.dev     { color: #706B5F; }
+.status.queue   { color: var(--text-3); }
+.status::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.source-note {
+  margin-top: 18px;
+  font-size: 12px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+  line-height: 1.55;
+}
+
+/* ── Body sections ── */
+.demo-section { margin: 0 0 80px; }
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+.demo-section p.muted { color: var(--text-2); }
+
+/* ── Demo nav (prev/next) ── */
+.demo-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  margin-top: 80px;
+  font-size: 14px;
+}
+.demo-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+.demo-nav a:hover { color: var(--accent); }
+.demo-nav .next { color: var(--text-2); }
+.demo-nav .next:hover { color: var(--text); }
+
+/* ── Responsive ── */
+@media (max-width: 900px) {
+  .summary-stats { grid-template-columns: repeat(2, 1fr); }
+  .sheet { overflow-x: auto; }
+  .sheet table { min-width: 1000px; }
+}
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">DATA</span>
+    <span>6 min read</span>
+    <span class="sep">·</span>
+    <span>updated 2026-04-30</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 06</span>
+    <span class="download-row">
+      <a href="/release/pain-priority-matrix.xlsx" download class="download-link">⬇ .xlsx</a>
+      <a href="/release/pain-priority-matrix.csv" download class="download-link">⬇ .csv</a>
+    </span>
+  </div>
+
+  <h1 class="demo-title">User pain × priority <em>matrix.</em></h1>
+
+  <p class="lede">
+    Over the past 12 months we did 47 user interviews and distilled 32 unique pain points.
+    Below are the top 16 sorted by "frequency × severity" + our status on each.
+    A public product-decision sheet — so you can see how we decide what to build first.
+  </p>
+
+  <!-- ── Summary stats ── -->
+  <div class="summary-stats">
+    <div class="s-stat">
+      <div class="s-stat-num">47</div>
+      <div class="s-stat-label">User interviews · past 12 months</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-stat-num">32</div>
+      <div class="s-stat-label">Unique pains · deduplicated</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-stat-num">11</div>
+      <div class="s-stat-label">Features shipped · resolving 19 pains</div>
+    </div>
+    <div class="s-stat">
+      <div class="s-stat-num">73<span class="unit">%</span></div>
+      <div class="s-stat-label">High-freq pain coverage</div>
+    </div>
+  </div>
+
+  <!-- ── Sheet (breakout wider than article column) ── -->
+  <div class="sheet-wrap">
+    <div class="sheet-tools">
+      <span class="stt-pill is-active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
+        Filter: priority desc
+      </span>
+      <span class="stt-pill">All sources</span>
+      <span class="stt-pill">All status</span>
+      <span class="stt-spacer"></span>
+      <span class="stt-status">16 rows · last edited 2026-04-30 16:42</span>
+    </div>
+
+    <div class="sheet">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-num">#</th>
+            <th>Pain Point <span class="sort-arr">▾</span></th>
+            <th>Source</th>
+            <th>Freq <span class="sort-arr">▾</span></th>
+            <th>Severity</th>
+            <th>Feature</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="col-num">01</td>
+            <td class="col-pain">"AI gave me 6 HTML files and I don't know where to store them"
+              <span class="pain-quote">"I have a ChatGPT folder, but I never open it."</span></td>
+            <td class="col-source">42 mentions · all roles</td>
+            <td><span class="freq"><strong>0.93</strong><span class="freq-bar" style="width:42px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Drop &amp; Loft</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">02</td>
+            <td class="col-pain">"Can't find the AI summary I read two weeks ago"
+              <span class="pain-quote">"I just had it write another one. Close enough."</span></td>
+            <td class="col-source">38 mentions · research / PM</td>
+            <td><span class="freq"><strong>0.85</strong><span class="freq-bar" style="width:38px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Knowledge Graph</span> + <span class="feat">Search</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">03</td>
+            <td class="col-pain">"Long RFCs posted in chat get ignored"
+              <span class="pain-quote">"Who's clicking a 3000-word link?"</span></td>
+            <td class="col-source">31 mentions · engineering / design</td>
+            <td><span class="freq"><strong>0.71</strong><span class="freq-bar" style="width:32px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Reader Layers</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">04</td>
+            <td class="col-pain">"PDFs are unreadable on mobile"</td>
+            <td class="col-source">29 mentions · all roles</td>
+            <td><span class="freq"><strong>0.65</strong><span class="freq-bar" style="width:29px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Reader Layers (mobile)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">05</td>
+            <td class="col-pain">"Same doc, three audiences, three rewrites"
+              <span class="pain-quote">"I spend 3 hours a week rewriting the same paragraph in Slack."</span></td>
+            <td class="col-source">27 mentions · PM / design</td>
+            <td><span class="freq"><strong>0.61</strong><span class="freq-bar" style="width:27px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Reader Layers (audience)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">06</td>
+            <td class="col-pain">"My read papers + AI summaries + my notes are scattered"</td>
+            <td class="col-source">26 mentions · research / academia</td>
+            <td><span class="freq"><strong>0.58</strong><span class="freq-bar" style="width:26px"></span></span></td>
+            <td><span class="sev s-high">High</span></td>
+            <td><span class="feat">Knowledge Graph</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">07</td>
+            <td class="col-pain">"After forwarding an RFC, no follow-up mechanism"</td>
+            <td class="col-source">23 mentions · engineering</td>
+            <td><span class="freq"><strong>0.51</strong><span class="freq-bar" style="width:23px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Distribute &amp; Routing</span></td>
+            <td><span class="status beta">Beta · 60% users</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">08</td>
+            <td class="col-pain">"Links posted in Slack go unread"</td>
+            <td class="col-source">22 mentions · all roles</td>
+            <td><span class="freq"><strong>0.49</strong><span class="freq-bar" style="width:22px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Distribute (smart route)</span></td>
+            <td><span class="status beta">Beta · 60% users</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">09</td>
+            <td class="col-pain">"I don't know my teammates are doing the same research"
+              <span class="pain-quote">"Reinventing the wheel is the most demoralizing."</span></td>
+            <td class="col-source">21 mentions · research / engineering</td>
+            <td><span class="freq"><strong>0.47</strong><span class="freq-bar" style="width:21px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Graph (cross-person)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">10</td>
+            <td class="col-pain">"Can't cross-compare across multiple customer calls"</td>
+            <td class="col-source">19 mentions · PM</td>
+            <td><span class="freq"><strong>0.42</strong><span class="freq-bar" style="width:19px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Graph (cluster)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">11</td>
+            <td class="col-pain">"Bilingual teams have inconsistent doc reading experience"</td>
+            <td class="col-source">17 mentions · cross-border teams</td>
+            <td><span class="freq"><strong>0.38</strong><span class="freq-bar" style="width:17px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Translation Engine</span></td>
+            <td><span class="status dev">Preview</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">12</td>
+            <td class="col-pain">"My desktop fills up with AI output in a month"</td>
+            <td class="col-source">16 mentions · all roles</td>
+            <td><span class="freq"><strong>0.36</strong><span class="freq-bar" style="width:16px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Drop (auto-loft)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">13</td>
+            <td class="col-pain">"Converting PDF to slides means redoing it"</td>
+            <td class="col-source">14 mentions · PM / sales</td>
+            <td><span class="freq"><strong>0.31</strong><span class="freq-bar" style="width:14px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Translation (format)</span></td>
+            <td><span class="status dev">Preview</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">14</td>
+            <td class="col-pain">"AI files have no review / approval flow"</td>
+            <td class="col-source">12 mentions · enterprise</td>
+            <td><span class="freq"><strong>0.27</strong><span class="freq-bar" style="width:12px"></span></span></td>
+            <td><span class="sev s-mid">Mid</span></td>
+            <td><span class="feat">Distribute (review)</span></td>
+            <td><span class="status queue">Q3 2026</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">15</td>
+            <td class="col-pain">"AI prompt isn't saved, can't trace back"</td>
+            <td class="col-source">10 mentions · research</td>
+            <td><span class="freq"><strong>0.22</strong><span class="freq-bar" style="width:10px"></span></span></td>
+            <td><span class="sev s-low">Low</span></td>
+            <td><span class="feat">Drop (metadata)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+          <tr>
+            <td class="col-num">16</td>
+            <td class="col-pain">"Want to know which model produced this output"</td>
+            <td class="col-source">8 mentions · engineering</td>
+            <td><span class="freq"><strong>0.18</strong><span class="freq-bar" style="width:8px"></span></span></td>
+            <td><span class="sev s-low">Low</span></td>
+            <td><span class="feat">Drop (model meta)</span></td>
+            <td><span class="status shipped">Shipped</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="source-note">
+    Source: Droploft user-interview database (n=47, 2025-Q4 → 2026-Q1) + internal dogfooding telemetry.
+    Pains 17–32 not listed (frequency ≤ 8, backlogged at lower priority).
+  </p>
+
+  <section class="demo-section">
+    <h2>How to read this sheet</h2>
+    <p>
+      <strong>Freq</strong>: number of interviews mentioning the pain / 47. 0.93 = 44 people mentioned it.
+      <strong>Severity</strong>: user-expressed urgency ("would make me switch tools" = High / "would like solved" = Mid / "nice to have" = Low).
+      <strong>Feature</strong>: which Droploft zone handles it (see Product atlas).
+    </p>
+    <p>
+      <strong>Key takeaway</strong>: every High-frequency + High-severity pain was delivered within the past 12 months.
+      Mid: half shipped, half in beta. Low: only backlogged fixes.
+      We have no "cool but no one asked for it" features, and no "users begged for a year" delays.
+    </p>
+    <p class="muted">
+      This sheet updates monthly. The public version is always sanitized (no usernames or companies).
+      The internal full version has 32 pains × 6 dimensions (industry, team size, switching willingness, etc.) for roadmap decisions.
+    </p>
+  </section>
+
+  <nav class="demo-nav">
+    <a href="/release/product-atlas.html">← Previous · Product atlas</a>
+    <a href="/release/two-bets-roadmap.html" class="next">Next · Two bets →</a>
+  </nav>
+
+</article>
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var s = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (s && s[1]) { var st = document.createElement('style'); st.textContent = s[1]; document.head.appendChild(st); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<script>[\s\S]*?<\/script>/g,'');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0,eval)(j[1]); } catch(e){} }
+    }).catch(function(){});
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- ── String Harmonics background (lab-aw adapted) ──
+     8 horizontal strings drawn as Fourier sums (4 modes per string).
+     Each string has a unique pluck position which sets its mode
+     amplitudes (a_n ∝ sin(n·π·pluckPos)/n). Different modes travel
+     at different speeds → physically realistic vibration patterns.
+     Maps to the page metaphor: "frequency spectrum" of pain rows in
+     a data sheet — 16 pains as standing waves of varying urgency.
+     PERIOD 6s release-wide. -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var PERIOD = 6;
+
+  var STRING_COUNT = 8;
+  var HARMONICS = 4;
+  var POLY_STEP = 2;
+  var BASE_FREQ = 0.0032;
+
+  var strings = [];
+  function buildStrings(){
+    strings.length = 0;
+    for (var i=0;i<STRING_COUNT;i++) {
+      var frac = (i + 1) / (STRING_COUNT + 1);
+      var pluckPos = 0.2 + Math.random()*0.6;
+      var modeAmps = [];
+      for (var n=1;n<=HARMONICS;n++) modeAmps.push(Math.sin(n*Math.PI*pluckPos)/n);
+      var total = modeAmps.reduce(function(s,a){ return s + Math.abs(a); }, 0) || 1;
+      var modePhases = [];
+      var baseSpeeds = [];
+      for (var k=0;k<HARMONICS;k++) {
+        modePhases.push(Math.random()*Math.PI*2);
+        baseSpeeds.push((k+1) * (0.28 + Math.random()*0.18));
+      }
+      strings.push({
+        yFrac: frac,
+        modeAmps: modeAmps.map(function(a){ return a/total; }),
+        modePhases: modePhases,
+        baseSpeeds: baseSpeeds
+      });
+    }
+  }
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildStrings();
+  }
+  window.addEventListener('resize', resize); resize();
+
+  var last = performance.now(), clockT = 0;
+  function draw(now){
+    var dt = Math.min(0.05, (now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5 + 0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+    var opacityMul = 0.55 + 0.45*breath;
+    var masterAmp = 22*breath;
+
+    ctx.clearRect(0,0,W,H);
+
+    /* Centered warm glow */
+    var r1 = Math.min(W,H)*0.55;
+    var inner = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,r1);
+    inner.addColorStop(0,   'rgba(31,60,29,' + (0.07 + 0.04*breath) + ')');
+    inner.addColorStop(0.5, 'rgba(31,60,29,' + (0.025 + 0.015*breath) + ')');
+    inner.addColorStop(1,   'rgba(31,60,29,0)');
+    ctx.fillStyle = inner; ctx.fillRect(0,0,W,H);
+
+    var r2 = Math.min(W,H)*0.80;
+    var outer = ctx.createRadialGradient(W/2,H/2,r1*0.3,W/2,H/2,r2);
+    outer.addColorStop(0,   'rgba(168,135,68,' + (0.018 + 0.010*breath) + ')');
+    outer.addColorStop(0.6, 'rgba(168,135,68,' + (0.006 + 0.005*breath) + ')');
+    outer.addColorStop(1,   'rgba(168,135,68,0)');
+    ctx.fillStyle = outer; ctx.fillRect(0,0,W,H);
+
+    /* Vignette */
+    var vig = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.32,W/2,H/2,Math.min(W,H)*0.72);
+    vig.addColorStop(0, 'rgba(26,26,22,0)');
+    vig.addColorStop(1, 'rgba(26,26,22,' + (0.05 + 0.03*breath) + ')');
+    ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+
+    /* Draw strings with Fourier harmonics */
+    for (var si=0;si<strings.length;si++) {
+      var s = strings[si];
+      var baseY = s.yFrac * H;
+      var distFromCenterV = Math.abs(s.yFrac - 0.5) * 2;
+      var cr = Math.round(42 + 106*distFromCenterV);
+      var cg = Math.round(88 + 47*distFromCenterV);
+      var cb = Math.round(36 + 32*distFromCenterV);
+      var lineAlpha = (0.10 + 0.20*(1 - distFromCenterV*0.65)) * opacityMul;
+
+      ctx.strokeStyle = 'rgba(' + cr + ',' + cg + ',' + cb + ',' + lineAlpha + ')';
+      ctx.lineWidth = 0.55;
+
+      ctx.beginPath();
+      for (var x=0;x<=W;x+=POLY_STEP) {
+        var dy = 0;
+        for (var n=0;n<HARMONICS;n++) {
+          var modeFreq = BASE_FREQ * (n+1);
+          var modeSpeed = s.baseSpeeds[n];
+          var modeAmp = masterAmp * Math.abs(s.modeAmps[n]);
+          dy += modeAmp * Math.sin(x*modeFreq + clockT*modeSpeed + s.modePhases[n]);
+        }
+        if (x === 0) ctx.moveTo(x, baseY + dy);
+        else         ctx.lineTo(x, baseY + dy);
+      }
+      ctx.stroke();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

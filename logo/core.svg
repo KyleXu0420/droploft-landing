@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Droploft · Core (RESTORED 2026-05-10 to legacy V4 droplet)
+  ────────────────────────────────────────────────────────────
+  The invariant. A small ovoid droplet, ported verbatim from
+  Droploft v4 (`droploft-logo-concepts-v4.html`).  No animation,
+  no field, no chassis.  It IS the brand at its most compressed.
+
+  Coordinate system: viewBox -50 -50 100 100, origin at centre.
+  Path occupies roughly -11..+11 horizontally and -11..+11
+  vertically — about 22% of the canvas, leaving room for field
+  layers when composed.
+
+  Iteration history:
+    v4 (legacy) ovoid droplet — CANONICAL standalone core.
+    V18 / V19 (2026-05-10) — replaced with mound silhouette. EXPLORED.
+    Reverted 2026-05-10 — V19 alternative in core-v19.svg.
+
+  Colour: `currentColor` so consumers can recolour at the parent.
+  Under V19 B&W register, defaults to --text = #1a1a16 charcoal.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" role="img" aria-label="Droploft">
+  <path d="M1,-10 C6,-11 11,-5 11,1 C11,6 6,11 -1,11 C-6,11 -11,6 -11,0 C-11,-6 -5,-9 1,-10Z"
+        fill="currentColor"/>
+</svg>

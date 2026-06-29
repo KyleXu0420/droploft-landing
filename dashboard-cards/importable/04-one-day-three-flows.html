@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Three workflows in one day · Droploft</title>
+<meta name="description" content="Researcher, PM, Engineer — three real workflows showing how Droploft turns AI artifacts into usable knowledge assets.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (one-day-three-flows · scene history):
+   v1   lab-h Radial Emanation         — original, decorative starburst
+   v2   lab-i 3-lane parallel streams  — "丑死了" (user 2026-05-04)
+   v3   Quiet editorial — no bg canvas — typography did the work
+   v3.1 lab-af Minimal Breathing Dots — STANDARD reference
+        for remaining 7 subpages. User 2026-05-05: "能用上什么 lab
+        里面的动效么" — re-introduce subtle motion without competing
+        with reading.
+   v4   (current, 2026-05-05) bg swapped lab-af → lab-am Fiber +
+        Pulse Intersections — user "其他的背景动画可以换成再显眼一些
+        的逻辑". 90 oriented fiber segments + pulse rings emitted
+        when fibers cross grid intersections. Maps directly to the
+        page's content metaphor: fibers = work-in-flight, pulses =
+        decision-moments (drop / route / reply). PERIOD 6s.
+        Persona encoding stays in flow-num + flow-role on the
+        article body (not in bg).
+
+        Decisions baked into v3.1:
+        · Adapted lab-af (NOTES: "the quietest possible background")
+          — 16 dots, no trails, no grid lines, no constellation. Soft
+          centered warm glow only. Async individual breath phase
+          offsets so dots don't blink in sync.
+        · Color distribution = content-derived, NOT pulled from
+          --viz-1..8 catalog: 6 forest + 5 amber + 5 madder (the 3
+          persona colors of Researcher / PM / Engineer). Background
+          color rhythm matches dashboard preview Card 4's 3-dot glyph
+          without literally drawing lanes or streams.
+        · Period 6s — unified breath period across release pages.
+        · Glow alpha reduced from lab-af original (0.10 → 0.06) since
+          this is a long content page, not a hero stage.
+        · Persona color encoding still drives flow-num + flow-role
+          (data-persona attr) — but NO left-stripe (CLAUDE.md §9
+          anti-pattern, added 2026-05-05).
+        · Outcome callout uses subtle bg fill + leading 6px dot before
+          eyebrow — replaces 3px solid left border (cliché).
+        · Article column 720px (was 1100). Editorial prose readability.
+        · h1/h2/body type scale unified, line-height 1.65 body /
+          1.05 h1 / 1.22 display h2.
+        · h3.flow-name promoted to h2 (semantic h1→h2, not h1→h3).
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── Self-contained token bundle (extracted from /release/tokens.css) ── */
+:root {
+  --bg:           #f8f8f5;
+  --surface:      #ffffff;
+  --border:       #e6e2d5;
+  --text:         #1a1a16;
+  --text-2:       #6f6a5e;
+  --text-3:       #a69f91;
+  --accent:       #1f3c1d;
+  /* Persona colors — match dashboard preview Card 4 dots */
+  --persona-researcher: #1f3c1d;  /* forest */
+  --persona-pm:         #a88744;  /* amber */
+  --persona-engineer:   #a04025;  /* madder */
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  margin: 0;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+/* Background canvas (lab-af-derived minimal breathing dots) — sits
+   behind everything at z-index -1; pointer-events none so it can't
+   intercept article clicks. */
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip (mono tag row) ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+
+/* ── H1 + lede ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 80px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Persona color resolution ──
+   .flow-scene[data-persona="..."] sets --persona-color, which is
+   then consumed by .flow-num + .flow-role. NO border, NO stripe,
+   NO bg fill — color shows up only as ink. */
+.flow-scene { --persona-color: var(--text-3); }
+.flow-scene[data-persona="researcher"] { --persona-color: var(--persona-researcher); }
+.flow-scene[data-persona="pm"]         { --persona-color: var(--persona-pm); }
+.flow-scene[data-persona="engineer"]   { --persona-color: var(--persona-engineer); }
+
+/* ── Flow scene (one persona) ── */
+.flow-scene {
+  margin: 0;
+  padding: 64px 0 56px;
+  border-top: 1px solid var(--border);
+}
+.flow-scene:first-of-type {
+  border-top: none;
+  padding-top: 0;
+}
+.flow-header {
+  display: grid;
+  grid-template-columns: 56px 1fr;
+  gap: 28px;
+  align-items: baseline;
+  margin-bottom: 36px;
+}
+.flow-num {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--persona-color);
+}
+.flow-role {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--persona-color);
+  margin-bottom: 10px;
+}
+.flow-name {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.22;
+  color: var(--text);
+  margin: 0 0 14px;
+  max-width: 36ch;
+}
+.flow-context {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 0;
+  max-width: 64ch;
+}
+
+/* ── Steps (timestamped action rows) ── */
+.steps { margin: 0; }
+.step {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 24px;
+  padding: 16px 0;
+  border-bottom: 1px dashed var(--border);
+  align-items: baseline;
+}
+.step:last-child { border-bottom: none; }
+.step-time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+.step-action {
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text);
+}
+.step-action .who {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.step-action strong { color: var(--text); font-weight: 600; }
+.step-action code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: rgba(20,20,20,0.04);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--text);
+}
+
+/* ── Action-type tags (chip on body line) ── */
+.step-action .tag {
+  display: inline-block;
+  padding: 1.5px 7px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(31,60,29,0.08);
+  color: var(--accent);
+  margin: 0 1px;
+  vertical-align: 1.5px;
+}
+.step-action .tag.user   { background: rgba(160,64,37,0.10); color: #a04025; }
+.step-action .tag.system { background: rgba(168,135,68,0.13); color: #8b6f30; }
+
+/* ── Outcome callout ──
+   v3 fix (CLAUDE.md §9 anti-pattern, 2026-05-05):
+   replaced border-left:3px solid stripe ("Bootstrap admin / generic
+   dashboard cliché") with subtle accent-bg fill + leading 6px dot
+   before the eyebrow. The dot is the only accent mark — restrained,
+   semantic, not template-flavored. */
+.outcome {
+  margin-top: 32px;
+  padding: 24px 28px;
+  background: rgba(31,60,29,0.045);
+  border-radius: 12px;
+}
+.outcome-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 10px;
+}
+.outcome-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.outcome-text {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  margin: 0;
+}
+.outcome-text strong { color: var(--text); font-weight: 600; }
+
+/* ── Closing section (epilogue) ── */
+.demo-section {
+  margin: 96px 0 0;
+  padding-top: 56px;
+  border-top: 1px solid var(--border);
+}
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+
+/* ── Footer signature ── */
+.artifact-sig {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artifact-sig em {
+  font-style: italic;
+  color: var(--text-3);
+  font-weight: inherit;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .demo-meta { gap: 10px; margin-bottom: 32px; }
+  p.lede { margin-bottom: 56px; }
+  .flow-header {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .flow-num { font-size: 28px; margin-bottom: 6px; }
+  .step {
+    grid-template-columns: 52px 1fr;
+    gap: 16px;
+  }
+  .outcome { padding: 20px 22px; }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">HTML</span>
+    <span>11 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 04</span>
+  </div>
+
+  <h1 class="demo-title">Three workflows in <em>one day.</em></h1>
+
+  <p class="lede">
+    Droploft isn't an agent that thinks for you; it's a tool that <strong>organizes / connects / distributes</strong> for you.
+    Three workflows distilled from real user interviews —
+    a researcher's, a PM's, an engineer's. Each measurably saves 30–90 minutes.
+  </p>
+
+  <!-- ── Flow 1 — Researcher ── -->
+  <section class="flow-scene" data-persona="researcher">
+    <div class="flow-header">
+      <div class="flow-num">01</div>
+      <div>
+        <div class="flow-role">Researcher · LLM Safety</div>
+        <h2 class="flow-name">"I've read that paper on alignment — which one was it?"</h2>
+        <p class="flow-context">
+          A researcher reads 20+ papers a week and asks AI to summarize 5+. Two weeks later, they want to cite a point
+          they saw last week — and can't even recall the paper title. The most frustrating moment in knowledge work.
+        </p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-time">09:14</div>
+        <div class="step-action">
+          <span class="who">User</span> drops 5 PDF papers <span class="tag user">drop</span> onto the desktop —
+          each auto-parsed into summary / key claims / citation graph.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">09:18</div>
+        <div class="step-action">
+          <span class="who">System</span> auto-files the 5 artifacts into a new loft "alignment-2026-spring"
+          because keywords and citation networks overlap heavily.
+          <span class="tag system">auto-loft</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">09:21</div>
+        <div class="step-action">
+          <span class="who">User</span> asks AI to write a synthesis —
+          <strong>the system knows this synthesis is on the same topic as the 5 artifacts</strong>,
+          auto-adds it to the loft and labels it "synthesis".
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">+11d</div>
+        <div class="step-action">
+          <span class="who">User</span> asks in another chat: "What was that method using reward modeling for alignment?"
+          Droploft locates the entity on the graph and
+          returns the original artifact + context in 1.2 seconds.
+          <span class="tag">11s → 1.2s</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="outcome">
+      <div class="outcome-tag">Key insight</div>
+      <p class="outcome-text">
+        No one hand-organized this loft. The system built it via citation graph + keyword clustering.
+        The only thing the user did was <strong>drop</strong> 5 PDFs.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Flow 2 — PM ── -->
+  <section class="flow-scene" data-persona="pm">
+    <div class="flow-header">
+      <div class="flow-num">02</div>
+      <div>
+        <div class="flow-role">Product Manager · SaaS B2B</div>
+        <h2 class="flow-name">"How do I turn a 50-minute customer call into the version each of EM, Sales, and CEO needs?"</h2>
+        <p class="flow-context">
+          A PM does 4–5 customer calls a week. Each call must be split for 3 audiences:
+          engineering wants technical detail, sales wants the customer's words, the CEO wants a 1-page strategic implication.
+          Hand-splitting averages 90 minutes per call.
+        </p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-time">14:00</div>
+        <div class="step-action">
+          50-min Zoom recording transcribed, <span class="tag user">drop</span> the transcript —
+          AI extracts 5 pain points + 3 unmet needs + 2 direct quotes.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">14:08</div>
+        <div class="step-action">
+          <span class="who">System</span> cross-references this interview with the past 18 —
+          <strong>"this is the 7th customer to mention the schema-migration pain"</strong>,
+          auto-promotes that pain to a high-priority cluster.
+          <span class="tag system">graph cluster</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">14:12</div>
+        <div class="step-action">
+          <span class="who">User</span> forwards the artifact to the EM —
+          who receives <strong>"3 user stories + where the current architecture mismatches"</strong> as the engineering view.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">14:13</div>
+        <div class="step-action">
+          <span class="who">User</span> forwards the same artifact to sales —
+          who receives <strong>customer's exact words + our solution + urgency</strong> as the sales view.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">14:14</div>
+        <div class="step-action">
+          <span class="who">User</span> forwards the same artifact to the CEO —
+          who receives <strong>1-page TL;DR + market-signal strength + recommended action</strong>.
+          <span class="tag">90 min → 14 min</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="outcome">
+      <div class="outcome-tag">Key insight</div>
+      <p class="outcome-text">
+        Same source artifact, 3 woven views, the PM never rewrote anything.
+        Each view is auto-generated based on receiver role + graph context.
+      </p>
+    </div>
+  </section>
+
+  <!-- ── Flow 3 — Engineer ── -->
+  <section class="flow-scene" data-persona="engineer">
+    <div class="flow-header">
+      <div class="flow-num">03</div>
+      <div>
+        <div class="flow-role">Engineer · Backend</div>
+        <h2 class="flow-name">"Cursor wrote my RFC. Now what?"</h2>
+        <p class="flow-context">
+          An engineer used Cursor to write an RFC.html in 30 min. The old flow:
+          upload to Notion → notify reviewers → wait → merge comments → re-share.
+          Most RFCs die at step 2 because it's too tedious to chase reviewers.
+        </p>
+      </div>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-time">16:42</div>
+        <div class="step-action">
+          Cursor outputs <code>rfc-graph-engine-v1.html</code> —
+          <span class="tag user">drop</span> into Droploft, instantly gets a mobile-ready link.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">16:43</div>
+        <div class="step-action">
+          <span class="who">System</span> detects that 5 entities in the RFC ("GraphQL", "Postgres LTREE", "Neo4j migration")
+          overlap heavily with 3 artifacts from the past 6 weeks; auto-inserts a "related discussions"
+          collapsed section at the top of the new RFC.
+          <span class="tag system">auto-link</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">16:44</div>
+        <div class="step-action">
+          <span class="who">System</span> pushes the link to the 3 highest-weighted reviewers on the graph —
+          people who've touched these topics before — via Slack or email,
+          attaching a one-paragraph auto-summary.
+          <span class="tag system">smart route</span>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">17:08</div>
+        <div class="step-action">
+          Reviewer opens the link on mobile —
+          sees the <strong>short version (key points + decisions)</strong>, not the 4000-word full RFC.
+          Tapping "read full" enters the desktop view.
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-time">17:14</div>
+        <div class="step-action">
+          Reviewer leaves an inline comment — flowing right back to the artifact, the author sees it live.
+          <strong>3 reviews within 3 days</strong>, vs. 11 days average for first comment in the old flow.
+          <span class="tag">11d → 3d</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="outcome">
+      <div class="outcome-tag">Key insight</div>
+      <p class="outcome-text">
+        From drop to first review: 6 minutes. From drop to 3 reviews: 17 hours.
+        The author did nothing beyond <strong>drop</strong>-ing one HTML.
+      </p>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>What's different</h2>
+    <p>
+      Traditional tools can "do" the three workflows above — but every step needs the user to drive it:
+      hand-archive / hand-mention / hand-rewrite / hand-notify / hand-follow-up.
+    </p>
+    <p>
+      Droploft automates these steps because the <strong>graph knows the relations between artifacts</strong>
+      and the <strong>people layer knows who should see what</strong>.
+      That's what "three-layer stack" from the previous doc actually feels like in the UX.
+    </p>
+  </section>
+
+  <footer class="artifact-sig">
+    <span>Droploft / Founding narrative · 2026-04</span>
+    <span><em>end of artifact</em></span>
+  </footer>
+
+</article>
+</main>
+
+<!-- ── Fiber + Pulse Intersections background (lab-am adapted) ──
+     90 oriented fiber segments flowing along a noise field.
+     Pulse rings emit when fibers cross grid intersections. Matches
+     the workflow / decision-moment metaphor: fibers = work-in-flight,
+     pulses = "this is when something happens" (drop / route / reply).
+     PERIOD 6s release-wide. -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var PERIOD = 6;
+  var ACCENT = '#1f3c1d';
+
+  function noise2d(x, y, t){
+    return (
+      0.500 * Math.sin(x*0.009 + t*0.42) * Math.cos(y*0.007 + t*0.31) +
+      0.250 * Math.sin(x*0.020 - t*0.63) * Math.cos(y*0.015 + t*0.38) +
+      0.125 * Math.sin(x*0.040 + t*0.28) * Math.cos(y*0.030 - t*0.22)
+    ) / 0.875;
+  }
+  function flowAngle(x, y, t){ return noise2d(x,y,t) * Math.PI * 2; }
+  function hexRgba(h, a){
+    var r = parseInt(h.slice(1,3),16),
+        g = parseInt(h.slice(3,5),16),
+        b = parseInt(h.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  var GRID_COLS = 11;
+  var PARTICLE_COUNT = 90;
+  var FIBER_LEN_MIN = 5, FIBER_LEN_MAX = 13;
+  var TRIGGER_R = 26, MAX_PULSE_R = 65, PULSE_LIFE = 1.3, COOLDOWN = 3.0;
+  var LIGHT_COLORS = ['#1f3c1d','#2a5828','#3d7a32','#5aaa46','#a87832','#8a6428','#a04025','#6e5a3c'];
+
+  var vLines = [], hLines = [], particles = [], nodes = [], pulses = [];
+
+  function buildGrid(){
+    vLines.length = 0; hLines.length = 0;
+    for (var i=1;i<GRID_COLS;i++) vLines.push((i/GRID_COLS)*W);
+    hLines.push(H*0.10, H*0.22, H*0.36, H*0.50, H*0.64, H*0.78, H*0.92);
+  }
+  function buildNodes(){
+    nodes.length = 0;
+    for (var i=0;i<vLines.length;i++) for (var j=0;j<hLines.length;j++) {
+      nodes.push({ x: vLines[i], y: hLines[j], cooldown: Math.random()*COOLDOWN });
+    }
+  }
+  function buildParticles(){
+    particles.length = 0;
+    for (var i=0;i<PARTICLE_COUNT;i++) {
+      particles.push({
+        x: Math.random()*W, y: Math.random()*H,
+        speed: 18 + Math.random()*16,
+        color: LIGHT_COLORS[Math.floor(Math.random()*8)],
+        len: FIBER_LEN_MIN + Math.random()*(FIBER_LEN_MAX-FIBER_LEN_MIN),
+        width: 0.7 + Math.random()*0.5,
+        angle: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildGrid(); buildNodes(); buildParticles();
+  }
+  window.addEventListener('resize', resize); resize();
+
+  var last = performance.now(), clockT = 0;
+  function draw(now){
+    var dt = Math.min(0.05, (now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5 + 0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+    var speedMul = 0.88 + 0.12*breath;
+    var opacityMul = 0.55 + 0.45*breath;
+
+    ctx.clearRect(0,0,W,H);
+
+    /* Centered warm glow */
+    var r1 = Math.min(W,H)*0.55;
+    var inner = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,r1);
+    inner.addColorStop(0,   'rgba(31,60,29,' + (0.06 + 0.04*breath) + ')');
+    inner.addColorStop(0.5, 'rgba(31,60,29,' + (0.022 + 0.014*breath) + ')');
+    inner.addColorStop(1,   'rgba(31,60,29,0)');
+    ctx.fillStyle = inner; ctx.fillRect(0,0,W,H);
+
+    var r2 = Math.min(W,H)*0.80;
+    var outer = ctx.createRadialGradient(W/2,H/2,r1*0.3,W/2,H/2,r2);
+    outer.addColorStop(0,   'rgba(168,135,68,' + (0.018 + 0.010*breath) + ')');
+    outer.addColorStop(0.6, 'rgba(168,135,68,' + (0.006 + 0.005*breath) + ')');
+    outer.addColorStop(1,   'rgba(168,135,68,0)');
+    ctx.fillStyle = outer; ctx.fillRect(0,0,W,H);
+
+    /* Vignette */
+    var vig = ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.32,W/2,H/2,Math.min(W,H)*0.72);
+    vig.addColorStop(0, 'rgba(26,26,22,0)');
+    vig.addColorStop(1, 'rgba(26,26,22,' + (0.05 + 0.03*breath) + ')');
+    ctx.fillStyle = vig; ctx.fillRect(0,0,W,H);
+
+    /* Grid lines */
+    var gridA = 0.07*(0.55+0.45*breath);
+    ctx.strokeStyle = 'rgba(31,60,29,'+gridA+')';
+    ctx.lineWidth = 0.35;
+    for (var i=0;i<vLines.length;i++) {
+      ctx.beginPath(); ctx.moveTo(vLines[i],0); ctx.lineTo(vLines[i],H); ctx.stroke();
+    }
+    for (var j=0;j<hLines.length;j++) {
+      ctx.beginPath(); ctx.moveTo(0,hLines[j]); ctx.lineTo(W,hLines[j]); ctx.stroke();
+    }
+
+    /* Update node cooldowns + draw expanding pulses */
+    for (var n=0;n<nodes.length;n++) if (nodes[n].cooldown > 0) nodes[n].cooldown -= dt;
+    for (var pi = pulses.length - 1; pi >= 0; pi--) {
+      var pl = pulses[pi]; pl.age += dt;
+      if (pl.age > PULSE_LIFE) { pulses.splice(pi,1); continue; }
+      var tf = pl.age / PULSE_LIFE;
+      var pr = MAX_PULSE_R * tf;
+      var pa = (1-tf)*(1-tf) * 0.40 * opacityMul;
+      ctx.beginPath(); ctx.arc(pl.x, pl.y, pr, 0, Math.PI*2);
+      ctx.strokeStyle = hexRgba(ACCENT, pa); ctx.lineWidth = 0.55; ctx.stroke();
+      if (tf < 0.5) {
+        ctx.beginPath(); ctx.arc(pl.x, pl.y, pr*0.48, 0, Math.PI*2);
+        ctx.strokeStyle = hexRgba(ACCENT, pa*0.7); ctx.lineWidth = 0.35; ctx.stroke();
+      }
+    }
+
+    /* Move + draw fiber segments + trigger pulses on grid intersections */
+    ctx.lineCap = 'round';
+    for (var k=0;k<particles.length;k++) {
+      var p = particles[k];
+      var targetAngle = flowAngle(p.x, p.y, clockT);
+      var dA = targetAngle - p.angle;
+      while (dA > Math.PI) dA -= 2*Math.PI;
+      while (dA < -Math.PI) dA += 2*Math.PI;
+      p.angle += dA * Math.min(1, dt*2.5);
+      p.x += Math.cos(p.angle) * p.speed * dt * speedMul;
+      p.y += Math.sin(p.angle) * p.speed * dt * speedMul;
+      if (p.x < -30) p.x = W+30; else if (p.x > W+30) p.x = -30;
+      if (p.y < -30) p.y = H+30; else if (p.y > H+30) p.y = -30;
+      /* Pulse trigger if close to a grid node and cap not exceeded */
+      if (pulses.length < 18) {
+        for (var nn=0;nn<nodes.length;nn++) {
+          var nd = nodes[nn];
+          if (nd.cooldown > 0) continue;
+          var ddx = p.x - nd.x, ddy = p.y - nd.y;
+          if (ddx*ddx + ddy*ddy < TRIGGER_R*TRIGGER_R) {
+            pulses.push({ x: nd.x, y: nd.y, age: 0 });
+            nd.cooldown = COOLDOWN;
+            break;
+          }
+        }
+      }
+      /* Draw the fiber as an oriented segment */
+      var alpha = 0.52 * opacityMul;
+      var hx = Math.cos(p.angle) * p.len * 0.5;
+      var hy = Math.sin(p.angle) * p.len * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(p.x - hx, p.y - hy);
+      ctx.lineTo(p.x + hx, p.y + hy);
+      ctx.strokeStyle = hexRgba(p.color, alpha);
+      ctx.lineWidth = p.width;
+      ctx.stroke();
+    }
+    ctx.lineCap = 'butt';
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

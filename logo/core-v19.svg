@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Droploft · Core · V19 (2026-05-10)
+  ────────────────────────────────────────────────────────────
+  The invariant artifact mound. Symmetric silhouette scaled to
+  0.5× of the main logo mound, centered at origin.
+  No animation, no field, no chassis. It IS the brand at its
+  most compressed.
+
+  Coordinate system: viewBox -50 -50 100 100, origin at centre.
+  Path occupies roughly -13..+13 horizontally and -8..+10 vertically.
+
+  Iteration history:
+    v4  (legacy) ovoid droplet, asymmetric eye shape.
+    V18 (2026-05-10) asymmetric mound — peak left of center.
+    V19 (2026-05-10) symmetric taller triangular mound,
+        matches main logo V19. Reads clearly at all small sizes.
+
+  Colour: `currentColor` so consumers can recolour at the
+  parent (default: `--text` = #1a1a16 charcoal).
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-50 -50 100 100" role="img" aria-label="Droploft">
+  <path d="M-13,10 C-11,10 -7,8 -3,5 C-1,1 0,-8 0,-8 C0,-8 1,1 3,5 C7,8 11,10 13,10 Z"
+        fill="currentColor"/>
+</svg>

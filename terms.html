@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terms of Service · Droploft</title>
+<meta name="description" content="Droploft Terms of Service — use the service to host your own documents, not to harm others; you keep your content; we don't train models on it.">
+<meta property="og:title" content="Terms of Service · Droploft">
+<meta property="og:description" content="Droploft Terms of Service — use the service to host your own documents, not to harm others; you keep your content; we don't train models on it.">
+<meta property="og:url" content="https://droploft.dify.ai/terms">
+<meta property="og:image" content="/release/logo/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* Droploft · Release · terms.html */
+
+html { background: var(--bg); color: var(--text); }
+/* Canvas layers sit at z-index -2/-1; body must be transparent so they
+   show through. html carries the background color instead. */
+body { background: transparent; }
+main { padding-bottom: 0; }
+/* Footer above canvas grid */
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* ── Hero ── */
+.sec-hero {
+  /* padding-top from --hero-padding-top-sub token */
+  padding-bottom: 64px;
+  /* border-bottom removed — canon hLines + padding do the separating (§9b.8) */
+}
+.sec-hero .hero-meta {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  margin-bottom: 20px;
+}
+/* R8+ Living tokens: weight from --font-weight-title (unified). */
+.sec-hero .rel-display.is-hero.is-doc {
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin-bottom: 20px;
+}
+.sec-hero .hero-preamble {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin-bottom: 0;
+}
+
+/* ── Prose sections ── */
+.sec-clause {
+  padding-top: 48px;
+  padding-bottom: 48px;
+  /* border-bottom removed — canon hLines do the separating (§9b.8) */
+}
+.clause-num {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+/* R8+: clause-title promoted to Playfair, weight from --font-weight-title.
+   v3 (2026-05-05): font-size unified to canon `--font-size-sub` (matches
+   brand.html `.chapter-title`) per user "二级标题字号大小要统一". */
+.clause-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-sub);
+  font-weight: var(--font-weight-title);
+  color: var(--text);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.clause-body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.clause-body p { margin-bottom: 12px; }
+.clause-body p:last-child { margin-bottom: 0; }
+.clause-body ul {
+  margin: 10px 0 12px 0;
+  padding-left: 20px;
+}
+.clause-body li {
+  margin-bottom: 6px;
+  line-height: 1.65;
+}
+.clause-body strong { color: var(--text); font-weight: 600; }
+.clause-body a { color: var(--text); text-decoration: underline; text-underline-offset: 2px; }
+.clause-body a:hover { color: var(--text-2); }
+
+/* ── Contact band — ghost UI (2026-05-11) ──
+   Was a bordered/filled `.contact-card` box; now matches the
+   §-clause prose pattern (eyebrow + title + body), differentiated
+   only by eyebrow text ("CONTACT") not chrome. No border/fill/
+   radius added. Only .sec-contact retains a slightly heavier
+   bottom padding to mark the end-of-document.
+   Iteration: v1 (legacy) — bordered card with white fill.
+              v2 (2026-05-11) — ghost prose, clause-pattern reuse. */
+.sec-contact {
+  padding-bottom: 80px;
+}
+
+@media (max-width: 719px) {
+  .sec-hero { padding-top: 48px; padding-bottom: 40px; }
+  .sec-clause { padding-top: 32px; padding-bottom: 32px; }
+}
+</style>
+</head>
+<body>
+<canvas id="gridCanvas"></canvas>
+<canvas id="bgCanvas"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════ -->
+<section class="rel-section sec-hero">
+  <div class="g">
+    <div class="span-8">
+      <p class="hero-meta">Last updated April 9, 2026 &middot; Operator: Droploft, Inc.</p>
+      <h1 class="rel-display is-hero is-doc">Terms of Service</h1>
+      <p class="hero-preamble">Use the service to host your own documents, not to harm others. You keep your content. We don't train models on it.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SECTIONS ═══════════════════════════════════════════════════ -->
+
+<section class="rel-section sec-clause" id="s1">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 1</div>
+      <div class="clause-title">Service Description</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>Droploft (operated by Droploft, Inc.) is a platform for publishing, hosting, and sharing HTML documents. Core capabilities include file upload, shareable link generation, mobile adaptation, and engagement analytics.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s2">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 2</div>
+      <div class="clause-title">Accounts</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>You may use Droploft without registering for basic functions. Creating an account unlocks premium features. You are responsible for keeping your credentials secure and for all activity that occurs under your account.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s3">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 3</div>
+      <div class="clause-title">Acceptable Use</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>You may not use Droploft to host:</p>
+      <ul>
+        <li>Phishing pages or fraudulent content</li>
+        <li>Malware or harmful code</li>
+        <li>Child sexual abuse material</li>
+        <li>Content that promotes violence or discrimination</li>
+        <li>Material that infringes third-party intellectual property rights</li>
+        <li>Non-consensual personal information (doxxing)</li>
+        <li>Spam or SEO manipulation schemes</li>
+      </ul>
+      <p>We reserve the right to remove content and suspend accounts that violate these rules, without prior notice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s4">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 4</div>
+      <div class="clause-title">Content Ownership</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>You retain full ownership of all content you upload to Droploft. We claim no intellectual property rights over your uploads. By using the service you grant us a limited license solely to host and display your content to recipients you designate.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s5">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 5</div>
+      <div class="clause-title">AI Processing</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>AI-powered features — including mobile adaptation, automatic summaries, and title generation — require your explicit opt-in before activation. <strong>We do not use your content to train AI models.</strong></p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s6">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 6</div>
+      <div class="clause-title">Privacy</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>How we collect, use, and protect your data is described in our <a href="/release/privacy.html">Privacy Policy</a>. By using Droploft you agree to those practices.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s7">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 7</div>
+      <div class="clause-title">Anonymous Uploads</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>Documents uploaded without an account are stored for 30 days. Uploads that receive no views for 7 consecutive days are automatically removed. We are not liable for any data loss resulting from this policy.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s8">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 8</div>
+      <div class="clause-title">DMCA &amp; Copyright</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>If you believe content on Droploft infringes your copyright, contact us at <a href="mailto:abuse@droploft.io">abuse@droploft.io</a> with:</p>
+      <ul>
+        <li>Identification of the copyrighted work</li>
+        <li>The URL of the infringing content</li>
+        <li>Your contact information</li>
+        <li>A good-faith statement and declaration under penalty of perjury</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s9">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 9</div>
+      <div class="clause-title">Service Availability</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>We target high availability but do not guarantee uninterrupted service. Planned maintenance is announced in advance where feasible. Real-time status is available at <a href="https://status.droploft.io" target="_blank" rel="noopener">status.droploft.io</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s10">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 10</div>
+      <div class="clause-title">Payment &amp; Billing</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>Paid plans are billed monthly or annually via Stripe. All fees are non-refundable except where legally required. We will give existing customers at least 30 days' notice before any pricing change takes effect.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s11">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 11</div>
+      <div class="clause-title">Termination</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>You may delete your account at any time; associated data is permanently removed within 30 days. We may suspend or terminate accounts that violate these terms.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s12">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 12</div>
+      <div class="clause-title">Limitation of Liability</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>The service is provided "as is" without warranties of any kind. Droploft, Inc. is not liable for any indirect, incidental, special, or consequential damages arising from your use of or inability to use the service.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s13">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 13</div>
+      <div class="clause-title">Governing Law</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>These terms are governed by the laws of the State of Delaware. Disputes will be resolved in the courts of Delaware.</p>
+    </div>
+  </div>
+</section>
+
+<section class="rel-section sec-clause" id="s14">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">§ 14</div>
+      <div class="clause-title">Changes to Terms</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>We will give at least 14 days' notice before material changes to these terms take effect. Continued use of the service after that date constitutes acceptance of the updated terms.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ CONTACT ════════════════════════════════════════════════════
+     Ghost UI · 2026-05-11 — restructured to match the §-clause
+     prose pattern (was a bordered/filled .contact-card box).
+     User feedback: "和上文过于割裂，应该看着不一样，但不应该割裂".
+     Differentiation is now carried by the eyebrow text (CONTACT vs
+     numbered §) — no chrome (border / bg / radius / fill) added. -->
+<section class="rel-section sec-clause sec-contact" id="contact">
+  <div class="g">
+    <aside class="span-2">
+      <div class="clause-num">CONTACT</div>
+      <div class="clause-title">Talk to us</div>
+    </aside>
+    <div class="span-8 clause-body">
+      <p>Reach our support team at <a href="mailto:support@droploft.io">support@droploft.io</a>.</p>
+      <p>Droploft, Inc. · Menlo Park, CA · Incorporated in Delaware.</p>
+    </div>
+  </div>
+</section>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<script>
+window.__wovenSelectors = {
+  cards: [],
+  ghosts: [
+    '.rel-display.is-hero',
+    '.clause-title',
+    '.clause-body',
+    '.hero-preamble'
+  ],
+  titles: '.rel-display.is-hero',
+  /* Phase 2: density stays 1.0 — sparse prose page (cards: []) needs
+     particles as the visual interest. Per §9b.5 density rule:
+       · Rich card grid (D5, content pages) → 0.35 (subordinate)
+       · Sparse prose page (legal, brand)   → 1.0 (primary visual) */
+  density: 1.0,
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  minGap: 240,
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+</body>
+</html>

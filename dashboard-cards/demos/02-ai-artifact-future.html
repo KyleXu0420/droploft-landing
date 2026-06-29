@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI artifacts are the future · Droploft</title>
+<meta name="description" content="The paradigm is shifting: knowledge is no longer documents, it's artifacts. Next-gen KM tools should be designed around artifacts, not folders.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (ai-artifact-future):
+   v1   lab-c Scan Line + 1100px shell + ad-hoc inline styles
+   v1.1 (current) v3.1 standard applied (2026-05-05):
+        · 720px article column
+        · h1/h2/body type scale unified, line-height locked
+        · pull-quote left-stripe REMOVED (CLAUDE.md §9 anti-pattern,
+          added 2026-05-05) — replaced with italic display type +
+          leading dot mark on the attribution
+        · artifact-sig refactored from inline styles to class
+        · demo-meta separators wrapped in .sep
+        · eras / spec preserved (page-specific viz)
+        · bg lab-c scan KEPT (user 2026-05-04: "保留前三篇背景效果")
+        · h1 letter-spacing breath kept (lab-c signature move)
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── Self-contained token bundle (extracted from /release/tokens.css) ── */
+:root {
+  --bg:           #f8f8f5;
+  --surface:      #ffffff;
+  --border:       #e6e2d5;
+  --text:         #1a1a16;
+  --text-2:       #6f6a5e;
+  --text-3:       #a69f91;
+  --accent:       #1f3c1d;
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  margin: 0;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+
+/* ── H1 + lede (h1 carries the lab-c letter-spacing breath) ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+  animation: titleBreath 6s ease-in-out infinite;
+}
+@keyframes titleBreath {
+  0%, 100% { letter-spacing: -0.022em; }
+  50%      { letter-spacing: -0.012em; }
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 80px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Body sections ── */
+.demo-section { margin: 0 0 80px; }
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+.demo-section p em { font-style: italic; color: var(--text-2); }
+.demo-section p.muted { color: var(--text-2); }
+
+/* ── Pull quote ──
+   v1.1 fix: removed `border-left: 3px solid` (CLAUDE.md §9 anti-pattern,
+   2026-05-05). Replaced with: italic display type + subtle bg fill +
+   leading 6px dot on the attribution. The dot is the only chrome — no
+   stripe, no border, no shadow. */
+.pull-quote {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2.8vw, 28px);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.36;
+  letter-spacing: -0.01em;
+  color: var(--text);
+  padding: 32px 32px;
+  margin: 56px 0;
+  background: rgba(31,60,29,0.035);
+  border-radius: 12px;
+  max-width: 100%;
+}
+.pull-quote em { font-style: italic; color: var(--text-2); }
+.pull-quote .who {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-style: normal;
+}
+.pull-quote .who::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* ── Three eras (paradigm shifts) ── */
+.eras {
+  margin: 40px 0;
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.era {
+  padding: 24px 28px;
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.era-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding-top: 4px;
+}
+.era-title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+.era-desc {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 0;
+}
+.era.is-now { background: rgba(31,60,29,0.04); }
+.era.is-now .era-tag,
+.era.is-now .era-title { color: var(--accent); }
+
+/* ── Artifact spec ── */
+.spec { margin: 40px 0; }
+.spec-row {
+  padding: 20px 0;
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.spec-row:last-child { border-bottom: none; }
+.spec-key {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.spec-key .arr { color: var(--text-3); margin-right: 4px; }
+.spec-value {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.spec-value strong { color: var(--text); font-weight: 600; }
+
+/* ── Footer signature ── */
+.artifact-sig {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artifact-sig em {
+  font-style: italic;
+  color: var(--text-3);
+  font-weight: inherit;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .pull-quote { padding: 24px 22px; }
+  .era {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 20px 22px;
+  }
+  .spec-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">HTML</span>
+    <span>9 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 02</span>
+  </div>
+
+  <h1 class="demo-title">AI artifacts are the <em>future.</em></h1>
+
+  <p class="lede">
+    "Files" belong to the human era — when generation was expensive, lifecycles were long, so a static name was earned.
+    AI changed that. Every generated piece is shorter-lived, denser, and needs to be auto-linked to others.
+    We call it an artifact, and believe the next-gen KM tools should be built around it.
+  </p>
+
+  <section class="demo-section">
+    <h2>01 · Three paradigms</h2>
+    <p>
+      Decompose the last 30 years of knowledge-work mediums into three eras to see where we are today:
+    </p>
+
+    <div class="eras">
+      <div class="era">
+        <div class="era-tag">1995 — 2010</div>
+        <div>
+          <h3 class="era-title">File era / Files</h3>
+          <p class="era-desc">
+            Word / PDF / .doc. One artifact, one filename. Managed by human memory and folder hierarchy.
+            Shared as email attachments. "v3-final-FINAL-actually-final.docx".
+          </p>
+        </div>
+      </div>
+      <div class="era">
+        <div class="era-tag">2010 — 2023</div>
+        <div>
+          <h3 class="era-title">Document era / Documents</h3>
+          <p class="era-desc">
+            Notion / Confluence / Google Docs. Documents live on the web — collaborative, linkable, searchable.
+            Still assumes "humans are typing"; bottleneck is human speed, so organizing is acceptable overhead.
+          </p>
+        </div>
+      </div>
+      <div class="era is-now">
+        <div class="era-tag">2024 — Now</div>
+        <div>
+          <h3 class="era-title">Artifact era / AI-generated artifacts</h3>
+          <p class="era-desc">
+            ChatGPT / Claude / Cursor give you 6 in one shot. Generation cost ≈ 0, output is an order of magnitude
+            higher than the human era. Document-era KM assumptions break — no one can, and no one wants to,
+            hand-organize 6.2 pieces of output per week.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <blockquote class="pull-quote">
+    "You're not writing a document anymore; you're <em>deriving</em> a set of artifacts —
+    they relate to each other, and they get recomposed across people and contexts."
+    <span class="who">Early user interview · PM · 6yr exp</span>
+  </blockquote>
+
+  <section class="demo-section">
+    <h2>02 · An artifact is more than "a file AI wrote"</h2>
+    <p>
+      If an artifact is just "AI-generated HTML," then it's a file — we don't need a new tool.
+      An artifact is a <strong>new species</strong>, defined by its behavior and relationships, not its format.
+    </p>
+
+    <div class="spec">
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Origin</div>
+        <div class="spec-value">
+          <strong>Produced by or with AI</strong>.
+          That means it carries prompt metadata, model version, generation timestamp — all searchable dimensions.
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Format</div>
+        <div class="spec-value">
+          <strong>Not fixed. HTML / Markdown / data sheet / chart / code snippet</strong>,
+          and the same content can be re-rendered on request as PDF / summary / slides. Format serves the reader.
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Relations</div>
+        <div class="spec-value">
+          <strong>No artifact is an island</strong>. It auto-builds a relation graph with its prompt, surrounding
+          documents, sibling artifacts from the same session, and historical artifacts on the same topic.
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Reading</div>
+        <div class="spec-value">
+          <strong>Multi-layer recompose</strong>. A long HTML can auto-render: 3-line summary / chapter outline /
+          full text / cross-doc synthesis / mobile-condensed view. The reader picks the layer.
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Distribution</div>
+        <div class="spec-value">
+          <strong>Drop = live</strong>. The moment it lands on your desktop, it generates a mobile-ready shareable
+          link — no rituals like "upload to Notion / post to Slack / export to PDF."
+        </div>
+      </div>
+      <div class="spec-row">
+        <div class="spec-key"><span class="arr">→</span>Belonging</div>
+        <div class="spec-value">
+          <strong>Belongs to a loft</strong> — a soft-named container.
+          A loft is not a folder: it's a node on the relation graph, and an artifact can live in many lofts at once.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>03 · Why this is "the future," not "the present"</h2>
+    <p>
+      Notion / Roam still treat "page" as the smallest unit — an artifact is, in their model, just
+      "content that needs a human to file it." They're moving toward artifacts, but anchored by old data models.
+    </p>
+    <p>
+      Droploft was built from the artifact primitive up. We're not bolting AI onto Notion —
+      we rewrote the bottom-most assumption of knowledge management.
+    </p>
+    <p class="muted">
+      The next document unpacks the product itself: how People × Graph × Weave hold each other up.
+    </p>
+  </section>
+
+  <footer class="artifact-sig">
+    <span>Droploft / Founding narrative · 2026-04</span>
+    <span><em>end of artifact</em></span>
+  </footer>
+
+</article>
+</main>
+
+<!-- ── Scan Line background (lab-c adapted): structural grid + slow descending scan + breathing ── -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W=0, H=0, dpr=1;
+  var GRID_COLS = 12;
+  var hLines = [0.10, 0.22, 0.36, 0.50, 0.78, 0.92];
+
+  function resize(){
+    dpr = window.devicePixelRatio||1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var last = performance.now(), clockT = 0;
+  var PERIOD = 6;
+  var SCAN_PERIOD = 8;  /* full scan top-to-bottom in 8s */
+
+  function draw(now){
+    var dt = Math.min(0.05,(now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5+0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+
+    ctx.clearRect(0,0,W,H);
+
+    /* Grid lines */
+    var gridA = 0.04 * (0.4 + 0.6*breath);
+    ctx.strokeStyle = 'rgba(20,20,20,'+gridA+')';
+    ctx.lineWidth = 0.5;
+    for (var i=1;i<GRID_COLS;i++) {
+      var x = (i/GRID_COLS)*W;
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
+    }
+    for (var j=0;j<hLines.length;j++) {
+      var y = hLines[j]*H;
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+
+    /* Scan line — descends top to bottom, fades at edges */
+    var scanT = (clockT % SCAN_PERIOD) / SCAN_PERIOD;
+    var scanY = scanT * (H + 100) - 50;
+    var scanA = 0.10 * Math.sin(scanT * Math.PI);  /* parabolic in/out */
+    if (scanA > 0.005) {
+      var grad = ctx.createLinearGradient(0, scanY-40, 0, scanY+40);
+      grad.addColorStop(0,    'rgba(31,60,29,0)');
+      grad.addColorStop(0.5,  'rgba(31,60,29,'+scanA+')');
+      grad.addColorStop(1,    'rgba(31,60,29,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, scanY-40, W, 80);
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

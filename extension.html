@@ -1,0 +1,1564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ════════════════════════════════════════════════════════════════════════
+     ⚠ DROPLOFT-REVIEW · 2026-04-30 · extension.html  (see PLAN-2026-04-30.md §3.3)
+
+     Resolved this round:
+       WV-EXT-01 · removed banned `.compare-step + .compare-step` divider; added
+                   margin-top: 4px to .compare-step.
+       WV-EXT-02 · removed banned `.batch-item + .batch-item` divider; added
+                   margin-top: 2px to .batch-item.
+       WV-EXT-03 · tokenized 3 hardcoded border-radius sites (4px → --radius-sm,
+                   2px 2px 0 0 → --radius-sm var on the bar tops).
+       WV-EXT-05 · consolidated .hero-h1, 4× .feat-h2, .install-title → canonical
+                   .rel-display.is-hero / .is-section. Page-local heading rules
+                   removed; .soft re-keyed to .rel-display .soft (inherits weight).
+       WV-EXT-06 · appended "Inter only — no serif, no mono" lock to style-block
+                   header comment.
+       WV-EXT-07 · added 5-tag OG/Twitter meta block after meta description.
+
+     Resolved this round (continued):
+       [P1] WV-EXT-04 · 28 mono sites swept (PLAN §1.3 decision ①B · 2026-04-30).
+                        25 decorative mono uses (eyebrows, badges, tag rows, claude-msg
+                        chrome, compare/batch/shelf/install labels, gmail prompt) →
+                        var(--font-sans). 3 KEEP sites routed to var(--font-code):
+                        .hero-fineprint code (chrome://extensions), .install-cta-pkg-name
+                        (droploft-extension-0.2.0.zip), .install-step-text code.
+
+     2026-04-30 scaffold refactor:
+       · Hero        → .hero-split (2-col: text left, claude-mock right)
+       · Detect bar  → .plane.is-wide
+       · 4 features  → 4 individual .plane sections with .plane-split
+       · Install     → .plane #install
+       · Removed: .sec-hero, .sec-detect, .sec-feat, .sec-install, .container,
+                  .container-narrow, .hero-inner, .hero-sub, .hero-actions,
+                  .feat-eyebrow, .feat-lede, .install-head, .install-eyebrow,
+                  .install-lede, .feat layout CSS (alternating grid / + separators)
+     ════════════════════════════════════════════════════════════════════════ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser extension · Droploft</title>
+<meta name="description" content="The Droploft browser extension turns AI artifacts in your browser into a shareable link — one click, no download, no tab switching. Works in Claude, ChatGPT, v0, and any website.">
+<meta property="og:title" content="Browser extension · Droploft">
+<meta property="og:description" content="The Droploft browser extension turns AI artifacts in your browser into a shareable link — one click, no download, no tab switching. Works in Claude, ChatGPT, v0, and any website.">
+<meta property="og:url" content="https://droploft.dify.ai/extension">
+<meta property="og:image" content="/release/logo/favicon.svg"><!-- TODO: replace with 1200x630 hero image when designer ships -->
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* ================================================================
+   Droploft · Release · extension.html
+   ----------------------------------------------------------------
+   Faithful reproduction of stage-a.droploft.ai/extension with
+   Droploft → Droploft brand swap. No orange/ember; brand chrome is
+   forest green only. Inter only — no serif, no mono. See
+   PLAN-2026-04-30.md §1.3.
+   ================================================================ */
+
+/* ── R9+ Tighter grid anchoring (user 2026-05-04 "canvas 围绕 UI 卡片") ──
+   Default --grid-h-min-gap is 290px. The detect-bar has 4 cards spaced
+   ~247px apart and the install panel has 4 steps similar spacing — at
+   290px gap the thinWith filter collapses them to 1-2 anchors, defeating
+   the per-card framing. Drop to 180 so each card boundary survives.
+   Vertical: install steps stack at 67px each, default 150px collapses
+   them to 1 anchor; drop --grid-v-min-gap to 60 so each row gets a line.
+   Wave reach also boosted so a click anywhere illuminates the full grid. */
+:root {
+  --grid-h-min-gap: 180;
+  --grid-v-min-gap: 60;
+  --ripple-reach:  1600;
+  --ripple-dur:    1.8;
+}
+
+/* Canvas backdrop — gridCanvas (card-derived gridlines) +
+   bgCanvas (warp particles + weft threads) */
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+/* ── R9+ Drift Field hero canvas (lab-j port) ──────────────────────
+   "Cross-platform reach" metaphor: free-flowing curving particles with
+   comet trails drift across the hero band. Each particle is a piece of
+   content moving from its source app (Claude/ChatGPT/v0/anywhere) into
+   Droploft. The drifting trails read as flow, not scatter. Hero-only
+   canvas, sits BEHIND text + claude-mock (claude-mock partially overlays
+   the right side, creating a depth interaction the user notices). */
+.sec-hero { position: relative; }
+#extensionHeroDrift {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.sec-hero .g { position: relative; z-index: 1; }
+
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* RESOLVED[WV-EXT-04] · 2026-04-30 · all 28 mono sites swept. 25 decorative uses
+   below now use var(--font-sans) (Inter) with their existing uppercase + tracking
+   treatment intact (font-size and letter-spacing kept page-local). 3 KEEP sites
+   route via --font-code: .hero-fineprint code, .install-cta-pkg-name,
+   .install-step-text code. See header annotation for the full mapping. */
+
+/* HERO BANNER removed 2026-04-30 — capsule/pill UI banned per
+   RELEASE-CANON §8.2; "Chrome" + "Developer preview" content
+   merged into the .plane-eyebrow above the headline (no chrome). */
+
+/* `.rel-display .soft` rule hoisted to components.css (2026-04-30). */
+
+/* ─── Hero CTA buttons ───────────────────────────────────────── */
+.btn-hero {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px;            /* CANON §0.4 P4 — was 11px 22px (forbidden); snapped to CELL/8 + CELL/4 */
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  border-radius: var(--radius-button);
+  text-decoration: none;
+  transition: background 0.12s, transform 0.15s, border-color 0.12s;
+}
+.btn-hero-primary {
+  color: #fff; background: var(--accent);
+  border: 1px solid var(--accent);
+}
+.btn-hero-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+.btn-hero-secondary {
+  color: var(--text); background: var(--surface);
+  border: 1px solid var(--border);
+}
+.btn-hero-secondary:hover {
+  background: var(--bg-elevated);
+  border-color: var(--border-hover);
+}
+
+.hero-fineprint {
+  font-family: var(--font-sans); font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+/* CANON §0.4 P4 — standalone <p class="hero-fineprint"> after .plane-actions
+   was sitting flush against the Download button (browser p-margin reset by
+   global rules). Add CELL/4 top margin so the Manifest V3 fineprint has
+   breathing room without colliding with the inline span variant inside
+   .plane-actions. */
+p.hero-fineprint { margin-top: var(--cell-q); }
+.hero-fineprint code {
+  font-family: var(--font-code); font-size: 11px;
+  padding: 1px 6px; background: var(--code-bg);
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   HERO MOCK — Claude artifact panel with Drop button injection
+   ════════════════════════════════════════════════════════════════ */
+.hero-visual {
+  display: flex;
+  align-items: stretch;
+}
+.claude-mock {
+  flex: 1;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  /* CANON §0.4 P5 — heavy box-shadow in hero removed (was var(--shadow-lg));
+     hero claude-mock now relies on hairline + cream substrate only. */
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.claude-chrome {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg);
+}
+.claude-chrome-dots { display: flex; gap: 5px; }
+.claude-chrome-dots span {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--border);
+}
+.claude-chrome-url {
+  flex: 1;
+  margin-left: 12px;
+  padding: 4px 10px;
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--text-2);
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.claude-body {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  flex: 1;                       /* fill remaining mock height after chrome bar */
+  min-height: 480px;             /* CANON §0.4 P6 — hero claude-mock right column was visually shorter than hero-text left (eyebrow + h1 76px + lede + CTAs + fineprint ≈ 480px); expand right, do not shrink h1. Was 280px. CELL·6 = 480. */
+}
+.claude-chat {
+  padding: 18px 22px;
+  border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column; gap: 12px;
+  font-family: var(--font-sans); font-size: 13px; text-align: left;
+}
+.claude-msg {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+  max-width: 92%;
+}
+.claude-msg-from {
+  font-family: var(--font-sans); font-size: 9.5px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 4px;
+}
+.claude-msg.you { align-self: flex-start; }
+.claude-msg.claude { align-self: flex-end; background: var(--accent-bg); border: 1px solid var(--accent-border); }
+
+.claude-artifact {
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  background: var(--bg-elevated);
+  text-align: left;
+}
+.claude-artifact-head {
+  display: flex; align-items: center; justify-content: space-between;
+}
+.claude-artifact-title {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: var(--text);
+}
+.drop-injected {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 5px 10px;
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  color: #fff; background: var(--accent);
+  border-radius: var(--radius-sm);
+  position: relative;
+}
+.drop-injected::before {
+  content: '';
+  position: absolute; inset: -4px;
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  opacity: 0.4;
+  animation: dropPulse 2.2s ease-in-out infinite;
+}
+@keyframes dropPulse {
+  0%, 100% { opacity: 0.18; transform: scale(1); }
+  50%      { opacity: 0.45; transform: scale(1.05); }
+}
+.drop-injected svg { width: 11px; height: 11px; }
+.claude-artifact-chart {
+  height: 86px;
+  background: linear-gradient(180deg, var(--accent-bg) 0%, transparent 100%);
+  border-bottom: 2px solid var(--accent);
+  position: relative;
+  overflow: hidden;
+}
+.claude-artifact-chart::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px),
+    linear-gradient(0deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+}
+.claude-artifact-bars {
+  display: flex; gap: 4px; align-items: flex-end;
+  height: 100%; padding: 12px;
+  position: relative; z-index: 1;
+}
+.claude-artifact-bar {
+  flex: 1;
+  background: var(--accent);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  opacity: 0.85;
+}
+.claude-artifact-meta {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: var(--cell-e);                    /* CELL/8 = 10 above clip */
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-3);
+}
+.claude-artifact-live {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+/* Section-read heatmap — fills the Q1 Revenue artifact panel below the
+   stats row with a small viz of which dashboard sections got read most.
+   Echoes Droploft's reading-analytics value prop visually inside the demo
+   mock. Added 2026-04-30 per user "右边卡片继续生成内容" directive. */
+.claude-artifact-reads {
+  display: flex; flex-direction: column;
+  gap: var(--cell-e);                            /* CELL/8 = 10 between rows */
+  margin-top: var(--cell-q);                     /* CELL/4 = 20 above heatmap */
+  padding-top: var(--cell-e);                    /* CELL/8 = 10 inside top */
+  border-top: 1px solid var(--border-subtle);
+}
+.claude-artifact-reads-label {
+  font-family: var(--font-sans); font-size: 9.5px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: var(--cell-e);                  /* CELL/8 = 10 */
+}
+.claude-artifact-read-row {
+  display: grid; grid-template-columns: 70px 1fr 28px;
+  align-items: center; gap: var(--cell-e);
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-2);
+}
+.claude-artifact-read-bar {
+  height: 4px; background: var(--border-subtle); border-radius: 2px;
+  position: relative; overflow: hidden;
+}
+.claude-artifact-read-bar > span {
+  display: block; height: 100%;
+  background: var(--accent);
+  border-radius: 2px;
+}
+.claude-artifact-read-pct {
+  text-align: right; color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.claude-artifact-clip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--accent-text);
+  width: fit-content;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   DETECTION BAR — 4 sources
+   ════════════════════════════════════════════════════════════════ */
+.detect-bar {
+  display: grid;
+  grid-template-columns: auto repeat(4, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 14px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.detect-label {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+}
+/* CANON §0.4 P5 (2026-04-30) — was viz-N-soft full-card tint per data-tone.
+   Redundant with .detect-letter's viz-N color (single signal is enough per
+   §0.4 anti-pattern: "full card bg tint → delete"). Padding 12 forbidden,
+   snap to CELL/8. Radius removed since there's no fill to round. */
+.detect-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px;
+}
+
+.detect-letter {
+  width: 28px; height: 28px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-family: var(--font-sans); font-weight: 800; font-size: 14px;
+  color: var(--text); flex-shrink: 0;
+}
+.detect-card[data-tone="forest"]  .detect-letter { color: var(--viz-1); }
+.detect-card[data-tone="olive"]   .detect-letter { color: var(--viz-2); }
+.detect-card[data-tone="saffron"] .detect-letter { color: var(--viz-3); }
+.detect-card[data-tone="iris"]    .detect-letter { color: var(--viz-5); }
+
+.detect-name {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+  color: var(--text);
+}
+.detect-desc {
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-2); letter-spacing: 0.02em;
+}
+
+@media (max-width: 880px) {
+  .detect-bar { grid-template-columns: 1fr 1fr; }
+  .detect-label { grid-column: 1 / -1; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   FEATURE SHARED
+   ════════════════════════════════════════════════════════════════ */
+.feat-list {
+  list-style: none; padding: 0;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.feat-list li {
+  position: relative; padding-left: 22px;
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.5;
+  color: var(--text-2);
+}
+.feat-list li::before {
+  content: '';
+  position: absolute; left: 0; top: 8px;
+  width: 9px; height: 5px;
+  border-left: 1.6px solid var(--accent);
+  border-bottom: 1.6px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+/* ─── Feature split — text left, mock right, top-aligned ─── */
+/* CANON §0.4 P2 + P6 (2026-04-30) — was `1fr 1fr` with 40px gap. The 1fr/1fr
+   midpoint inside .plane-content.span-10 doesn't land on a real .span-N LEFT,
+   so the right-column mock cards (gmail / batch / shelf / compare) had their
+   left edge floating off-grid. Switch to 5fr/5fr with grid-gutter so the mock
+   left edge sits exactly at the parent .g's span-7 LEFT (a real vLine the
+   canvas algorithm picks up). */
+.feat-split {
+  display: grid;
+  grid-template-columns: 5fr 5fr;
+  column-gap: var(--grid-gutter);    /* 24px — matches .g column gap */
+  align-items: start;
+}
+.feat-split .rel-display.is-section { margin-bottom: var(--space-5); }
+.feat-split .plane-lede { margin-top: 0; margin-bottom: 0; }
+.feat-split .feat-list  { margin-top: var(--space-5); }
+@media (max-width: 880px) {
+  .feat-split { grid-template-columns: 1fr; }
+}
+
+/* Mock containers shared */
+.mock {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+
+/* ─── Feature 01 mock — without/with comparison ──────────── */
+.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.compare-col { padding: 22px; }
+.compare-col + .compare-col { border-left: 1px solid var(--border-subtle); }
+.compare-col[data-tone="bad"]  { background: var(--bg); }
+.compare-col[data-tone="good"] { background: var(--surface); }
+.compare-head {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 14px;
+}
+.compare-col[data-tone="good"] .compare-head { color: var(--accent-text); }
+.compare-step {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0;
+  margin-top: 4px;
+  font-family: var(--font-sans); font-size: 13px;
+  color: var(--text-2);
+}
+.compare-step-num {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  color: var(--text-3);
+  width: 18px; flex-shrink: 0;
+}
+.compare-foot {
+  margin-top: 14px; padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+.compare-col[data-tone="good"] .compare-foot {
+  color: var(--accent-text); font-weight: 600;
+}
+
+/* ─── Feature 02 mock — Batch popup ──────────── */
+.batch-popup-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+  color: var(--text);
+}
+.batch-count {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 8px;
+  background: var(--accent);
+  color: #fff;
+  border-radius: var(--radius-full);
+}
+.batch-list { padding: 6px 0; }
+.batch-item {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 18px;
+  margin-top: 2px;
+  font-family: var(--font-sans); font-size: 13px;
+}
+.batch-check {
+  width: 16px; height: 16px;
+  border: 1.5px solid var(--border-hover);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.batch-check[data-checked="true"] {
+  background: var(--accent); border-color: var(--accent);
+  color: #fff;
+}
+.batch-check svg { width: 10px; height: 10px; stroke-width: 3; }
+.batch-name { color: var(--text); font-weight: 500; }
+.batch-meta { font-family: var(--font-sans); font-size: 10.5px; color: var(--text-3); }
+.batch-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg);
+}
+.batch-status {
+  font-family: var(--font-sans); font-size: 13px; color: var(--text-2);
+}
+.batch-status b { color: var(--text); font-weight: 600; }
+.batch-cta {
+  padding: 8px 14px;
+  font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+  color: #fff; background: var(--accent);
+  border: none; border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+/* ─── Feature 03 mock — Shelf → Weave ──────────── */
+.shelf {
+  padding: 18px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.shelf-head {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.shelf-item {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.shelf-letter {
+  width: 28px; height: 28px;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+}
+.shelf-letter[data-tone="forest"]  { background: var(--viz-1-soft); color: var(--viz-1); }
+.shelf-letter[data-tone="olive"]   { background: var(--viz-2-soft); color: var(--viz-2); }
+.shelf-letter[data-tone="saffron"] { background: var(--viz-3-soft); color: var(--viz-3); }
+.shelf-letter[data-tone="iris"]    { background: var(--viz-5-soft); color: var(--viz-5); }
+.shelf-letter[data-tone="ink"]     { background: var(--viz-6-soft); color: var(--viz-6); }
+.shelf-name {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  color: var(--text);
+}
+.shelf-source {
+  font-family: var(--font-sans); font-size: 10px;
+  color: var(--text-3); letter-spacing: 0.02em;
+}
+.shelf-arrow {
+  text-align: center;
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--accent-text); font-weight: 700;
+  padding: 8px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.shelf-output {
+  padding: 14px 16px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+.shelf-output-label {
+  font-family: var(--font-sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+.shelf-output-title {
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  color: var(--text);
+}
+
+/* ─── Feature 04 mock — Gmail compose ──────────── */
+.gmail {
+  display: flex; flex-direction: column;
+}
+.gmail-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px;
+  background: var(--accent);
+  color: #fff;
+}
+.gmail-head-left {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+}
+.gmail-head-left::before {
+  content: 'M';
+  width: 22px; height: 22px;
+  background: #fff;
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+}
+.gmail-close {
+  font-family: var(--font-sans); font-size: 16px; opacity: 0.7;
+}
+.gmail-body {
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 10px;
+  font-family: var(--font-sans); font-size: 13px;
+}
+.gmail-row {
+  display: flex; gap: 12px;
+  font-size: 12.5px; color: var(--text-2);
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.gmail-label {
+  width: 50px; flex-shrink: 0;
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--text-3); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.gmail-value { color: var(--text); }
+.gmail-subject { font-weight: 600; color: var(--text); padding: 4px 0 8px; border-bottom: 1px solid var(--border-subtle); }
+.gmail-message {
+  font-size: 13px; color: var(--text-2); line-height: 1.5;
+  padding: 4px 0;
+}
+.gmail-attach {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 12px;
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans); font-size: 11.5px;
+  color: var(--text-2);
+  margin-top: 8px;
+}
+.gmail-attach-meta { color: var(--text-3); }
+.gmail-prompt {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+.gmail-prompt-head {
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+.gmail-prompt-head::before {
+  content: 'W';
+  width: 16px; height: 16px;
+  background: var(--accent); color: #fff;
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 10px;
+}
+.gmail-prompt-text {
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text-2); line-height: 1.5;
+  margin-bottom: 10px;
+}
+.gmail-prompt-actions {
+  display: flex; gap: 10px; align-items: center;
+}
+.gmail-prompt-replace {
+  padding: 6px 14px;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: #fff; background: var(--accent);
+  border-radius: var(--radius-sm);
+}
+.gmail-prompt-link {
+  font-family: var(--font-sans); font-size: 11px;
+  color: var(--accent-text);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   INSTALL SECTION
+   ════════════════════════════════════════════════════════════════ */
+.install-attrs {
+  font-family: var(--font-sans); font-size: 12px;
+  color: var(--text-3); letter-spacing: 0.04em;
+  margin-top: var(--space-5);
+}
+
+.install-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+@media (max-width: 920px) {
+  .install-grid { grid-template-columns: 1fr; gap: 40px; }   /* CANON §0.4 P4 — was 32px (forbidden); snapped to CELL/2 */
+}
+
+.install-cta {
+  display: flex; flex-direction: column; gap: 20px;          /* CANON §0.4 P4 — was 16px (forbidden); snapped to CELL/4 */
+}
+.install-cta-pkg {
+  display: flex; align-items: center; gap: 14px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.install-cta-pkg svg { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; }
+.install-cta-pkg-name {
+  font-family: var(--font-code); font-size: 13px; font-weight: 600;
+  color: var(--text);
+}
+.install-cta-pkg-meta {
+  font-family: var(--font-sans); font-size: 12px;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+.install-cta-pkg-btn {
+  margin-left: auto;
+  padding: 8px 16px;
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+  color: #fff; background: var(--accent);
+  border: none; border-radius: var(--radius-button);
+  cursor: pointer; text-decoration: none;
+}
+.install-cta-soon {
+  font-family: var(--font-sans); font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.install-steps {
+  list-style: none; padding: 0;
+  display: flex; flex-direction: column; gap: 20px;          /* CANON §0.4 P4 — was 16px (forbidden); snapped to CELL/4 */
+  counter-reset: step;
+}
+.install-step {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 14px;
+  align-items: start;
+  counter-increment: step;
+}
+.install-step::before {
+  content: counter(step);
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 700;
+  flex-shrink: 0;
+}
+.install-step-text {
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.55;
+  color: var(--text-2);
+  padding-top: 4px;
+}
+.install-step-text b { color: var(--text); font-weight: 600; }
+.install-step-text code {
+  font-family: var(--font-code); font-size: 12px;
+  padding: 1px 6px;
+  background: var(--code-bg); color: var(--text);
+  border-radius: var(--radius-sm);
+}
+</style>
+</head>
+
+<body data-page="extension">
+
+<!-- Parametric grid backdrop — card-derived gridlines + warp particles -->
+<canvas id="gridCanvas" aria-hidden="true"></canvas>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+  <!-- ════════════════════════════════════════════════════════════
+       1. HERO · .hero-split (left: text+CTAs · right: claude-mock)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-hero">
+    <canvas id="extensionHeroDrift" aria-hidden="true"></canvas>
+    <div class="g">
+      <div class="hero-text span-7">
+        <div class="plane-eyebrow">
+          <span class="eb-num">Extension &middot; Chrome</span>
+          <span>Developer preview</span>
+        </div>
+
+        <!-- R21.7 (2026-05-12) · .is-focal removed per .is-focal audit:
+             "leaving" was the negative pivot, not a punchline noun —
+             underlining it pulled emphasis to the wrong half of the
+             parallel structure. Title now relies on its own parallel
+             cadence ("Drop from Claude / Without leaving Claude") for
+             rhetorical weight. -->
+        <h1 class="rel-display is-hero">
+          Drop from Claude.<br>
+          Without leaving Claude
+        </h1>
+
+        <p class="plane-lede">
+          The Droploft extension turns the AI artifacts in your browser into a shareable link &mdash;
+          one click, no download, no tab switching. Works in Claude, ChatGPT, v0, any AI tool, and any website.
+        </p>
+
+        <div class="plane-actions">
+          <a class="btn-hero btn-hero-primary" href="#install">
+            Download extension (dev mode)
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                 width="14" height="14">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </a>
+          <span class="hero-fineprint">Chrome Web Store &mdash; coming soon</span>
+        </div>
+
+        <p class="hero-fineprint">
+          Manifest V3 &middot; Chrome, Edge, Arc, Brave &middot; Load unpacked in <code>chrome://extensions</code>
+        </p>
+      </div>
+
+      <div class="hero-visual span-5">
+        <!-- HERO MOCK · Claude artifact panel with Drop button injection -->
+        <div class="claude-mock" aria-hidden="true">
+          <div class="claude-chrome">
+            <div class="claude-chrome-dots"><span></span><span></span><span></span></div>
+            <div class="claude-chrome-url">claude.ai/chat/artifact-q1-revenue</div>
+          </div>
+          <div class="claude-body">
+            <div class="claude-chat">
+              <div class="claude-msg you">
+                <div class="claude-msg-from">You</div>
+                Build a Q1 revenue dashboard with APAC and EMEA.
+              </div>
+              <div class="claude-msg claude">
+                <div class="claude-msg-from">Claude</div>
+                Here&rsquo;s an interactive dashboard &mdash; charts update as you filter.
+              </div>
+              <div class="claude-msg you">
+                <div class="claude-msg-from">You</div>
+                Share it with the exec team?
+              </div>
+              <div class="claude-msg claude">
+                <div class="claude-msg-from">Claude</div>
+                Drop it &mdash; I&rsquo;ll add the live link to your reply.
+              </div>
+              <div class="claude-msg you">
+                <div class="claude-msg-from">You</div>
+                Done. Pasted in #q1-review.
+              </div>
+            </div>
+            <div class="claude-artifact">
+              <div class="claude-artifact-head">
+                <span class="claude-artifact-title">Q1 Revenue Dashboard</span>
+                <span class="drop-injected">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="7 10 12 15 17 10"/>
+                    <line x1="12" y1="15" x2="12" y2="3"/>
+                  </svg>
+                  Drop
+                </span>
+              </div>
+              <div class="claude-artifact-chart">
+                <div class="claude-artifact-bars">
+                  <div class="claude-artifact-bar" style="height:42%"></div>
+                  <div class="claude-artifact-bar" style="height:62%"></div>
+                  <div class="claude-artifact-bar" style="height:55%"></div>
+                  <div class="claude-artifact-bar" style="height:78%"></div>
+                  <div class="claude-artifact-bar" style="height:88%"></div>
+                  <div class="claude-artifact-bar" style="height:71%"></div>
+                </div>
+              </div>
+              <div class="claude-artifact-clip">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                     width="11" height="11">
+                  <rect x="9" y="9" width="13" height="13" rx="2"/>
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                </svg>
+                droploft.io/d/q1rev
+              </div>
+              <div class="claude-artifact-meta">
+                <span class="claude-artifact-live">&bull; Live</span>
+                <span>&middot;</span>
+                <span>8 readers</span>
+                <span>&middot;</span>
+                <span>23 views</span>
+              </div>
+              <div class="claude-artifact-reads">
+                <div class="claude-artifact-reads-label">Section reads</div>
+                <div class="claude-artifact-read-row">
+                  <span>Overview</span>
+                  <span class="claude-artifact-read-bar"><span style="width: 100%"></span></span>
+                  <span class="claude-artifact-read-pct">100%</span>
+                </div>
+                <div class="claude-artifact-read-row">
+                  <span>APAC</span>
+                  <span class="claude-artifact-read-bar"><span style="width: 78%"></span></span>
+                  <span class="claude-artifact-read-pct">78%</span>
+                </div>
+                <div class="claude-artifact-read-row">
+                  <span>EMEA</span>
+                  <span class="claude-artifact-read-bar"><span style="width: 64%"></span></span>
+                  <span class="claude-artifact-read-pct">64%</span>
+                </div>
+                <div class="claude-artifact-read-row">
+                  <span>Forecast</span>
+                  <span class="claude-artifact-read-bar"><span style="width: 45%"></span></span>
+                  <span class="claude-artifact-read-pct">45%</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       2. DETECTION BAR · .plane.is-wide
+       R9+ tightened: detect-bar is a thin 89px element; default 96+96=192
+       padding around it produced a 281px section that read as empty space.
+       .tight (64px padding) → 217px section, density now matches content.
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section tight">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Works on</span>
+        <span>4 AI platforms</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="detect-bar">
+          <span class="detect-label">Detects artifacts on</span>
+          <div class="detect-card" data-tone="forest" data-topic="1">
+            <span class="detect-letter">C</span>
+            <div>
+              <div class="detect-name">Claude</div>
+              <div class="detect-desc">Artifact panel</div>
+            </div>
+          </div>
+          <div class="detect-card" data-tone="olive" data-topic="3">
+            <span class="detect-letter">G</span>
+            <div>
+              <div class="detect-name">ChatGPT</div>
+              <div class="detect-desc">Canvas + code blocks</div>
+            </div>
+          </div>
+          <div class="detect-card" data-tone="saffron" data-topic="5">
+            <span class="detect-letter">V</span>
+            <div>
+              <div class="detect-name">v0.dev</div>
+              <div class="detect-desc">Preview source</div>
+            </div>
+          </div>
+          <div class="detect-card" data-tone="iris" data-topic="6">
+            <span class="detect-letter">*</span>
+            <div>
+              <div class="detect-name">Any page</div>
+              <div class="detect-desc">Right-click capture</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       3. FEATURE 01 · .plane with .plane-split
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">01</span>
+        <span>Zero-friction drop</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="feat-split">
+          <div>
+            <h2 class="rel-display is-section">One click. <em>Not download-then-upload.</em></h2>
+            <p class="plane-lede">
+              The extension injects a Drop button into every artifact surface &mdash; Claude, ChatGPT, v0,
+              anywhere. Click it and Droploft holds the file; the shareable link is already on your clipboard
+              by the time you switch tabs.
+            </p>
+            <ul class="feat-list">
+              <li>No download folder clutter &mdash; nothing touches your disk</li>
+              <li>Auto-captures source model, prompt, and conversation context</li>
+              <li>Works for .html, .md, .svg, and inline code artifacts</li>
+            </ul>
+          </div>
+          <div class="feat-mock">
+            <div class="mock">
+              <div class="compare">
+                <div class="compare-col" data-tone="bad" data-topic="8">
+                  <div class="compare-head">Without extension</div>
+                  <div class="compare-step"><span class="compare-step-num">1</span>Download .html to Desktop</div>
+                  <div class="compare-step"><span class="compare-step-num">2</span>Find the file, rename it</div>
+                  <div class="compare-step"><span class="compare-step-num">3</span>Attach it to an email</div>
+                  <div class="compare-step"><span class="compare-step-num">4</span>Reader can&rsquo;t open .html on phone</div>
+                  <div class="compare-step"><span class="compare-step-num">5</span>Re-export as PDF, resend</div>
+                  <div class="compare-foot">~5 minutes &middot; 7 steps</div>
+                </div>
+                <div class="compare-col" data-tone="good" data-topic="1">
+                  <div class="compare-head">With extension</div>
+                  <div class="compare-step"><span class="compare-step-num">1</span>Click the Drop button</div>
+                  <div class="compare-step"><span class="compare-step-num">2</span>droploft.io/d/q1rev on clipboard</div>
+                  <div class="compare-step"><span class="compare-step-num">3</span>Paste anywhere &mdash; Slack, email, docs</div>
+                  <div class="compare-foot">~3 seconds &middot; 1 click</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       4. FEATURE 02 · .plane with .plane-split
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">02</span>
+        <span>Batch mode</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="feat-split">
+          <div>
+            <h2 class="rel-display is-section">Drop every artifact <em>from one conversation.</em></h2>
+            <p class="plane-lede">
+              Long Claude thread? One popup, every detected artifact, one button. Pick all, deselect the
+              throwaways, and publish them as a Collection in a single action.
+            </p>
+            <ul class="feat-list">
+              <li>Auto-groups dropped artifacts into a Collection with a suggested title</li>
+              <li>Per-artifact preview thumbnails &mdash; know what you&rsquo;re sharing</li>
+              <li>Skips duplicates you&rsquo;ve already dropped this session</li>
+            </ul>
+          </div>
+          <div class="feat-mock">
+            <div class="mock">
+              <div class="batch-popup-head">
+                <span>Artifacts in this conversation</span>
+                <span class="batch-count">6 detected</span>
+              </div>
+              <div class="batch-list">
+                <div class="batch-item" data-topic="3">
+                  <span class="batch-check" data-checked="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="batch-name">Q1 Dashboard</span>
+                  <span class="batch-meta">html &middot; 42 KB</span>
+                </div>
+                <div class="batch-item" data-topic="5">
+                  <span class="batch-check" data-checked="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="batch-name">APAC Map</span>
+                  <span class="batch-meta">svg &middot; 18 KB</span>
+                </div>
+                <div class="batch-item" data-topic="6">
+                  <span class="batch-check" data-checked="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="batch-name">Cohort table</span>
+                  <span class="batch-meta">html &middot; 11 KB</span>
+                </div>
+                <div class="batch-item" data-topic="4">
+                  <span class="batch-check" data-checked="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="batch-name">Forecast</span>
+                  <span class="batch-meta">html &middot; 22 KB</span>
+                </div>
+                <div class="batch-item" data-topic="2">
+                  <span class="batch-check"></span>
+                  <span class="batch-name">Pricing memo</span>
+                  <span class="batch-meta">md &middot; 3 KB</span>
+                </div>
+                <div class="batch-item" data-topic="1">
+                  <span class="batch-check" data-checked="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                  </span>
+                  <span class="batch-name">Draft deck</span>
+                  <span class="batch-meta">html &middot; 64 KB</span>
+                </div>
+              </div>
+              <div class="batch-foot">
+                <div class="batch-status"><b>5 selected</b> &middot; drop as a Collection</div>
+                <button class="batch-cta">Drop 5 artifacts</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       5. FEATURE 03 · .plane with .plane-split
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">03</span>
+        <span>Shelf &rarr; Weave</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="feat-split">
+          <div>
+            <h2 class="rel-display is-section">Collect from anywhere. <em>Weave into anything.</em></h2>
+            <p class="plane-lede">
+              Right-click to add the article, paper, chart, or screenshot in front of you to your Shelf.
+              When you&rsquo;re ready, hand the whole Shelf to Weave &mdash; it stitches the fragments
+              into a single publishable document.
+            </p>
+            <ul class="feat-list">
+              <li>Capture selections, full pages, or attachments from any site</li>
+              <li>Each card remembers its source URL so citations stay intact</li>
+              <li>Weave turns the pile into an outlined, chart-ready HTML document</li>
+            </ul>
+          </div>
+          <div class="feat-mock">
+            <div class="mock">
+              <div class="shelf">
+                <div class="shelf-head">Shelf &middot; 5 items</div>
+                <div class="shelf-item" data-topic="1">
+                  <span class="shelf-letter" data-tone="forest">A</span>
+                  <div>
+                    <div class="shelf-name">State of AI 2026 &mdash; Stanford HAI</div>
+                    <div class="shelf-source">hai.stanford.edu</div>
+                  </div>
+                </div>
+                <div class="shelf-item" data-topic="2">
+                  <span class="shelf-letter" data-tone="olive">P</span>
+                  <div>
+                    <div class="shelf-name">arxiv.org / 2603.14891</div>
+                    <div class="shelf-source">arxiv.org</div>
+                  </div>
+                </div>
+                <div class="shelf-item" data-topic="3">
+                  <span class="shelf-letter" data-tone="saffron">H</span>
+                  <div>
+                    <div class="shelf-name">HN discussion &mdash; agent eval</div>
+                    <div class="shelf-source">news.ycombinator.com</div>
+                  </div>
+                </div>
+                <div class="shelf-item" data-topic="5">
+                  <span class="shelf-letter" data-tone="iris">G</span>
+                  <div>
+                    <div class="shelf-name">GitHub issue &mdash; autorater bias</div>
+                    <div class="shelf-source">github.com/org/repo</div>
+                  </div>
+                </div>
+                <div class="shelf-item" data-topic="6">
+                  <span class="shelf-letter" data-tone="ink">S</span>
+                  <div>
+                    <div class="shelf-name">Screenshot &mdash; eval harness</div>
+                    <div class="shelf-source">captured 2m ago</div>
+                  </div>
+                </div>
+                <div class="shelf-arrow">&darr; Weave</div>
+                <div class="shelf-output">
+                  <div class="shelf-output-label">Generated document</div>
+                  <div class="shelf-output-title">Agent evaluation &mdash; April 2026 landscape</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       6. FEATURE 04 · .plane with .plane-split
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">04</span>
+        <span>Gmail</span>
+      </aside>
+      <div class="plane-content span-10">
+        <div class="feat-split">
+          <div>
+            <h2 class="rel-display is-section">Replace attachments <em>with live links &mdash; inline.</em></h2>
+            <p class="plane-lede">
+              Attach an .html, .htm, or .md file to a Gmail compose and Droploft quietly offers to swap it
+              for a rendered link. Your reader sees a polished, mobile-ready page; you get reading
+              heatmaps as they open it.
+            </p>
+            <ul class="feat-list">
+              <li>Inline prompt &mdash; no popup, no tab switch, no extra step</li>
+              <li>Signature, formatting, and other attachments stay untouched</li>
+              <li>Link carries open-tracking so you know the email landed</li>
+            </ul>
+          </div>
+          <div class="feat-mock">
+            <div class="mock">
+              <div class="gmail">
+                <div class="gmail-head">
+                  <span class="gmail-head-left">New message</span>
+                  <span class="gmail-close">&times;</span>
+                </div>
+                <div class="gmail-body">
+                  <div class="gmail-row">
+                    <span class="gmail-label">To</span>
+                    <span class="gmail-value">jamie@acme.com</span>
+                  </div>
+                  <div class="gmail-subject">Q2 growth report &mdash; updated numbers</div>
+                  <div class="gmail-message">
+                    Hi Jamie &mdash; sharing the refreshed analysis. Feel free to forward internally.
+                  </div>
+                  <div class="gmail-attach">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                         stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                         width="14" height="14">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                    </svg>
+                    <span>q2-growth-report.html</span>
+                    <span class="gmail-attach-meta">&middot; 1.2 MB</span>
+                  </div>
+                  <div class="gmail-prompt">
+                    <div class="gmail-prompt-head">Droploft detected an HTML attachment</div>
+                    <div class="gmail-prompt-text">
+                      Replace it with a live link? Readers see a rendered page instead of a download.
+                    </div>
+                    <div class="gmail-prompt-actions">
+                      <span class="gmail-prompt-replace">Replace</span>
+                      <span class="gmail-prompt-link">droploft.io/d/q2-growth &middot; Q2 growth report</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       7. INSTALL · .plane #install
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section" id="install">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Install</span>
+        <span>Developer mode</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Try it now, <em>Web Store listing next.</em></h2>
+        <p class="plane-lede">
+          The extension isn&rsquo;t on the Chrome Web Store yet, but you can sideload it in two minutes.
+          Once reviewed, the same build ships to the store &mdash; your dev install upgrades in place.
+        </p>
+        <p class="install-attrs">Manifest V3 &middot; Minimal permissions &middot; Open source &middot; No telemetry</p>
+
+        <!-- CANON §0.4 P4 — inline margin-top: 32px (forbidden) replaced with var(--space-10) = 40px (CELL/2) -->
+        <div class="install-grid" style="margin-top: 40px">
+          <div class="install-cta">
+            <div class="install-cta-pkg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+                   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                <line x1="12" y1="22.08" x2="12" y2="12"/>
+              </svg>
+              <div>
+                <div class="install-cta-pkg-name">Download ZIP</div>
+                <div class="install-cta-pkg-meta">droploft-extension-0.2.0.zip</div>
+              </div>
+              <a class="install-cta-pkg-btn" href="#">Download</a>
+            </div>
+            <div class="install-cta-soon">Web Store listing soon</div>
+          </div>
+
+          <ol class="install-steps">
+            <li class="install-step" data-topic="1">
+              <div class="install-step-text">
+                <b>Download</b> <code>droploft-extension-0.2.0.zip</code> using the button on the left, then unzip it.
+              </div>
+            </li>
+            <li class="install-step" data-topic="3">
+              <div class="install-step-text">
+                Open <code>chrome://extensions</code> and toggle <b>Developer mode</b> on (top right).
+              </div>
+            </li>
+            <li class="install-step" data-topic="5">
+              <div class="install-step-text">
+                Click <b>Load unpacked</b> and point it at the unzipped folder. Pin the icon &mdash; done.
+              </div>
+            </li>
+            <li class="install-step" data-topic="7">
+              <div class="install-step-text">
+                Visit Claude, ChatGPT, or v0 and look for the green <b>Drop</b> button on any artifact.
+              </div>
+            </li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- Parametric grid algo — see release/page.js -->
+<script>
+/* R9+ Drift Field hero canvas (lab-j port).
+   "Cross-platform reach" — particles drift in curving paths with comet
+   trails. Curving is achieved via per-particle rotational velocity:
+   each particle's heading rotates slowly (clockwise OR counter), so over
+   time it traces a soft arc. Wraps around hero edges (toroidal). Click
+   anywhere in hero to spawn a burst of "drop" particles at the cursor
+   that fan out in random directions. */
+(function(){
+  var canvas = document.getElementById('extensionHeroDrift');
+  if (!canvas) return;
+  var hero = canvas.parentElement;
+  var ctx  = canvas.getContext('2d');
+  var TOPIC_COLORS = ['#1f3c1d','#54733b','#a88744','#a04025',
+                      '#30487c','#7a5e8a','#706B5F','#8E9B8A'];
+
+  var P = {
+    count:      36,             /* hero-scaled particle count (lab-j had 90 full-page) */
+    trail:      9,
+    speed_min:  22,
+    speed_max:  48,
+    rot_min:    0.30,
+    rot_max:    0.80,
+    period:     5.0,
+    grid_op:    0.04
+  };
+
+  var dpr = window.devicePixelRatio || 1;
+  var W = 0, H = 0;
+  var particles = [];
+  var visible = true;
+  var last = performance.now();
+  var clockT = 0;
+
+  function hexA(h, a) {
+    var r = parseInt(h.slice(1,3),16),
+        g = parseInt(h.slice(3,5),16),
+        b = parseInt(h.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  function makeParticle(xOverride, yOverride, dirOverride) {
+    return {
+      x: xOverride !== undefined ? xOverride : Math.random() * W,
+      y: yOverride !== undefined ? yOverride : Math.random() * H,
+      angle: dirOverride !== undefined ? dirOverride : Math.random() * Math.PI * 2,
+      rotSpeed: (P.rot_min + Math.random() * (P.rot_max - P.rot_min)) *
+                (Math.random() < 0.5 ? 1 : -1),
+      speed: P.speed_min + Math.random() * (P.speed_max - P.speed_min),
+      color: TOPIC_COLORS[Math.floor(Math.random() * TOPIC_COLORS.length)],
+      r:     1.0 + Math.random() * 0.6,
+      trail: []
+    };
+  }
+  function rebuildParticles() {
+    particles = [];
+    for (var i = 0; i < P.count; i++) particles.push(makeParticle());
+  }
+
+  function resize() {
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    canvas.width  = Math.max(1, W) * dpr;
+    canvas.height = Math.max(1, H) * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildParticles();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  hero.addEventListener('click', function(e){
+    /* "Drop burst" — 8 particles fan out from click in random directions */
+    var r = hero.getBoundingClientRect();
+    var cx = e.clientX - r.left, cy = e.clientY - r.top;
+    for (var i = 0; i < 8; i++) {
+      particles.push(makeParticle(cx, cy, (i / 8) * Math.PI * 2));
+    }
+    /* Cap so click-spam doesn't accumulate */
+    while (particles.length > P.count + 16) particles.shift();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ visible = e.isIntersecting; });
+    }, { threshold: 0 }).observe(hero);
+  }
+
+  function tick(now) {
+    if (!visible) { last = now; requestAnimationFrame(tick); return; }
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now; clockT += dt;
+
+    var breath = 0.5 + 0.5 * Math.sin(2 * Math.PI * clockT / P.period);
+    var speedMul   = 0.55 + 0.85 * breath;   /* 0.55–1.40 */
+    var opacityMul = 0.55 + 0.45 * breath;   /* 0.55–1.00 */
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* ── Particles with curving comet trails ── */
+    for (var i = particles.length - 1; i >= 0; i--) {
+      var p = particles[i];
+      /* Rotate velocity direction → curving drift */
+      p.angle += p.rotSpeed * dt * speedMul;
+      p.x += Math.cos(p.angle) * p.speed * dt * speedMul;
+      p.y += Math.sin(p.angle) * p.speed * dt * speedMul;
+      /* Toroidal wrap */
+      if (p.x < -20) p.x = W + 20;
+      else if (p.x > W + 20) p.x = -20;
+      if (p.y < -20) p.y = H + 20;
+      else if (p.y > H + 20) p.y = -20;
+
+      p.trail.push({ x: p.x, y: p.y });
+      if (p.trail.length > P.trail) p.trail.shift();
+
+      /* Trail segments — fade in toward head */
+      for (var t = 0; t < p.trail.length - 1; t++) {
+        var frac = t / (P.trail - 1);
+        ctx.globalAlpha = frac * frac * 0.35 * opacityMul;
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = p.r * (0.4 + frac * 0.6);
+        ctx.beginPath();
+        ctx.moveTo(p.trail[t].x, p.trail[t].y);
+        ctx.lineTo(p.trail[t + 1].x, p.trail[t + 1].y);
+        ctx.stroke();
+      }
+
+      /* Head */
+      ctx.globalAlpha = 0.60 * opacityMul;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<!-- Parametric grid algo — see release/page.js -->
+<script>
+window.__wovenSelectors = {
+  /* R9+ (2026-05-04 user directive "canvas 围绕着 UI 卡片生成"):
+     anchor list expanded from 4 wrappers → 8 selectors covering every
+     visible card on the page. Outer wrappers (.claude-mock, .detect-bar,
+     .mock, .install-cta-pkg) anchored the SECTION-level edges; the new
+     additions anchor the CARD-level edges users actually see:
+       · .claude-artifact — inner artifact panel in hero (card-in-card)
+       · .detect-card     — 4 platform cards in the detection row
+       · .compare-col     — 2 comparison columns in feature 01
+       · .install-step    — 4 install steps in the install section
+     Result: vertical gridlines align with every card boundary, not just
+     mock wrappers. The "framing the UI" effect is now per-card, not per-section. */
+  cards: [
+    '.claude-mock',
+    '.claude-artifact',
+    '.detect-bar',
+    '.detect-card',
+    '.mock',
+    '.compare-col',
+    '.install-cta-pkg',
+    '.install-step'
+  ],
+  ghosts: [
+    '.plane-eyebrow',
+    '.rel-display.is-hero',
+    '.rel-display.is-section',
+    '.plane-lede',
+    '.plane-actions',
+    '.feat-list',
+    '.hero-fineprint',
+    '.install-attrs',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  titles: '.rel-display.is-hero, .rel-display.is-section',
+  roles: [['--viz-1', '--viz-5'], ['--viz-2', '--viz-3']],
+  /* Phase 2: density 0.35 matches D5 reference — content pages with
+     rich card grids must keep particles SUBORDINATE to the grid (§0.4 P2.1). */
+  includeSpanRight: true,
+  /* R9+ Pull every card's left+right edge into vLines. Without this,
+     vertical lines come only from the .g > .span-N grid system (which
+     anchors at section level, not card level). With it, the 4 detect
+     cards / 2 compare-cols / 4 install-steps each get their own vertical
+     framing rails — the "围绕 UI 卡片" effect the user asked for. */
+  cardsAsVLines: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+</body>
+</html>

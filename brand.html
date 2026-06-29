@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brand Story · Droploft</title>
+<meta name="description" content="AI creates content. We govern it. The story behind Droploft — why we built it, what we believe, and how every design decision reflects those convictions.">
+<meta property="og:title" content="Brand Story · Droploft">
+<meta property="og:description" content="AI creates content. We govern it. The story behind Droploft — why we built it, what we believe, and how every design decision reflects those convictions.">
+<meta property="og:url" content="https://droploft.dify.ai/brand">
+<meta property="og:image" content="/release/logo/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* Droploft · Release · brand.html */
+
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+/* R28.36 (2026-05-25) — bg `var(--bg)` → transparent to match canonical
+   footer ghost-ification (components.css §rel-footer). Was needed to
+   cover canvas weft lines before topbar/footer went ghost; now ghost
+   is the brand-system convention so this override drops the bg too. */
+.rel-footer { position: relative; z-index: 3; background: transparent; }
+
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* ── Hero ── */
+.sec-hero {
+  /* padding-top from --hero-padding-top-sub token */
+  padding-bottom: 80px;
+  /* border-bottom removed — canon hLines (§9b.8) */
+}
+.sec-hero .hero-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 20px;
+}
+/* R8+ Living tokens: page-local size + weight overrides removed.
+   weight from --font-weight-title (canonical .is-hero rule). */
+.sec-hero .rel-display.is-hero {
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  margin-bottom: 24px;
+}
+
+/* Brand hero canvas removed 2026-05-05 — user "可视化算法...没有必要".
+   The hero now relies purely on typography (eyebrow + h1 + preamble)
+   on the page-global gridCanvas/bgCanvas ambient layer. */
+.sec-hero { position: relative; }
+.sec-hero .g { position: relative; z-index: 1; }
+/* R8+: .soft color override removed — em/.soft inherits parent (unified). */
+.sec-hero .hero-preamble {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-2);
+  max-width: 58ch;
+}
+
+/* ── Brand sections ── */
+.sec-chapter {
+  padding-top: 64px;
+  padding-bottom: 64px;
+  /* border-bottom removed — canon hLines (§9b.8) */
+}
+
+.chapter-num {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 6px;
+}
+/* R8+: chapter-title promoted to canonical Playfair (.is-sub scale).
+   weight from --font-weight-title (unified, user 2026-05-04). */
+.chapter-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-sub);
+  font-weight: var(--font-weight-title);
+  color: var(--text);
+  line-height: 1.2;
+  margin-bottom: 0;
+  letter-spacing: -0.02em;
+}
+
+/* `.chapter-body` is a sub-grid of 8 cols that mirrors its parent
+   `.span-8` slot in the outer `.g`.  All children default to span-8
+   (full content width); pull-quotes deliberately span only a subset
+   of those cols so the grid lines visibly cut through the section. */
+.chapter-body {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  column-gap: var(--grid-gutter, 24px);
+  row-gap: 0;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.75;
+  color: var(--text-2);
+}
+.chapter-body > * { grid-column: 1 / -1; }
+.chapter-body p { margin: 0 0 14px 0; }
+.chapter-body p:last-child { margin-bottom: 0; }
+.chapter-body ul {
+  margin: 0 0 14px 0;
+  padding-left: 20px;
+}
+.chapter-body li { margin-bottom: 6px; line-height: 1.65; }
+.chapter-body strong { color: var(--text); font-weight: 600; }
+
+/* Pull-quote — sans, oversized for in-page emphasis. Used sparingly
+   (~3-4 per page) for brand maxims that should land as standalone
+   statements. No bg fill, no leading dot, no left stripe — pure type
+   weight + size differential carries the emphasis. Visually distinct
+   from body and from `.brand-quote` callouts elsewhere. */
+.chapter-body > .brand-quote {
+  grid-column: 1 / 7;
+  margin: 30px 0 34px 0;
+  padding: 0;
+  background: transparent;
+  border-left: none;
+  border-radius: 0;
+  position: relative;
+}
+.brand-quote p {
+  font-family: var(--font-sans);
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.4;
+  font-style: normal;
+  letter-spacing: -0.005em;
+  margin: 0 !important;
+}
+
+/* Emphasis card — for paragraph-end / paragraph-only statements that
+   need to land harder than body but aren't a brand maxim. Soft forest
+   bg fill, no leading dot, no left stripe. Used MULTIPLE times per
+   page (vs brand-quote which is 3-4 per page). Sits below the
+   paragraph it emphasizes, not inline. Replaces inline `<strong>`
+   sentence-emphasis pattern (no bold in body copy). */
+.chapter-body > .emphasis-card {
+  grid-column: 1 / 7;
+  margin: 14px 0 18px 0;
+  padding: 16px 22px;
+  background: rgba(31,60,29,0.045);
+  border-radius: 12px;
+}
+.emphasis-card p {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  line-height: 1.55;
+  margin: 0 !important;
+}
+
+/* Colour swatches — three groups (Core / Text hierarchy / Categorical
+   accents), each with its own heading. Core 3 swatches are larger
+   (96 × 64) to dominate visually; supporting swatches are smaller
+   (64 × 40) and read as secondary. */
+.brand-swatch-group {
+  margin: 22px 0;
+}
+.brand-swatch-group-heading {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 12px 0;
+}
+.brand-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+}
+.brand-swatch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 64px;
+}
+.brand-swatch-color {
+  width: 64px;
+  height: 40px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+/* Core 3 swatches get larger treatment — they are THE brand colors */
+.brand-swatches.is-core { gap: 16px; }
+.brand-swatches.is-core .brand-swatch { width: 110px; }
+.brand-swatches.is-core .brand-swatch-color { width: 110px; height: 72px; }
+.brand-swatch-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--text-2);
+  line-height: 1.4;
+}
+.brand-swatch-hex {
+  font-size: 10.5px;
+  color: var(--text-3);
+  letter-spacing: 0.02em;
+}
+.brand-swatch-name {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+}
+.brand-swatches.is-core .brand-swatch-name { font-size: 13px; }
+
+/* Principle cards */
+.principles-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 4px;
+}
+.principle-card {
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.principle-num {
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.principle-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+}
+.principle-body {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+
+/* Filename pile — illustrates "the flood" by showing same-document
+   versions scattered. Caption above frames what the reader is looking
+   at (without it, just reads as "list of three files"). Each row is
+   slightly indented progressively to feel pile-like, not orderly. */
+.filename-pile-caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin: 18px 0 8px 0;
+}
+.filename-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 0 14px 0;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text-2);
+}
+.filename-list span {
+  color: var(--text);
+  display: block;
+}
+.filename-list span:nth-child(1) { margin-left: 0; opacity: 0.55; text-decoration: line-through; text-decoration-thickness: 1px; }
+.filename-list span:nth-child(2) { margin-left: 12px; opacity: 0.7; }
+.filename-list span:nth-child(3) { margin-left: 24px; font-weight: 600; }
+.filename-pile-tag {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  color: var(--text-3);
+  font-style: italic;
+  margin-top: 8px;
+}
+
+/* Stamp spec */
+.stamp-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 14px 0;
+}
+.stamp-step {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.stamp-step-num {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--accent-bg);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Passport stamps row */
+.passport-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.passport-stamp {
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  color: var(--text-2);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.passport-stamp-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+
+@media (max-width: 719px) {
+  .sec-hero { padding-top: 48px; padding-bottom: 48px; }
+  .sec-chapter { padding-top: 40px; padding-bottom: 40px; }
+  .principles-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<canvas id="gridCanvas"></canvas>
+<canvas id="bgCanvas"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════ -->
+<section class="rel-section sec-hero">
+  <div class="g">
+    <div class="span-8">
+      <p class="hero-eyebrow">Brand Story</p>
+      <h1 class="rel-display is-hero">AI creates content.<br>We <em class="is-focal">govern it</em></h1>
+      <p class="hero-preamble">Every team is drowning in AI-generated files — reports, dashboards, analyses, all brilliant, all scattered everywhere. Droploft turns the flood into a library: one link, one truth, one place your team can trust. <em>Drop catches in the loft, settles into knowledge.</em></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 01 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c1">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">01</div>
+      <div class="chapter-title">Origin: The Flood</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>In 2024, AI tools became everyone's analyst. Claude writes market reports. ChatGPT builds data dashboards. Cursor generates interactive visualizations. The output is remarkable — and it never stops.</p>
+
+      <div class="filename-pile-caption">The same report, three places. None of them is the source of truth.</div>
+      <div class="filename-list">
+        <span>Q4-report-v2.html</span>
+        <span>Q4-report-final.html</span>
+        <span>Q4-report-final-FINAL-reviewed.html</span>
+      </div>
+      <div class="filename-pile-tag">Three Downloads folders. Two email threads. One Slack channel. Each copy is slightly different.</div>
+
+      <div class="emphasis-card">
+        <p>AI didn't create an information shortage. It created an information flood — and teams are drowning in their own intelligence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 02 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c2">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">02</div>
+      <div class="chapter-title">Conviction: HTML Is the Future</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>PDFs are frozen. Slides are linear. Spreadsheets are grids. But HTML is alive. An HTML document can contain interactive charts, filterable tables, animated diagrams, dark mode, responsive layouts, and calculations that run in real time.</p>
+      <p>AI tools already know this. When Claude or ChatGPT generates a complex artifact, it writes HTML — because no other format can express what it wants to say. The problem isn't the format.</p>
+      <p>Droploft gives every HTML document a permanent address, an identity, and an audience. We don't convert it, flatten it, or embed it inside something else. We let HTML be HTML — and make it governable.</p>
+      <div class="emphasis-card">
+        <p>HTML isn't a file format — it's a runtime. The most powerful document format ever created. It just needs an address.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 03 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c3">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">03</div>
+      <div class="chapter-title">Positioning: Single Source of Truth</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>Droploft is not a document editor. Not a website builder. Not a file storage service. Not an AI tool.</p>
+      <p>When you drop a file into Droploft, it gets one canonical link. Update the file — the link stays the same. Share the link — everyone sees the same version. Check the link next month — the document is still there, still fast, still works on every device.</p>
+      <ul>
+        <li>No more "which version is this?"</li>
+        <li>No more "can you re-send the file?"</li>
+        <li>No more "it doesn't open on my phone."</li>
+      </ul>
+      <div class="emphasis-card">
+        <p>We are the governance layer for AI-generated knowledge artifacts. Drop it in. Get a link. That link is the truth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 04 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c4">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">04</div>
+      <div class="chapter-title">Design Philosophy: Radical Restraint</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>When you open a Droploft link, you see the author's report — not the product. No prominent logo, no loud CTA, no colorful decorations. All brand identity is confined to the Signature Bar at the bottom of the page: a single line, restrained and dignified.</p>
+
+      <div class="emphasis-card">
+        <p>The product steps back; the user's document takes the stage.</p>
+      </div>
+
+      <div class="brand-swatch-group">
+        <div class="brand-swatch-group-heading">Core — the three brand colors</div>
+        <div class="brand-swatches is-core">
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#1f3c1d; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Forest</div>
+              <div class="brand-swatch-hex">#1f3c1d</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#1a1a16; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Charcoal</div>
+              <div class="brand-swatch-hex">#1a1a16</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#f8f8f5;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Cream</div>
+              <div class="brand-swatch-hex">#f8f8f5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>Forest appears only where a single moment demands it — the primary action button, the published-state pill, the signature bar accent line. Charcoal carries everything else: body type, the mark itself, secondary actions. Cream is the page — never pure white.</p>
+
+      <div class="brand-swatch-group">
+        <div class="brand-swatch-group-heading">Hierarchy — text tiers below the core</div>
+        <div class="brand-swatches">
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#3a3a36; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Primary text</div>
+              <div class="brand-swatch-hex">#3a3a36</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#78716c; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Secondary</div>
+              <div class="brand-swatch-hex">#78716c</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#a8a29e;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Subtle</div>
+              <div class="brand-swatch-hex">#a8a29e</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="brand-swatch-group">
+        <div class="brand-swatch-group-heading">Categorical accents — for content, never for chrome</div>
+        <div class="brand-swatches">
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#1f3c1d; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Forest</div>
+              <div class="brand-swatch-hex">#1f3c1d</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#547c32; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Olive bright</div>
+              <div class="brand-swatch-hex">#547c32</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#a88744; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Saffron</div>
+              <div class="brand-swatch-hex">#a88744</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#32587c; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Slate-blue</div>
+              <div class="brand-swatch-hex">#32587c</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#49327c; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Iris purple</div>
+              <div class="brand-swatch-hex">#49327c</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#54733b; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Olive</div>
+              <div class="brand-swatch-hex">#54733b</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#b8452f; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Madder</div>
+              <div class="brand-swatch-hex">#b8452f</div>
+            </div>
+          </div>
+          <div class="brand-swatch">
+            <div class="brand-swatch-color" style="background:#3c5058; border-color:transparent;"></div>
+            <div class="brand-swatch-label">
+              <div class="brand-swatch-name">Slate dust</div>
+              <div class="brand-swatch-hex">#3c5058</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p>These eight hues are reserved for <em>content marks</em> — the colored dot on a category card, the topic tint on a particle cloud, the identity color of a data series. They never appear in a button, a header, or an accent line. Chrome stays the core three; content earns the accent.</p>
+
+      <div class="emphasis-card">
+        <p>Three colors carry our chrome — and only three. Never two accent hues in the same surface. Chrome is always one of the core three. That's how a palette this varied stays this restrained.</p>
+      </div>
+
+      <p>And what's not on the palette is as load-bearing as what is. No blue, no orange, no ember. Brand chrome is forest green only; blue and red appear strictly as content-mark hues (Slate-blue, Madder) on data surfaces, never on buttons, links, or header chrome.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 05 ══════════════════════════════════════════════════════════ -->
+<!-- R28.2 (2026-05-16) — "Pebble & Drop" (V17 era) retired; chapter
+     rewritten around chord-mark anatomy. V17 was the asymmetric basin
+     + drop-inside ellipse; replaced 2026-05-15 by MBA-V2 chord-mark
+     (13 vertical pills forming an inverted teardrop, loose perpetual
+     motion). Anatomy now shows: pills = "The Chord", silhouette =
+     "The Drop". -->
+<section class="rel-section sec-chapter" id="c5">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">05</div>
+      <div class="chapter-title">The Chord &amp; the Drop</div>
+    </aside>
+    <div class="span-8 chapter-body">
+
+      <p>Our mark is two layers, drawn at every scale from a browser-tab favicon to a billboard:</p>
+
+      <div style="display:flex; align-items:center; gap:32px; margin: 18px 0 22px; padding: 18px; background: var(--surface); border: 1px solid var(--border-1); border-radius: 8px;">
+        <svg viewBox="-28 -32 56 64" width="130" height="148" aria-hidden="true" style="flex-shrink:0;">
+          <!-- The Drop — silhouette outline (matches favicon R28.1 path) -->
+          <path d="M 0 -28 C 6 -22 12 -12 16 -2 C 18 8 12 20 4 28 L -4 28 C -12 20 -18 8 -16 -2 C -12 -12 -6 -22 0 -28 Z"
+                fill="none" stroke="#1a1a16" stroke-width="0.8" stroke-linejoin="round" opacity="0.30"/>
+          <!-- The Chord — 13 pills (MBA-V2 rest frame, matches live topbar mark) -->
+          <g fill="#1a1a16">
+            <rect x="-20.75" y="5"   width="2" height="6"  rx="0.706"/>
+            <rect x="-15.75" y="3"   width="2" height="14" rx="0.706"/>
+            <rect x="-12.75" y="-1"  width="2" height="23" rx="0.706"/>
+            <rect x="-9.75"  y="-6"  width="2" height="32" rx="0.706"/>
+            <rect x="-6.75"  y="-12" width="2" height="40" rx="0.706"/>
+            <rect x="-3.75"  y="-18" width="2" height="48" rx="0.706"/>
+            <rect x="-0.75"  y="-28" width="2" height="58" rx="0.706"/>
+            <rect x="2.25"   y="-18" width="2" height="48" rx="0.706"/>
+            <rect x="5.25"   y="-12" width="2" height="40" rx="0.706"/>
+            <rect x="8.25"   y="-6"  width="2" height="32" rx="0.706"/>
+            <rect x="11.25"  y="-1"  width="2" height="23" rx="0.706"/>
+            <rect x="14.25"  y="3"   width="2" height="14" rx="0.706"/>
+            <rect x="19.25"  y="5"   width="2" height="6"  rx="0.706"/>
+          </g>
+        </svg>
+        <div style="font-size: 14px; line-height: 1.6; color: var(--text-2);">
+          <div style="margin-bottom: 10px;"><strong style="color: var(--text);">The Chord</strong> — thirteen vertical threads, held in tension. The pills aren't drawn — they're <em>positioned</em>, like strings on a loom. Two outer beads on each side fall away from the main chord, small fragments that read as artifacts still settling.</div>
+          <div><strong style="color: var(--text);">The Drop</strong> — the silhouette the chord forms. An inverted teardrop with a tall spine, flared shoulders, and a narrow base. The shape the loom holds in place.</div>
+        </div>
+      </div>
+
+      <p>The chord is alive without being noisy. At rest the threads are continuous — one full structure, no gaps. In motion, three gaps at a time travel along randomly-chosen columns at staggered speeds, like a loom mid-throw. The drop silhouette never disappears; only the threads inside it move.</p>
+
+      <p>The chord defaults to the document's text tone — a black-and-white register, not brand green. The mark inherits the page's typographic color and only shifts hue when a state demands it (loading → ochre, error → red, topic-tagged → that topic's accent). This is what lets the same glyph live in a tab, a brand canvas, and a body-text citation without ever clashing with the surface around it.</p>
+
+      <div class="emphasis-card">
+        <p>The threads move. The drop holds.</p>
+      </div>
+
+      <p>Thirteen isn't arbitrary. The spine pill is the tallest — the path a drop would take falling straight through the loom. The chord widens in five staggered steps on each side, hitting its widest reach where the drop's shoulders would land. The two outer beads on each end are detached from the main chord, reading as fragments not yet woven in. Read top-to-bottom: a drop falling through a column of weaving.</p>
+
+      <p>The mark appears in three places, and only three: the browser tab (where thirteen thin threads go sub-pixel, so the favicon uses the silhouette path alone), the page header (the live chord with motion), and the brand canvas (this page). Function icons take its place everywhere else — upload arrows, checkmarks, search glyphs — so the chord itself stays scarce.</p>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ 06 ══════════════════════════════════════════════════════════ -->
+<!-- R28.2 (2026-05-16) — motion canon synced to chord-mark. V17 had:
+     hover wvDropFall (drop falls into basin), pill halo breath, state
+     pulse/settle/hesitate. Chord-mark canon: chord-weave loose perpetual
+     (always-on, gaps travel along columns), pill halo breath (separate
+     surface, unchanged), drop-lands state events (chord-pattern shifts
+     on upload/publish/error). "No dot circling the basin" anti-pattern
+     restated as "no dot circling the chord". -->
+<section class="rel-section sec-chapter" id="c6">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">06</div>
+      <div class="chapter-title">How Our Mark Moves</div>
+    </aside>
+    <div class="span-8 chapter-body">
+
+      <p>Three motions, each tied to a moment, each rehearsing a fragment of the drop story.</p>
+
+      <div class="stamp-steps">
+        <div class="stamp-step"><div class="stamp-step-num">1</div><div><strong>The chord weaves.</strong> Three gaps travel along randomly-chosen columns at staggered speeds, 70% of them falling, 30% rising. Continuous, never resolving — a loom mid-throw. This is the mark's resting state, everywhere it lives.</div></div>
+        <div class="stamp-step"><div class="stamp-step-num">2</div><div><strong>The pill breathes.</strong> The hero pill (a separate surface) expands and contracts its halo over four seconds — slower than a heartbeat. Alive without demanding attention. The chord inside the pill keeps weaving in its own time.</div></div>
+        <div class="stamp-step"><div class="stamp-step-num">3</div><div><strong>The drop lands.</strong> When a file is uploading, the chord pulses inward. When it publishes, the weave settles into rest frame for a beat. When something goes wrong, the gap pattern hesitates and reverses. The drop silhouette never disappears — only the threads inside it shift.</div></div>
+      </div>
+
+      <p>What ties these three together is what they refuse to do. No small dot circling the chord on hover — that's a planet around a structure, the wrong metaphor for a loom. No rotations or slides — those belong to other brands. The hero pill never reuses the chord-weave motion, and the chord never borrows the pill's breath rhythm; each surface earns its own move because each tells a different fragment of the same story.</p>
+
+      <div class="emphasis-card">
+        <p>What looks like consistency from the outside is actually a vocabulary, not a library — three verbs, used in three different sentences.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ 07 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c7">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">07</div>
+      <div class="chapter-title">Document Passport</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>In a world of infinite AI output, provenance is everything. Every document uploaded to Droploft automatically earns metadata stamps:</p>
+      <div class="passport-stamps">
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-1);"></div>Source: Claude</div>
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-2);"></div>8 min read</div>
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-3);"></div>−62% optimized</div>
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-5);"></div>Content fresh</div>
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-6);"></div>File healthy</div>
+        <div class="passport-stamp"><div class="passport-stamp-dot" style="background:var(--viz-7);"></div>Timestamped</div>
+      </div>
+      <p>Every stamp is backed by real automated verification — regex pattern matching, word-count reading-time calculation, actual compression measurement, and SHA-256 hashes anchored via OpenTimestamps.</p>
+      <div class="emphasis-card">
+        <p>In the age of AI-generated everything, Droploft doesn't just host files. It gives files an identity you can verify.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 08 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c8">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">08</div>
+      <div class="chapter-title">Trust Mark</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>The Signature Bar started as brand exposure. It's evolving into something more: a trust mark. When a document has been through the Droploft Publish Pipeline, it has been 40–70% size-reduced, sandboxed for security, source-detected, and social-preview auto-generated.</p>
+      <p>For recipients, the line means the document is professionally finished — not just hosted.</p>
+      <p>Team workspaces can replace the brand name with trust words — "Optimized · Secure · Mobile-ready" — or their own logo. The stamps stay, because the stamps make documents more credible, not more like an ad.</p>
+      <div class="emphasis-card">
+        <p>This link is safe, fast, and works on mobile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 09 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c9">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">09</div>
+      <div class="chapter-title">Team Workspace</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>A personal account solves the version problem. A team workspace solves the governance problem. When your team publishes through a shared workspace, every document belongs to the team — not to whoever happened to upload it. Members come and go. The knowledge stays.</p>
+      <p>When two teammates open the same report, they see each other's avatars. Hover to see which section they're reading. It's not a chat tool — it's ambient awareness that turns a static link into a shared space.</p>
+      <p>When an HTML report contains checklists or filterable tables, team mode lets everyone see the same state. One person checks a task — everyone sees it checked.</p>
+      <div class="emphasis-card">
+        <p>The document becomes a living coordination surface, not a dead file.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 10 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c10">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">10</div>
+      <div class="chapter-title">Knowledge Graph</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>As your team publishes more, connections emerge. The Q4 revenue report references the pricing strategy doc. Three people who read the API runbook also read the migration checklist. Droploft maps these connections automatically — cross-references extracted from links, semantic similarity computed from content, co-reading patterns learned from your team's behavior.</p>
+      <p>Individual files become a library. A library becomes institutional memory. That's the difference between a team that uses AI and a team that compounds its intelligence.</p>
+      <div class="emphasis-card">
+        <p>Structure that emerges from use — not a folder hierarchy someone has to maintain.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 11 ══════════════════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c11">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">11</div>
+      <div class="chapter-title">Dark Mode: Born for the Dark</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <p>Most products' dark mode is an inversion. Droploft's warm gray + charcoal palette is a natural relative of dark mode — when you switch, the brand barely changes. The Signature Bar gains a subtle forest accent line — the only surface where forest renders against a dark background.</p>
+      <div class="emphasis-card">
+        <p>Dark mode should feel like the premium mode, not a downgrade.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 12 · PRINCIPLES ════════════════════════════════════════════ -->
+<section class="rel-section sec-chapter" id="c12">
+  <div class="g">
+    <aside class="span-2">
+      <div class="chapter-num">12</div>
+      <div class="chapter-title">Brand Principles</div>
+    </aside>
+    <div class="span-8 chapter-body">
+      <div class="principles-grid">
+        <div class="principle-card" data-topic="1">
+          <div class="principle-num">01</div>
+          <div class="principle-title">Let documents be the star — the mark stays scarce</div>
+          <div class="principle-body">The product steps back. Brand identity lives in the Signature Bar. The Viewer has no logo, no navigation, no banner. Users see their report, not our product. Our mark appears in three places only — the browser tab, the page header, and our brand canvas. Anywhere else, function icons take its place. Scarcity is what makes the mark mean something.</div>
+        </div>
+        <div class="principle-card" data-topic="2">
+          <div class="principle-num">02</div>
+          <div class="principle-title">Show numbers, not claims</div>
+          <div class="principle-body">Don't say "we're fast" — show "−77% optimized." Don't say "AI-powered" — show "Source: Claude, 8 min read, 6 sections." Every claim is backed by a verifiable number.</div>
+        </div>
+        <div class="principle-card" data-topic="3">
+          <div class="principle-num">03</div>
+          <div class="principle-title">One link, one truth</div>
+          <div class="principle-body">Every document has one canonical URL. Update the file — the link stays. Share to a hundred people — they all see the same version. No forks, no confusion, no "which one is latest?"</div>
+        </div>
+        <div class="principle-card" data-topic="5">
+          <div class="principle-num">04</div>
+          <div class="principle-title">Structure emerges from use</div>
+          <div class="principle-body">Don't ask users to organize. Let the knowledge graph discover relationships from links, content, and reading patterns. The best taxonomy is the one nobody has to maintain.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<script>
+window.__wovenSelectors = {
+  cards: ['.principle-card'],
+  ghosts: [
+    '.rel-display.is-hero',
+    '.chapter-title',
+    '.hero-preamble',
+    '.brand-quote p',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  titles: '.rel-display.is-hero, .chapter-title',
+  /* Phase 2: density stays 1.0 — sparse prose page (.principle-card only)
+     needs particles as the visual interest. Per §9b.5 density rule:
+       · Rich card grid (D5, content pages) → 0.35 (subordinate)
+       · Sparse prose page (legal, brand)   → 1.0 (primary visual) */
+  density: 1.0,
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  minGap: 240,
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+<!-- Brand hero canvas removed 2026-05-05 — user "brand hero 背后的那个
+     可视化也去掉吧，没有必要". The hero now stands on typography alone,
+     on the page-global gridCanvas / bgCanvas ambient layer. -->
+
+
+</body>
+</html>

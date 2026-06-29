@@ -1,0 +1,2 @@
+# local-preview-only self symlink (/release/* handled by vercel.json rewrite in prod)
+release

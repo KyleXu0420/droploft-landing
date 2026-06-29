@@ -1,0 +1,3143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Droploft · Mark system + Pill spec</title>
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<style>
+/* ================================================================
+   Droploft · Combined design reference
+   ----------------------------------------------------------------
+   Merged from:
+     · /Users/.../logo-states-system.html (mark system canon)
+     · /docs/Design/prototypes/d4-pill-state-spec.html (pill spec)
+
+   Use this single file as the day-to-day guideline reference for
+   any UI work that touches the brand mark, pill drop-zone, error
+   state, or loom-weave hero. Mark system rules are CANONICAL —
+   changes here must propagate back to release/components.css.
+   The pill section is exploratory spec; production pill chrome
+   lives in release/page.js + release/components.css and should be
+   treated as the source of truth for shipping code.
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300..900;1,300..900&display=swap');
+
+:root {
+  /* ── NEUTRALS — warm paper ───────────────────────────────── */
+  --bg:               #f8f8f5;
+  --bg-elevated:      #fdfcf9;
+  --surface:          #ffffff;
+  --chrome-bg:        #efede6;
+  --sidebar-bg:       #f8f8f5;
+  --hover:            #efede6;
+  --hover-strong:     #e4dfcf;
+  --code-bg:          #f0ecdd;
+
+  /* ── BORDERS ─────────────────────────────────────────────── */
+  --border:           #e6e2d5;
+  --border-subtle:    #eeebe0;
+  --border-hover:     #d6d3cc;
+
+  /* ── TEXT ────────────────────────────────────────────────── */
+  --text:             #1a1a16;
+  --text-2:           #6f6a5e;
+  --text-3:           #a69f91;
+
+  /* ── BRAND — deep forest green ───────────────────────────── */
+  --accent:           #1f3c1d;
+  --accent-hover:     #2a4b3b;
+  --accent-text:      #28503c;
+  --accent-bg:        #e5ece4;
+  --accent-light:     #efede6;
+  --accent-border:    #d6d3cc;
+  --accent-ring:      #1f3c1d2e;
+
+  /* Grove — alias of accent */
+  --grove:            #1f3c1d;
+  --grove-hover:      #2a4b3b;
+  --grove-text:       #28503c;
+  --grove-bg:         #e5ece4;
+
+  /* ── EARTH-TONE ACCENTS ──────────────────────────────────── */
+  --ochre:            #b89560;
+  --ochre-text:       #8a6d3f;
+  --ochre-bg:         #f2ead4;
+
+  /* ── STATUS ──────────────────────────────────────────────── */
+  --success:          #059669;
+  --success-bg:       #05966914;
+  --warn:             var(--ochre);
+  --warn-bg:          var(--ochre-bg);
+  /* NOTE — danger reconciliation:
+     · logo-states-system canon = #b91c1c (cooler red)
+     · earlier pill-spec local  = #c2410c (warmer madder)
+     We unify on the logo canon. Pill error state's pill-body color
+     stays oxblood/madder (hardcoded below) and reads correctly
+     against the mark's danger-red dashed sphere either way. */
+  --danger:           #b91c1c;
+  --danger-bg:        #b91c1c14;
+
+  /* ── HIGHLIGHT ───────────────────────────────────────────── */
+  --hl:               var(--accent);
+  --hl-light:         var(--accent-bg);
+  --hl-border:        #1f3c1d2e;
+
+  /* ── VIZ PALETTE — 6 categorical document-identity hues. ─ */
+  --viz-1:            #1f3c1d;   /* deep forest (brand)         */
+  --viz-2:            #547c32;   /* mid-forest / olive bright   */
+  --viz-3:            #a88744;   /* saffron beige               */
+  --viz-4:            #32587c;   /* slate-blue (data-id only)   */
+  --viz-5:            #49327c;   /* iris purple                 */
+  --viz-6:            #54733b;   /* olive                       */
+
+  --viz-1-soft:       #e5ece4;
+  --viz-2-soft:       #e8eedd;
+  --viz-3-soft:       #efe7d5;
+  --viz-4-soft:       #dbe1e8;
+  --viz-5-soft:       #e1dcec;
+  --viz-6-soft:       #e6ebdc;
+
+  /* ── SHADOWS ─────────────────────────────────────────────── */
+  --shadow-xs:        0 1px 2px #1c19170a;
+  --shadow-sm:        0 1px 3px #1c19170f, 0 1px 2px #1c19170a;
+  --shadow-md:        0 4px 12px #1c19170f, 0 2px 4px #1c19170a;
+  --shadow-lg:        0 12px 32px #1c191714, 0 4px 12px #1c19170a;
+  --shadow-xl:        0 24px 60px #1c19171f, 0 8px 24px #1c19170f;
+
+  /* ── RADIUS ──────────────────────────────────────────────── */
+  --radius-sm:        6px;
+  --radius-md:        8px;
+  --radius-lg:        12px;
+  --radius-xl:        16px;
+  --radius-2xl:       20px;
+  --radius-full:      9999px;
+
+  /* ── SPACING — 4-based ───────────────────────────────────── */
+  --space-1:  4px;  --space-2:  8px;  --space-3:  12px;
+  --space-4:  16px; --space-5:  20px; --space-6:  24px;
+  --space-7:  28px; --space-8:  32px; --space-10: 40px;
+  --space-12: 48px; --space-14: 56px; --space-16: 64px;
+  --space-20: 80px; --space-24: 96px;
+
+  /* ── MOTION ──────────────────────────────────────────────── */
+  --ease-out:         cubic-bezier(.16, 1, .3, 1);
+  --ease-spring:      cubic-bezier(.34, 1.56, .64, 1);
+  --motion-micro:     0.12s;
+  --motion-small:     0.2s;
+  --motion-medium:    0.3s;
+  --motion-large:     0.4s;
+
+  /* ── TYPOGRAPHY ──────────────────────────────────────────── */
+  --font-sans:        "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif:       var(--font-sans);
+  --font-mono:        ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-code:        var(--font-mono);
+
+  /* ── CHROME GEOMETRY ─────────────────────────────────────── */
+  --topbar-h:         60px;
+  --content-max:      1232px;
+}
+
+/* ────────────────────────────────────────────────────────────
+   Reset + body defaults
+   ──────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  padding: 56px 48px 120px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; background: none; border: none; }
+::selection { background: rgba(31, 60, 29, 0.18); color: var(--text); }
+
+/* Subtle paper grain on the body */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #d1cec8; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-3); }
+
+/* ════════════════════════════════════════════════════════════════
+   N. DROPLOFT MARK — 3-layer system (CANONICAL)
+   ----------------------------------------------------------------
+   ONE primitive renders all marks across the product. Brand identity
+   is in the CORE (an invariant black droplet); product state and
+   topic affiliation are expressed via the FIELD layer drawn behind
+   it. An optional CHASSIS wraps both for high-density UI.
+
+   API — drive everything via two data-attributes on `.woven-mark`:
+     <span class="woven-mark" data-state="idle">
+     <span class="woven-mark" data-state="weaving"  data-topic="3">
+     <span class="woven-mark" data-state="pulsing">
+
+   data-state ∈ idle | breathing | listening | pulsing | weaving
+                | resolved | notify | error | loading           (8 active)
+                | receiving | processing | scanning             (DEPRECATED, alias to pulsing)
+   data-topic ∈ 1..6  (mapped to --viz-1..6; default = 1 forest)
+   ════════════════════════════════════════════════════════════════ */
+
+.woven-mark {
+  --mark-field-color: var(--accent);
+  width: 28px;
+  height: 28px;
+  color: var(--text);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.woven-mark svg { display: block; width: 100%; height: 100%; }
+
+/* ─── Layer 1 · CORE — invariant droplet ────────────────────── */
+.wm-core { fill: currentColor; }
+
+/* ─── Mark identity migration · V5 → V17 (mirror of components.css) ───
+   2026-05-08 · CSS `d:` overrides the inline sphere/core path data
+   (25× sphere + 26× core throughout this doc). Source of truth lives at
+   logo-explore-r3.html ★ V17 (figma 48×48); paths below are backported
+   to canon -50..50 100-grid centred at origin (×100/48, translate -24,-23).
+   This spec doc is self-contained (no link to components.css), so the
+   override has to be duplicated here for the rendered demos to match the
+   shipped product. */
+.wm-sphere {
+  d: path('M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z');
+}
+.wm-core {
+  /* V17.B · 2026-05-10 — 40×17.3 stone (+33% scale, aspect preserved). */
+  d: path('M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z');
+}
+/* Ripple shifted from (0,0) to (0,17) — same r=14 circle as path so CSS `d:`
+   applies. Inline <circle class="wm-ripple"> below has been converted to
+   <path>. */
+.wm-ripple {
+  d: path('M-14,17 C-14,9 -8,3 0,3 C8,3 14,9 14,17 C14,25 8,31 0,31 C-8,31 -14,25 -14,17 Z');
+}
+/* ─── Layer 2 · FIELD — all field elements default hidden ─── */
+.wm-sphere, .wm-ripple, .wm-bloom,
+.wm-thinking-dots, .wm-crystal-dots, .wm-crack {
+  display: none;
+}
+
+/* Field element common styles
+   R15.1 (2026-05-10) introduced per-context stroke tiers in components.css
+   (default 1.6 / .state-card 1.4 / .anatomy-stage 1.2).
+   R15.6 (2026-05-10) per user "spec 的膜变粗一点，线段变粗" — bump all
+   spec-page strokes one tier above components.css defaults so the canon
+   reference page reads visibly thicker (anatomy stage especially).
+   Also bumped sphere opacity 0.32 → 0.45 for membrane presence. */
+.wm-sphere {
+  fill: none;
+  stroke: var(--mark-field-color);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  opacity: 0.45;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.wm-ripple {
+  fill: none;
+  stroke: var(--mark-field-color);
+  stroke-width: 1.6;
+  opacity: 0;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.wm-bloom path {
+  fill: none;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  opacity: 0;
+}
+/* R15 · 2026-05-10 — new field elements */
+.wm-thinking-dots circle {
+  fill: #32587c;        /* slate-blue (system marker tone) */
+  opacity: 0;
+}
+.wm-crystal-dots circle {
+  fill: var(--mark-field-color);
+  opacity: 0;
+}
+.wm-crack {
+  fill: none;
+  stroke: var(--danger);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+}
+
+/* ─── State map — single source of truth ─── */
+
+/* IDLE — sphere visible at low opacity, no animation */
+.woven-mark[data-state="idle"] .wm-sphere { display: block; }
+
+/* BREATHING — sphere scales gently 4 s loop */
+.woven-mark[data-state="breathing"] .wm-sphere {
+  display: block;
+  animation: wmBreathe 4s ease-in-out infinite;
+}
+@keyframes wmBreathe {
+  0%, 100% { transform: scale(1);    opacity: 0.28; }
+  50%      { transform: scale(1.04); opacity: 0.42; }
+}
+
+/* LISTENING — sphere tightens once, holds, releases */
+.woven-mark[data-state="listening"] .wm-sphere {
+  display: block;
+  animation: wmListen 1.6s ease-out infinite;
+}
+@keyframes wmListen {
+  0%, 100% { transform: scale(1);    opacity: 0.32; }
+  35%      { transform: scale(0.92); opacity: 0.55; }
+  55%      { transform: scale(0.92); opacity: 0.55; }
+}
+
+/* PULSING · "Interior thinking" (R15 · 2026-05-10) — sphere static,
+   3 thinking dots fade in/out at staggered positions inside basin,
+   stone micro-pulse. Aliases receiving/processing/scanning.
+   Replaces R5's sphere-breathes-+-ripple-emanates which read identical
+   to RESOLVED — user can now distinguish the two states. */
+.woven-mark[data-state="pulsing"] .wm-sphere,
+.woven-mark[data-state="receiving"] .wm-sphere,
+.woven-mark[data-state="processing"] .wm-sphere,
+.woven-mark[data-state="scanning"] .wm-sphere {
+  display: block;
+}
+.woven-mark[data-state="pulsing"] .wm-thinking-dots,
+.woven-mark[data-state="receiving"] .wm-thinking-dots,
+.woven-mark[data-state="processing"] .wm-thinking-dots,
+.woven-mark[data-state="scanning"] .wm-thinking-dots {
+  display: block;
+}
+.woven-mark[data-state="pulsing"] .wm-thinking-dots circle,
+.woven-mark[data-state="receiving"] .wm-thinking-dots circle,
+.woven-mark[data-state="processing"] .wm-thinking-dots circle,
+.woven-mark[data-state="scanning"] .wm-thinking-dots circle {
+  animation: wmThinkingDot 1.4s ease-in-out infinite;
+}
+.woven-mark[data-state="pulsing"] .wm-thinking-dots circle:nth-child(1),
+.woven-mark[data-state="receiving"] .wm-thinking-dots circle:nth-child(1),
+.woven-mark[data-state="processing"] .wm-thinking-dots circle:nth-child(1),
+.woven-mark[data-state="scanning"] .wm-thinking-dots circle:nth-child(1) { animation-delay: 0s; }
+.woven-mark[data-state="pulsing"] .wm-thinking-dots circle:nth-child(2),
+.woven-mark[data-state="receiving"] .wm-thinking-dots circle:nth-child(2),
+.woven-mark[data-state="processing"] .wm-thinking-dots circle:nth-child(2),
+.woven-mark[data-state="scanning"] .wm-thinking-dots circle:nth-child(2) { animation-delay: 0.35s; }
+.woven-mark[data-state="pulsing"] .wm-thinking-dots circle:nth-child(3),
+.woven-mark[data-state="receiving"] .wm-thinking-dots circle:nth-child(3),
+.woven-mark[data-state="processing"] .wm-thinking-dots circle:nth-child(3),
+.woven-mark[data-state="scanning"] .wm-thinking-dots circle:nth-child(3) { animation-delay: 0.7s; }
+.woven-mark[data-state="pulsing"] .wm-core,
+.woven-mark[data-state="receiving"] .wm-core,
+.woven-mark[data-state="processing"] .wm-core,
+.woven-mark[data-state="scanning"] .wm-core {
+  animation: wmStoneMicroPulse 1.4s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes wmThinkingDot {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  30%, 60% { opacity: 0.85; }
+  100%     { opacity: 0; transform: translate(2px, -3px); }
+}
+@keyframes wmStoneMicroPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
+}
+
+/* WEAVING · "Crystallizing" (R15) — 3 dots fall from basin top to stone, stone subtly grows per arrival */
+.woven-mark[data-state="weaving"] .wm-sphere { display: block; }
+.woven-mark[data-state="weaving"] .wm-crystal-dots { display: block; }
+.woven-mark[data-state="weaving"] .wm-crystal-dots circle {
+  animation: wmCrystalFall 1.8s ease-in infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.woven-mark[data-state="weaving"] .wm-crystal-dots circle:nth-child(1) { animation-delay: 0s; }
+.woven-mark[data-state="weaving"] .wm-crystal-dots circle:nth-child(2) { animation-delay: 0.4s; }
+.woven-mark[data-state="weaving"] .wm-crystal-dots circle:nth-child(3) { animation-delay: 0.8s; }
+.woven-mark[data-state="weaving"] .wm-core {
+  animation: wmStoneGrowth 1.8s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes wmCrystalFall {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  10%  { opacity: 0.85; transform: translate(0, 4px); }
+  85%  { opacity: 0.85; transform: translate(0, 44px); }
+  100% { opacity: 0; transform: translate(0, 48px) scale(0.4); }
+}
+@keyframes wmStoneGrowth {
+  0%   { transform: scale(1); }
+  20%  { transform: scale(1.005); }
+  47%  { transform: scale(1.012); }
+  73%  { transform: scale(1.018); }
+  100% { transform: scale(1); }
+}
+
+/* RESOLVED · "Settling moment" (R15) — ONE-SHOT lift + ripple + sphere emphasize */
+.woven-mark[data-state="resolved"] .wm-sphere {
+  display: block;
+  animation: wmSettlingPulse 1.8s ease-out 1;
+}
+.woven-mark[data-state="resolved"] .wm-ripple {
+  display: block;
+  animation: wmSettlingRipple 1.8s ease-out 1;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.woven-mark[data-state="resolved"] .wm-core {
+  animation: wmStoneLift 1.8s ease-out 1;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+@keyframes wmStoneLift {
+  0%   { transform: translate(0, 0) scale(1); }
+  20%  { transform: translate(0, -2px) scale(1.04); }
+  40%  { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(0, 0) scale(1); }
+}
+@keyframes wmSettlingRipple {
+  0%, 35% { opacity: 0; transform: scale(0.5); }
+  42%     { opacity: 0.6; transform: scale(0.5); }
+  100%    { opacity: 0; transform: scale(1.4); }
+}
+@keyframes wmSettlingPulse {
+  0%, 30%   { stroke-opacity: 0.32; }
+  42%       { stroke-opacity: 0.5; }
+  60%, 100% { stroke-opacity: 0.32; }
+}
+
+/* NOTIFY — sphere + bloom (ochre by default) */
+.woven-mark[data-state="notify"] {
+  --mark-field-color: var(--ochre);
+}
+.woven-mark[data-state="notify"] .wm-sphere { display: block; }
+.woven-mark[data-state="notify"] .wm-bloom { display: block; }
+.woven-mark[data-state="notify"] .wm-bloom path {
+  animation: wmBloom 1.8s ease-in-out infinite;
+}
+.woven-mark[data-state="notify"] .wm-bloom path:nth-child(2) { animation-delay: 0.15s; }
+.woven-mark[data-state="notify"] .wm-bloom path:nth-child(3) { animation-delay: 0.3s; }
+.woven-mark[data-state="notify"] .wm-bloom path:nth-child(4) { animation-delay: 0.45s; }
+@keyframes wmBloom {
+  0%, 100% { opacity: 0; }
+  40%, 65% { opacity: 0.6; }
+}
+
+/* ERROR · "Cracked vessel" (R15) — static dashed-red sphere + vertical
+   zigzag crack from basin top to stone top, with subtle 3 s jitter.
+   Replaces V0 rotation (read as "loading/recovering"). Stone stays —
+   the structure that holds it is what's compromised. */
+.woven-mark[data-state="error"] {
+  --mark-field-color: var(--danger);
+}
+.woven-mark[data-state="error"] .wm-sphere {
+  display: block;
+  fill: none;
+  stroke: var(--mark-field-color);
+  stroke-width: 2.4;     /* R15.6 — bumped 2 → 2.4 with the rest of spec strokes */
+  stroke-dasharray: 5 4;
+  opacity: 0.88;
+  transform-origin: center;
+  animation: wmErrorJitter 3s ease-in-out infinite;
+}
+.woven-mark[data-state="error"] .wm-crack {
+  display: block;
+  opacity: 0.7;
+  animation: wmErrorJitter 3s ease-in-out infinite;
+}
+@keyframes wmErrorJitter {
+  0%, 95%, 100% { transform: translate(0, 0); }
+  96%   { transform: translate(-0.6px, 0); }
+  98%   { transform: translate(0.6px, 0); }
+  99.5% { transform: translate(0, 0); }
+}
+
+/* LOADING — sphere stroke draws around itself */
+.woven-mark[data-state="loading"] .wm-sphere {
+  display: block;
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  opacity: 0.6;
+  animation: wmLoad 1.6s linear infinite;
+}
+@keyframes wmLoad {
+  0%   { stroke-dashoffset: 80;  }
+  100% { stroke-dashoffset: -80; }
+}
+
+/* ─── Topic colour map — sets --mark-field-color per topic ─── */
+.woven-mark[data-topic="1"] { --mark-field-color: var(--viz-1); }
+.woven-mark[data-topic="2"] { --mark-field-color: var(--viz-2); }
+.woven-mark[data-topic="3"] { --mark-field-color: var(--viz-3); }
+.woven-mark[data-topic="4"] { --mark-field-color: var(--viz-4); }
+.woven-mark[data-topic="5"] { --mark-field-color: var(--viz-5); }
+.woven-mark[data-topic="6"] { --mark-field-color: var(--viz-6); }
+.woven-mark[data-state="notify"] { --mark-field-color: var(--ochre); }
+.woven-mark[data-state="error"]  { --mark-field-color: var(--danger); }
+
+/* ─── Chassis variant ──────────────────────────────────────── */
+.woven-mark.is-chassis {
+  color: var(--bg);
+  transition: transform 0.2s var(--ease-out);
+}
+.wm-chassis-shape { fill: var(--accent); }
+.wm-core-lg       { fill: currentColor; }
+.woven-mark.is-chassis .wm-sphere,
+.woven-mark.is-chassis .wm-ripple,
+.woven-mark.is-chassis .wm-bloom,
+.woven-mark.is-chassis .wm-thinking-dots,
+.woven-mark.is-chassis .wm-crystal-dots,
+.woven-mark.is-chassis .wm-crack {
+  display: none !important;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PAGE-LOCAL — lead, h2, anatomy, state grid, surfaces, API
+   ════════════════════════════════════════════════════════════════ */
+.lead {
+  margin-bottom: 40px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+.lead-eyebrow {
+  display: block;
+  font-family: var(--font-sans);
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+  margin-bottom: 12px;
+}
+.lead h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  font-size: 32px;
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  color: var(--text);
+  max-width: 36ch;
+  margin-bottom: 14px;
+}
+.lead h1 em { font-style: italic; font-weight: 500; color: var(--accent-text); }
+.lead p {
+  font-size: 14.5px; line-height: 1.65; color: var(--text-2); max-width: 76ch;
+  margin-bottom: 8px;
+}
+.lead code {
+  font-family: var(--font-sans);
+  font-size: 14px; font-style: italic; font-weight: 500;
+  color: var(--text);
+  padding: 0; background: transparent;
+}
+
+h2 {
+  font-family: var(--font-sans); font-weight: 600;
+  font-size: 22px; letter-spacing: -0.014em;
+  margin: 64px 0 8px;
+}
+h2:first-of-type { margin-top: 24px; }
+.h-sub {
+  font-family: var(--font-sans);
+  font-size: 13px; letter-spacing: -0.005em;
+  color: var(--text-3); margin-bottom: 28px;
+}
+
+/* ─── 1. Anatomy ────────────────────────────────────────────── */
+.anatomy {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 48px;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 36px 40px;
+}
+.anatomy-stage {
+  aspect-ratio: 1;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+}
+.anatomy-stage .woven-mark { width: 220px; height: 220px; }
+.anatomy-legend dl {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 6px 18px;
+  font-family: var(--font-sans);
+}
+.anatomy-legend dt {
+  font-family: var(--font-sans);
+  font-size: 13px; font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--accent-text);
+  padding-top: 4px;
+}
+.anatomy-legend dt + dd {
+  font-size: 14px; line-height: 1.55;
+  color: var(--text-2);
+  margin-bottom: 14px;
+}
+.anatomy-legend dt + dd b { color: var(--text); font-weight: 600; }
+.anatomy-legend dd code {
+  font-family: var(--font-sans);
+  font-size: 14px; font-style: italic; font-weight: 500;
+  color: var(--text);
+  padding: 0; background: transparent;
+}
+
+/* ─── 2. State machine ──────────────────────────────────────── */
+
+/* Intent-family legend strip (R14 · 2026-05-10) — sits between §2
+   header and the state grid. 6 rows, 1 per intent family. Pure flat
+   editorial typography; no decorations. */
+.intent-legend {
+  margin: 24px 0 32px;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.intent-row {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  align-items: baseline;
+  gap: 16px;
+}
+.intent-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  color: var(--accent);
+}
+.intent-meaning {
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.intent-meaning code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: rgba(31,60,29,0.07);
+  padding: 1px 6px;
+  border-radius: 4px;
+  color: var(--text);
+  margin: 0 2px;
+}
+
+/* State grid — section divider headers between intent groups (R14) */
+.state-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 -4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.state-divider::before,
+.state-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.state-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Deprecated-states section (R14 · 2026-05-10) — sits below the state grid,
+   lists the V0 alias names that still work but no longer have dedicated visuals. */
+.deprecated-states {
+  margin: 36px 0 0;
+  padding: 18px 22px 20px;
+  background: var(--surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
+  color: var(--text-2);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.deprecated-header {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 10px;
+}
+.deprecated-states p { margin: 0 0 10px; }
+.deprecated-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--text-2);
+}
+.deprecated-list code {
+  background: rgba(31,60,29,0.07);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+.state-card {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 28px 24px 20px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.18s, transform 0.18s;
+}
+.state-card:hover {
+  border-color: var(--border-hover);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
+}
+.state-card.is-pinned {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+.state-card .woven-mark { width: 96px; height: 96px; }
+.state-meta {
+  text-align: center;
+  display: flex; flex-direction: column;
+  gap: 4px; margin-top: 4px;
+}
+.state-name {
+  font-family: var(--font-sans);
+  font-size: 14px; font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.state-when {
+  font-family: var(--font-sans);
+  font-size: 13px; color: var(--text-2);
+  line-height: 1.5; max-width: 22ch;
+}
+.state-fires {
+  font-family: var(--font-sans);
+  font-size: 11.5px; font-style: italic; font-weight: 500;
+  color: var(--text-3);
+  margin-top: 2px;
+}
+
+/* ─── 3. Topic palette ──────────────────────────────────────── */
+.topic-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px;
+}
+.topic-cell {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 28px 16px 16px;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 10px;
+}
+.topic-cell .woven-mark { width: 80px; height: 80px; }
+.topic-name {
+  font-family: var(--font-sans);
+  font-size: 13px; font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--text);
+}
+.topic-hex {
+  font-family: var(--font-sans);
+  font-size: 11.5px; font-weight: 500;
+  color: var(--text-3);
+}
+
+/* ─── 4. Surfaces ───────────────────────────────────────────── */
+.surfaces {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.surf {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 20px 22px 24px;
+  display: flex; flex-direction: column;
+  gap: 10px;
+}
+.surf-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+}
+.surf-eyebrow .surf-num { color: var(--text-3); font-weight: 500; }
+.surf h3 {
+  font-family: var(--font-sans);
+  font-weight: 600; font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.surf p {
+  font-size: 12.5px; line-height: 1.55; color: var(--text-2);
+}
+.surf p code {
+  font-family: var(--font-sans);
+  font-size: 12.5px; font-style: italic;
+  color: var(--text);
+  background: transparent; padding: 0;
+}
+.surf-mock {
+  margin-top: 6px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+  min-height: 110px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px;
+}
+.mock-topbar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 16px;
+  background: rgba(250,250,247,0.85);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: box-shadow 0.18s var(--ease-out);
+}
+.mock-topbar:hover { box-shadow: var(--shadow-sm); }
+.mock-topbar .woven-mark { width: 28px; height: 28px; }
+.mock-topbar .name {
+  font-family: var(--font-sans);
+  font-weight: 800; font-size: 17px;
+  letter-spacing: -0.5px; color: var(--text);
+}
+.mock-favicon-tab {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 10px;
+  background: var(--surface);
+  border-top-left-radius: 6px;
+  border-top-right-radius: 6px;
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 11px; color: var(--text-2);
+  cursor: pointer;
+}
+.mock-favicon-tab:hover { box-shadow: var(--shadow-xs); }
+.mock-favicon-tab .woven-mark { width: 14px; height: 14px; }
+.mock-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-sans);
+  font-size: 12px; font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--accent-text);
+  padding: 5px 11px;
+  background: var(--accent-bg);
+  border-radius: var(--radius-full);
+}
+.mock-pill .woven-mark { width: 11px; height: 11px; }
+.mock-cite {
+  font-family: var(--font-sans);
+  font-size: 13px; line-height: 1.55;
+  color: var(--text);
+  max-width: 280px;
+}
+.mock-cite .woven-mark { width: 14px; height: 14px; vertical-align: middle; }
+.mock-stack { display: flex; align-items: center; gap: 6px; }
+.mock-stack .woven-mark { width: 36px; height: 36px; }
+
+/* Topbar/Favicon hover · drop falls (R14.1 · 2026-05-10)
+   Replaces V0 wvOrbit satellite — orbit was solar metaphor, off-brand. */
+.mock-topbar .ww-drop,
+.mock-favicon-tab .ww-drop {
+  opacity: 0;
+  fill: var(--accent);
+  transition: opacity 0.2s var(--ease-out);
+}
+.mock-topbar:hover .ww-drop,
+.mock-favicon-tab:hover .ww-drop {
+  animation: wvDropFall 800ms cubic-bezier(0.55, 0, 0.4, 1) 1;
+}
+@keyframes wvDropFall {
+  0%   { opacity: 0; transform: translate(0, 0); }
+  10%  { opacity: 1; transform: translate(0, 6px); }
+  85%  { opacity: 1; transform: translate(0, 44px); }
+  100% { opacity: 0; transform: translate(0, 48px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mock-topbar:hover .ww-drop,
+  .mock-favicon-tab:hover .ww-drop {
+    animation: none !important;
+    opacity: 0.45;
+    transform: translate(0, 18px);
+  }
+}
+
+/* ─── 5. API ────────────────────────────────────────────────── */
+.api-block {
+  background: var(--text);
+  color: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 28px 32px;
+  font-family: var(--font-mono);
+  font-size: 13px; line-height: 1.7;
+  overflow-x: auto;
+}
+.api-block .c { color: rgba(255,255,255,0.45); }
+.api-block .k { color: var(--ochre); }
+.api-block .a { color: var(--bg); font-weight: 500; }
+
+/* ════════════════════════════════════════════════════════════════
+   TOP-LEVEL TABS — switch between Mark System / Catalog / Pill
+   ════════════════════════════════════════════════════════════════ */
+.tabs {
+  display: inline-flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+.tab {
+  font-family: var(--font-sans);
+  font-size: 13px; font-weight: 500;
+  color: var(--text-2);
+  padding: 8px 18px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: color 0.12s, border-color 0.12s;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.tab:hover { color: var(--text); border-color: var(--border-hover); }
+.tab[aria-selected="true"] {
+  border-color: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.tab .tab-num {
+  font-family: var(--font-sans);
+  font-size: 11.5px; font-weight: 500;
+  color: var(--text-3);
+}
+.tab[aria-selected="true"] .tab-num { color: var(--accent-text); }
+
+.tab-panel { display: none; }
+.tab-panel.is-active { display: block; }
+.tab-panel > h2:first-child { margin-top: 16px; }
+
+/* ════════════════════════════════════════════════════════════════
+   PILL SPEC — content scoped to #panel-pill
+   ----------------------------------------------------------------
+   All pill-spec selectors below are deliberately scoped to
+   #panel-pill so they don't bleed into the mark system panels.
+   The internal nav is `.pill-nav` (renamed from the original
+   `.tabs` to avoid clashing with the top-level tab system).
+   Internal panels use `[data-pp]` (pill-panel) instead of
+   `[data-panel]`.
+   ════════════════════════════════════════════════════════════════ */
+
+#panel-pill .spec-h1 {
+  font-size: 22px; font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 12px 0 6px;
+}
+#panel-pill .spec-sub {
+  font-size: 13px; color: var(--text-2);
+  margin: 0 0 20px; max-width: 700px; line-height: 1.55;
+}
+#panel-pill .spec-sub code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--accent-bg);
+  padding: 1px 6px; border-radius: 4px;
+  color: var(--accent);
+}
+#panel-pill .spec-removed {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  background: rgba(185,28,28,0.08);
+  color: var(--danger);
+  padding: 2px 7px; border-radius: 4px;
+  margin-right: 4px;
+}
+#panel-pill .spec-new {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  background: var(--accent-bg);
+  color: var(--accent);
+  padding: 2px 7px; border-radius: 4px;
+  margin-right: 4px;
+}
+
+/* ─── Pill internal sub-nav (sticky) ──────────────────────── */
+.pill-nav {
+  display: flex; gap: 0;
+  border-bottom: 1px solid var(--border);
+  margin: 24px 0 28px;
+  position: sticky; top: 0;
+  background: var(--bg);
+  z-index: 5;
+  padding-top: 8px;
+  flex-wrap: wrap;
+}
+.pill-nav button {
+  background: transparent;
+  border: none;
+  padding: 10px 14px 12px;
+  font-family: var(--font-sans);
+  font-size: 12.5px; font-weight: 500;
+  color: var(--text-3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.12s, border-color 0.12s;
+}
+.pill-nav button:hover { color: var(--text-2); }
+.pill-nav button.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+.pill-nav button .num {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--text-3);
+  margin-right: 5px;
+}
+.pill-nav button.active .num { color: var(--accent); }
+
+#panel-pill section[data-pp] { display: none; }
+#panel-pill section[data-pp].active { display: block; }
+#panel-pill section[data-pp] h2 {
+  font-size: 17px; font-weight: 600;
+  letter-spacing: -0.01em;
+  margin: 0 0 4px;
+}
+#panel-pill section[data-pp] h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+#panel-pill .panel-meta {
+  font-size: 11px; color: var(--text-3);
+  font-family: var(--font-mono);
+  text-transform: uppercase; letter-spacing: 0.1em;
+  margin-bottom: 20px;
+}
+
+/* ─── Pill stage ────────────────────────────────────────── */
+#panel-pill .pill-stage {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 48px 24px;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 0 24px;
+  position: relative;
+}
+#panel-pill .pill-stage::before {
+  content: 'live';
+  position: absolute; top: 10px; left: 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+#panel-pill .pill-stage[data-stage-label]::before { content: attr(data-stage-label); }
+
+#panel-pill .pill {
+  width: 540px; height: 56px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 28px;
+  padding: 0 18px 0 14px;
+  box-shadow: 0 1px 2px rgba(31,60,29,0.12), 0 8px 24px rgba(31,60,29,0.10);
+  display: flex; align-items: center; gap: 12px;
+  position: relative;
+  cursor: pointer;
+  font-family: var(--font-sans);
+  color: var(--bg);
+  transition: box-shadow 180ms ease-out, border-color 180ms ease-out;
+}
+#panel-pill .pill:hover {
+  box-shadow: 0 1px 2px rgba(31,60,29,0.18), 0 14px 36px rgba(31,60,29,0.18);
+  border-color: rgba(255,255,255,0.18);
+}
+#panel-pill .pill:hover .woven-mark { transition: transform 180ms ease-out; transform: scale(1.04); }
+
+/* In pill context the field-color flips to cream and the breathing
+   keyframe is amplified so the cream-on-forest sphere remains
+   readable at chrome scale. */
+#panel-pill .pill .woven-mark {
+  width: 32px; height: 32px;
+  flex-shrink: 0;
+  --mark-field-color: var(--bg);
+  color: var(--bg);
+}
+#panel-pill .pill .wm-sphere { opacity: 0.55; }
+#panel-pill .pill .wm-core { fill: var(--bg); }
+#panel-pill .pill .woven-mark[data-state="breathing"] .wm-sphere {
+  animation: wmBreathePill 4s ease-in-out infinite;
+}
+@keyframes wmBreathePill {
+  0%, 100% { transform: scale(1);    opacity: 0.55; }
+  50%      { transform: scale(1.04); opacity: 0.78; }
+}
+
+#panel-pill .pill-mark-host { width: 32px; height: 32px; flex-shrink: 0; }
+
+#panel-pill .pill-main {
+  flex: 1 1 auto;
+  display: flex; flex-direction: row; align-items: baseline;
+  gap: 8px; min-width: 0;
+  font-size: 13px; font-weight: 500;
+  white-space: nowrap; overflow: hidden;
+}
+#panel-pill .pill-sub {
+  color: rgba(248,248,245,0.55);
+  font-weight: 400; font-size: 12px;
+  overflow: hidden; text-overflow: ellipsis;
+}
+#panel-pill .pill-url { font-family: var(--font-mono); font-size: 12px; font-weight: 500; }
+#panel-pill .pill-aside {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px;
+  color: rgba(248,248,245,0.55);
+  font-variant-numeric: tabular-nums;
+}
+#panel-pill .pill-aside .pill-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.20);
+  border-radius: 14px;
+  font-family: var(--font-sans);
+  font-size: 11px; font-weight: 600;
+  color: var(--bg);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+#panel-pill .pill-aside .pill-action svg { width: 14px; height: 14px; flex-shrink: 0; }
+#panel-pill .pill-aside .pill-action-text { line-height: 1; }
+#panel-pill .pill-aside .pill-action.is-iconbtn {
+  padding: 0; width: 28px; justify-content: center;
+}
+#panel-pill .pill-aside .pill-action:hover { background: rgba(255,255,255,0.18); }
+#panel-pill .pill-aside .pill-action.is-primary {
+  background: var(--bg); color: var(--accent); border-color: var(--bg);
+}
+#panel-pill .pill-aside .pill-action.is-primary:hover { background: #efede6; }
+#panel-pill .pill-aside .pill-action.is-primary svg { stroke: var(--accent); }
+
+#panel-pill .pill-aside .pill-action .pill-action-text {
+  font-family: var(--font-sans);
+  font-size: 11px; font-weight: 600;
+  line-height: 1; letter-spacing: 0;
+  white-space: nowrap;
+}
+#panel-pill .pill-livedot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+  box-shadow: 0 0 0 0 rgba(248,248,245,0.7);
+  animation: pillPulse 2s ease-out infinite;
+}
+@keyframes pillPulse {
+  0% { box-shadow: 0 0 0 0 rgba(248,248,245,0.7); }
+  70% { box-shadow: 0 0 0 8px rgba(248,248,245,0); }
+  100% { box-shadow: 0 0 0 0 rgba(248,248,245,0); }
+}
+
+/* Toast (R4 → R6 v2 promoted to canon) */
+.pill-toast {
+  position: fixed; top: 24px; left: 50%;
+  transform: translateX(-50%) translateY(-12px);
+  background: var(--accent);
+  color: var(--bg);
+  padding: 10px 18px;
+  border-radius: 24px;
+  font-family: var(--font-sans);
+  font-size: 13px; font-weight: 500;
+  box-shadow: 0 4px 16px rgba(31,60,29,0.30);
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.18s, transform 0.18s;
+  z-index: 9999;
+  white-space: nowrap;
+}
+.pill-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.pill-toast::before {
+  content: '✓';
+  display: inline-block;
+  margin-right: 8px;
+  font-weight: 600;
+}
+
+/* ─── R6 — ERROR STATE (pill-level R6.2) ──────────────────── */
+#panel-pill {
+  --pill-error-bg: #3a201a;
+  --pill-error-border: #a04025;
+}
+#panel-pill .pill[data-phase="error"] {
+  background: var(--pill-error-bg);
+  border-color: var(--pill-error-border);
+  box-shadow:
+    0 1px 2px rgba(160,64,37,0.20),
+    0 12px 32px rgba(160,64,37,0.16);
+  animation: pillErrorShake 0.42s cubic-bezier(0.22, 1.0, 0.36, 1) 1;
+}
+#panel-pill .pill[data-phase="error"] .pill-action.is-primary {
+  background: var(--bg);
+  color: var(--pill-error-border);
+  border-color: var(--bg);
+}
+#panel-pill .pill[data-phase="error"] .pill-action.is-primary svg { stroke: var(--pill-error-border); }
+@keyframes pillErrorShake {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-3px); }
+  40%     { transform: translateX(3px); }
+  60%     { transform: translateX(-2px); }
+  80%     { transform: translateX(2px); }
+}
+/* Pill-context error mark — Q4=C inversion (2026-05-04):
+   Earlier this rule set --mark-field-color to --danger so the dashed
+   sphere went red on the oxblood pill. In practice "dark cool red on
+   warm dark red" killed all contrast — the dashed sphere disappeared.
+   Q4=C decision: in pill error context the mark stays CREAM (the pill
+   text color) for max contrast against oxblood. The dashed pattern
+   alone signals "broken" — distinguishing it from breathing/idle
+   which are also cream. The pill body's color shift + shake remain
+   the primary alert. */
+#panel-pill .pill .woven-mark[data-state="error"] {
+  --mark-field-color: var(--bg);  /* cream, not red */
+}
+#panel-pill .pill .woven-mark[data-state="error"] .wm-core {
+  fill: var(--bg);
+}
+#panel-pill .pill .woven-mark[data-state="error"] .wm-sphere {
+  opacity: 0.95;  /* push beyond canon 0.88 — dark oxblood is even less
+                     forgiving than cream surfaces canon was tuned for */
+}
+
+/* ─── Decisions table ─────────────────────────────────────── */
+#panel-pill .decisions {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  border-top: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+#panel-pill .decisions > div {
+  padding: 12px 0 12px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+}
+#panel-pill .decisions > div:nth-child(odd) {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-3); font-weight: 600;
+  padding-left: 0; padding-top: 14px;
+}
+#panel-pill .decisions code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--bg-elevated);
+  padding: 1px 5px; border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+  color: var(--text);
+}
+#panel-pill .decisions .opt-list {
+  display: flex; flex-direction: column;
+  gap: 3px; margin-top: 2px;
+}
+#panel-pill .decisions .opt-list li {
+  list-style: none;
+  padding-left: 16px; position: relative;
+  color: var(--text-2);
+}
+#panel-pill .decisions .opt-list li::before {
+  content: '○'; position: absolute; left: 0; color: var(--text-3);
+}
+#panel-pill .decisions .opt-list li.picked::before { content: '●'; color: var(--accent); }
+#panel-pill .decisions .opt-list li.picked { color: var(--text); font-weight: 500; }
+#panel-pill .qmark {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 12px; color: var(--accent); font-weight: 500;
+}
+#panel-pill .qmark::before { content: '? '; font-weight: 600; }
+
+#panel-pill .notes {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 12.5px; line-height: 1.55;
+  color: var(--text-2);
+}
+#panel-pill .notes strong { color: var(--text); font-weight: 600; }
+#panel-pill .notes ul { margin: 4px 0 0; padding-left: 16px; }
+#panel-pill .notes li { margin: 3px 0; }
+
+/* ─── Loom Weave (Hero visual) ────────────────────────────── */
+#panel-pill .loom-stage {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 28px;
+  margin: 0 0 24px;
+  position: relative;
+}
+#panel-pill .loom-stage::before {
+  content: 'loom · live phase cycle';
+  position: absolute; top: 10px; left: 12px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-transform: uppercase; letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+#panel-pill .loom-frame { display: block; margin: 0 auto; }
+#panel-pill .loom-controls {
+  display: flex; gap: 6px; justify-content: center;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+#panel-pill .loom-controls button {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600;
+  padding: 6px 12px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  color: var(--text-2);
+  cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  transition: all 0.12s;
+}
+#panel-pill .loom-controls button:hover { border-color: var(--accent); color: var(--accent); }
+#panel-pill .loom-controls button.active {
+  background: var(--accent); border-color: var(--accent); color: var(--bg);
+}
+#panel-pill .loom-table {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  border-top: 1px solid var(--border);
+  margin: 16px 0 20px;
+}
+#panel-pill .loom-table > div {
+  padding: 10px 0 10px 14px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12.5px; line-height: 1.55;
+}
+#panel-pill .loom-table > div:nth-child(odd) {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-3); font-weight: 600;
+  padding-left: 0; padding-top: 12px;
+}
+#panel-pill .loom-table code {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  background: var(--bg-elevated);
+  padding: 1px 5px; border-radius: 3px;
+  border: 1px solid var(--border-subtle);
+}
+#panel-pill .cell-states {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
+  margin: 12px 0;
+}
+#panel-pill .cell-states > div {
+  background: var(--bg);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 10px 6px 6px;
+  text-align: center;
+}
+#panel-pill .cell-states svg { display: block; margin: 0 auto 4px; width: 32px; height: 32px; }
+#panel-pill .cell-states .nm {
+  font-family: var(--font-mono);
+  font-size: 10px; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+}
+
+/* Param panel */
+#panel-pill .param-panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 0 0 20px;
+}
+#panel-pill .param-row {
+  display: grid;
+  grid-template-columns: 90px 1fr 60px;
+  gap: 12px; align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 12px;
+}
+#panel-pill .param-row:last-child { border-bottom: none; }
+#panel-pill .param-row > label {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase; letter-spacing: 0.08em;
+  color: var(--text-3); font-weight: 600;
+}
+#panel-pill .param-pick,
+#panel-pill .param-toggles { display: flex; gap: 4px; flex-wrap: wrap; }
+#panel-pill .param-pick button,
+#panel-pill .param-toggles button {
+  font-family: var(--font-mono);
+  font-size: 10.5px; font-weight: 600;
+  padding: 4px 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text-2);
+  cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  transition: all 0.12s;
+}
+#panel-pill .param-pick button:hover,
+#panel-pill .param-toggles button:hover { border-color: var(--accent); color: var(--accent); }
+#panel-pill .param-pick button.active,
+#panel-pill .param-toggles button.active {
+  background: var(--accent); border-color: var(--accent); color: var(--bg);
+}
+#panel-pill .param-row input[type="range"] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  outline: none;
+}
+#panel-pill .param-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+}
+#panel-pill .param-out {
+  font-family: var(--font-mono);
+  font-size: 11px; color: var(--text-2);
+  text-align: right;
+}
+#panel-pill .param-actions {
+  display: flex; gap: 8px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+#panel-pill .param-btn {
+  font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600;
+  padding: 8px 14px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  color: var(--bg);
+  cursor: pointer;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  transition: all 0.12s;
+}
+#panel-pill .param-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+#panel-pill .param-btn:nth-child(2),
+#panel-pill .param-btn:nth-child(3) { background: transparent; color: var(--accent); }
+#panel-pill .param-btn:nth-child(2):hover,
+#panel-pill .param-btn:nth-child(3):hover { background: var(--accent-bg); }
+
+#panel-pill .loom-collection {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  margin: 0;
+  min-height: 80px;
+  padding: 12px;
+  background: var(--bg-elevated);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+#panel-pill .loom-collection:empty::after {
+  content: 'no samples saved yet — click "+ Save to collection" to add';
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-3);
+  text-transform: uppercase; letter-spacing: 0.06em;
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 24px;
+}
+#panel-pill .loom-sample {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+#panel-pill .loom-sample:hover { border-color: var(--accent); }
+#panel-pill .loom-sample svg { display: block; width: 100%; height: 100px; }
+#panel-pill .loom-sample-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-3);
+  margin-top: 4px;
+  line-height: 1.3;
+  text-transform: lowercase; letter-spacing: 0.02em;
+}
+
+@media (max-width: 768px) {
+  body { padding: 32px 20px 80px; }
+  .anatomy { grid-template-columns: 1fr; gap: 24px; padding: 24px; }
+  .state-grid, .surfaces { grid-template-columns: 1fr 1fr; }
+  .topic-row { grid-template-columns: 1fr 1fr 1fr; }
+  #panel-pill .pill { width: 100%; max-width: 540px; }
+}
+
+/* ════════════════════════════════════════════════════════════════
+   CANON-TIER REFERENCE banner — pinned visual marker that this is
+   not exploratory spec but a canon-status document. Sits above the
+   lead so it cannot be missed when opening the page.
+   ════════════════════════════════════════════════════════════════ */
+.canon-banner {
+  background: var(--accent);
+  color: var(--bg);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  margin-bottom: 28px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.canon-banner-mark {
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  background: rgba(255,255,255,0.14);
+  border: 1px solid rgba(255,255,255,0.28);
+  border-radius: var(--radius-full);
+  padding: 4px 10px;
+  white-space: nowrap;
+  margin-top: 1px;
+}
+.canon-banner-text {
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--bg);
+}
+.canon-banner-text strong { font-weight: 700; }
+.canon-banner-text a {
+  color: var(--bg);
+  text-decoration: underline;
+  text-decoration-color: rgba(255,255,255,0.45);
+  text-underline-offset: 2px;
+}
+.canon-banner-text a:hover { text-decoration-color: var(--bg); }
+.canon-banner-text code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  background: rgba(0,0,0,0.18);
+  padding: 1px 6px;
+  border-radius: 3px;
+  color: var(--bg);
+}
+</style>
+</head>
+<body>
+
+<aside class="canon-banner" role="note">
+  <span class="canon-banner-mark">Canon · tier 1</span>
+  <div class="canon-banner-text">
+    <strong>Read before any mark or pill UI work.</strong>
+    This document is canon-tier reference for the Droploft brand mark and the
+    homepage pill drop-zone. The Mark · System / Catalog tabs are the binding
+    visual specification (they mirror <code>release/components.css §woven-mark</code>);
+    the Pill &amp; Drop tab is the binding behavioural specification for the
+    drop-zone state machine, hover, drop-coupling, and error path.
+    Prose-level rules (principles, decision logic, do / don't) live in
+    <a href="/release/RELEASE-CANON.md">RELEASE-CANON.md</a> §0.4 P7-P9
+    and §9c — read both together. When MD prose disagrees with this HTML,
+    the MD wins (per RELEASE-CANON §0.3); fix the HTML, do not loosen the MD.
+  </div>
+</aside>
+
+<header class="lead">
+  <span class="lead-eyebrow">Droploft · Canon mark + pill reference · 2026-05-11 · <strong>V17 (B&amp;W) · R18 pill</strong></span>
+  <h1>One <em>core</em>. One <em>field</em>. One <em>pill</em>.<br>The V17 mark + pill reference.</h1>
+  <p>
+    <span class="spec-new">V17 RESTORED 2026-05-10</span> — two-layer system (pebble field + settled stone core).
+    V18 / V19 / V19.2 / V19.3 explored a three-layer composition (added <code>.wm-pool</code> + reshaped core
+    into a mound silhouette) to encode the literal "signal → loft → artifact" narrative; ultimately reverted
+    because V17's simpler iconic system reads better at every scale (16-220 px) and keeps brand-mark clarity
+    over narrative literalness.
+  </p>
+  <p>
+    <strong>Kept from V19 era (the real wins):</strong> ① <em>B&amp;W color register</em> — <code>--mark-field-color</code>
+    default shifted from <code>var(--accent)</code> forest to <code>var(--text)</code> charcoal; topic-color
+    overrides via <code>data-topic="1..8"</code> still apply. ② Brand-canonical surfaces (anatomy, state-machine cards,
+    topbar) no longer hard-code <code>data-topic="1"</code> — they now render the V19 charcoal default.
+    V19 paths archived in <code>release/logo/*-v19.svg</code> as alternative "wide loft + mountain artifact"
+    canvas mark for future brand surfaces if needed.
+  </p>
+  <p>
+    <span class="spec-new">R18 · 2026-05-11 (pill)</span> Canon pill width retuned to <strong>460 px</strong>
+    (was 380, with d5-hero override at 520) — B-balance fits all phase content (idle 318 / reading 357 /
+    done 413 / error 424) plus the new multi-file <code>View all (N)</code> button. New <strong>idle:hover
+    soft halo</strong> (6 px ring + scale 1.02 + paused idle-breath) introduces a hint-strength step before
+    drag-over commits. <strong>Drag-over gets a breathing-ring animation</strong> (10 ↔ 14 px oscillation,
+    1.5 s) so it stays distinct from idle:hover's static halo. <strong>Multi-file UI</strong> aggregates in
+    the pill (<code>"Reading N files…"</code> / <code>"N weaves are live"</code>) and itemizes in the
+    existing SavedPopover (per-card copy + open). Drop-on-done/error <strong>auto-restarts</strong> the
+    upload chain (replace semantics — previous batch goes into the saved list).
+  </p>
+  <p>
+    Two specs merged into one canon-tier reference. The <strong>Mark system</strong>
+    (System / Catalog + API tabs) defines the field-pool-artifact composition, the
+    9-state machine grouped by intent (Quiet · Focus · Active · Compose · Done · Out-of-band),
+    the topic palette, and the surface placements. These are the binding visual contracts —
+    every mark in the product must trace back to a state and topic defined here.
+  </p>
+  <p>
+    The <strong>Pill &amp; Drop</strong> tab specifies the homepage drop-zone
+    island: 4-phase machine (idle → reading → done · or → error), hover state,
+    drop-coupling to canvas ripple (drag-drop fires at landing point;
+    click-pill fires at <code>set('done')</code>), and the Loom Weave hero
+    generator. The production implementation lives in
+    <code>release/page.js</code> + <code>release/components.css</code>;
+    this doc is the source of truth they implement against.
+  </p>
+</header>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     Top-level tab nav
+     ════════════════════════════════════════════════════════════════ -->
+<div class="tabs" role="tablist" aria-label="Spec sections">
+  <button class="tab" role="tab" aria-selected="true" aria-controls="panel-system" data-tab="system">
+    <span class="tab-num">01–02</span>
+    Mark · System
+  </button>
+  <button class="tab" role="tab" aria-selected="false" aria-controls="panel-catalog" data-tab="catalog">
+    <span class="tab-num">03–05</span>
+    Mark · Catalog &amp; API
+  </button>
+  <button class="tab" role="tab" aria-selected="false" aria-controls="panel-pill" data-tab="pill">
+    <span class="tab-num">06–12</span>
+    Pill &amp; Drop
+  </button>
+</div>
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     PANEL · SYSTEM (anatomy + state machine) — from logo doc
+     ════════════════════════════════════════════════════════════════ -->
+<section class="tab-panel is-active" id="panel-system" role="tabpanel" aria-labelledby="tab-system">
+
+<h2>1 · Anatomy</h2>
+<div class="h-sub">V17 · two layers (field + core) · plus optional chassis · B&amp;W color register from V19</div>
+
+<div class="anatomy">
+  <div class="anatomy-stage">
+    <span class="woven-mark" data-state="breathing">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+  </div>
+  <div class="anatomy-legend">
+    <dl>
+      <dt>Layer 1 · Core <span style="font-weight: 400; color: var(--text-2);">(settled stone)</span></dt>
+      <dd>The invariant <b>settled stone</b>. Solid <code>currentColor</code> fill (V19 B&amp;W register: defaults to <code>--text</code> charcoal; was <code>--accent</code> forest in V17 era). Path: <code>M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z</code> (V17.B, 40×17.3, aspect 2.31:1, centred y=16.5). Never animated, never recoloured (state animations live on the field, not the core). Renders alone at favicon size with the chassis.</dd>
+
+      <dt>Layer 2 · Field <span style="font-weight: 400; color: var(--text-2);">(pebble outline + state animations)</span></dt>
+      <dd>The <b>sphere / ripple / bloom / thinking-dots / crystal-dots / crack</b> layer drawn behind the core. Sphere path: <code>M-42,-2 C-42,-21 -23,-31 0,-31 ... Z</code> (V17 asymmetric pebble outline). Only the sphere is visible in static states; other field elements show only when the parent has the right <code>data-state</code>. Stroke uses <code>var(--mark-field-color)</code> which V19 routes to <code>var(--text)</code> charcoal by default; <code>data-topic</code> on the parent overrides to a viz palette colour.<br><br>Iteration: V18-V19.3 explored adding a <code>.wm-pool</code> sub-layer ("settled liquid surface") <span class="spec-removed">retired 2026-05-10 — three-layer composition traded iconic clarity for narrative literalness; alternative path archived in <code>release/logo/logo-v19.svg</code></span>.</dd>
+
+      <dt>Layer 3 · Chassis <span style="font-weight: 400; color: var(--text-2);">(optional, small scale)</span></dt>
+      <dd>Optional <b>rounded green square</b> around both, rotated -2°. Activated by the <code>.is-chassis</code> modifier. Used at 16-32 px chrome (favicon, topbar) where the field can't read. <em>Favicon keeps forest <code>#1f3c1d</code></em> even under V19 B&amp;W register — at 16 px the green chassis is the primary brand-recall anchor; consistency yields to legibility.</dd>
+
+      <dt>Layer 4 · Chassis <span style="font-weight: 400; color: var(--text-2);">(optional, small scale)</span></dt>
+      <dd>Optional <b>rounded green square</b> around all layers, rotated -2°. Activated by the <code>.is-chassis</code> modifier. Used at 16-32 px chrome (favicon, topbar) where the field outline and pool tint can't read. <em>Favicon keeps forest green</em> (the one surface where forest still appears at full strength) — at 16 px brand recall trumps register consistency. Inside chassis the artifact mound renders in cream (<code>#f8f8f5</code>) for contrast against the forest chassis.</dd>
+    </dl>
+  </div>
+</div>
+
+<h2>2 · State machine</h2>
+<div class="h-sub">9 states · grouped by intent · field-driven · core animates only when state demands it</div>
+
+<!-- Intent-family legend strip — added R14 (2026-05-10).
+     Six groupings derived from what each state semantically MEANS to the user,
+     not what shapes are available. Visuals derive from intent. -->
+<div class="intent-legend">
+  <div class="intent-row">
+    <span class="intent-tag">QUIET</span>
+    <span class="intent-meaning">"I exist / I'm alive in background" — <code>idle</code>, <code>breathing</code></span>
+  </div>
+  <div class="intent-row">
+    <span class="intent-tag">FOCUS</span>
+    <span class="intent-meaning">"I just took notice" — <code>listening</code></span>
+  </div>
+  <div class="intent-row">
+    <span class="intent-tag">ACTIVE</span>
+    <span class="intent-meaning">"I'm doing the work" — <code>pulsing</code></span>
+  </div>
+  <div class="intent-row">
+    <span class="intent-tag">COMPOSE</span>
+    <span class="intent-meaning">"I'm assembling output" — <code>weaving</code></span>
+  </div>
+  <div class="intent-row">
+    <span class="intent-tag">DONE</span>
+    <span class="intent-meaning">"I finished" — <code>resolved</code></span>
+  </div>
+  <div class="intent-row">
+    <span class="intent-tag">OUT-OF-BAND</span>
+    <span class="intent-meaning">"Take attention / something broke / system phase" — <code>notify</code>, <code>error</code>, <code>loading</code></span>
+  </div>
+</div>
+
+<!-- State grid · 8 states grouped by intent (R14 · 2026-05-10).
+     V17.B inline paths — sphere + core source paths now match runtime
+     CSS d: override (no more lying source). Receiving + Processing cards
+     deleted; their data-state names continue to work as aliases (see
+     §Deprecated below). -->
+<div class="state-grid">
+
+  <div class="state-divider">Quiet · "I exist / I'm alive"</div>
+
+  <!-- IDLE -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="idle">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Idle</div>
+      <div class="state-when">Brand mark at rest. Static; no animation.</div>
+      <div class="state-fires">data-state="idle"</div>
+    </div>
+  </div>
+
+  <!-- BREATHING -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="breathing">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Breathing</div>
+      <div class="state-when">Loft is alive. Sphere scales 0.96 → 1.04 over 4 s, infinite.</div>
+      <div class="state-fires">data-state="breathing"</div>
+    </div>
+  </div>
+
+  <div class="state-divider">Focus · "I just took notice"</div>
+
+  <!-- LISTENING -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="listening">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Listening</div>
+      <div class="state-when">Sphere tightens to 0.92 over 200 ms, releases. Pupil-contraction analogy.</div>
+      <div class="state-fires">data-state="listening"</div>
+    </div>
+  </div>
+
+  <div class="state-divider">Active · "I'm doing the work"</div>
+
+  <!-- PULSING · "Interior thinking" (R15) — sphere static, 3 thinking dots
+       fade in/out at staggered positions inside basin, stone micro-pulse -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="pulsing">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <g class="wm-thinking-dots">
+          <circle cx="-12" cy="-8" r="1.8"/>
+          <circle cx="8"   cy="-15" r="1.8"/>
+          <circle cx="-4"  cy="2"   r="1.8"/>
+        </g>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Pulsing</div>
+      <div class="state-when">Interior thinking. 3 slate-blue dots fade at staggered positions inside basin; stone micro-pulse 0.98 → 1.02. Sphere stays static. 1.4 s, infinite.</div>
+      <div class="state-fires">data-state="pulsing"</div>
+    </div>
+  </div>
+
+  <div class="state-divider">Compose · "I'm assembling the output"</div>
+
+  <!-- WEAVING · "Crystallizing" (R15) — 3 dots fall from basin top to stone, stone subtly grows per arrival -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="weaving">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <g class="wm-crystal-dots">
+          <circle cx="-15" cy="-30" r="1.8"/>
+          <circle cx="6"   cy="-30" r="1.8"/>
+          <circle cx="-2"  cy="-30" r="1.8"/>
+        </g>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Weaving</div>
+      <div class="state-when">Crystallizing. 3 dots fall from basin top, settle onto stone, fade. Stone subtly grows per arrival. 1.8 s, dots staggered 0.4 s.</div>
+      <div class="state-fires">data-state="weaving"</div>
+    </div>
+  </div>
+
+  <div class="state-divider">Done · "I finished"</div>
+
+  <!-- RESOLVED -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="resolved">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-ripple" d="M-14,17 C-14,9 -8,3 0,3 C8,3 14,9 14,17 C14,25 8,31 0,31 C-8,31 -14,25 -14,17 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Resolved</div>
+      <div class="state-when">Settling moment. Stone lifts (–2 px) + scales (+4%) + lands; single ripple expands once from landing point. <strong>One-shot</strong> per state-enter, not a loop.</div>
+      <div class="state-fires">data-state="resolved"</div>
+    </div>
+  </div>
+
+  <div class="state-divider">Out-of-band · "External signal needs attention / something broke / system phase"</div>
+
+  <!-- NOTIFY -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="notify">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <g class="wm-bloom">
+          <path d="M-14,-32 A35,35 0 0,1 14,-32"/>
+          <path d="M32,-14 A35,35 0 0,1 32,14"/>
+          <path d="M14,32 A35,35 0 0,1 -14,32"/>
+          <path d="M-32,14 A35,35 0 0,1 -32,-14"/>
+        </g>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Notify</div>
+      <div class="state-when">@-mention or Loft action. 4 quadrant arcs (NE/SE/SW/NW) pulse in ochre, sequenced.</div>
+      <div class="state-fires">data-state="notify"</div>
+    </div>
+  </div>
+
+  <!-- ERROR · "Cracked vessel" (R15) — static dashed-red sphere + vertical zigzag crack -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="error">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-crack" d="M -1 -31 L 2 -22 L -2 -12 L 1 -2 L -1 8 L 0 18"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Error</div>
+      <div class="state-when">Cracked vessel. Static dashed-red sphere + vertical zigzag crack from basin top to stone. Subtle 3 s horizontal jitter (broken thing trying to settle). No rotation.</div>
+      <div class="state-fires">data-state="error"</div>
+    </div>
+  </div>
+
+  <!-- LOADING -->
+  <div class="state-card">
+    <span class="woven-mark" data-state="loading">
+      <svg viewBox="-50 -50 100 100" fill="none">
+        <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+        <path class="wm-core"   d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+      </svg>
+    </span>
+    <div class="state-meta">
+      <div class="state-name">Loading</div>
+      <div class="state-when">Replaces a generic spinner. Sphere stroke traces around itself (1.6 s linear).</div>
+      <div class="state-fires">data-state="loading"</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Deprecated states · backward-compat aliases (R14 · 2026-05-10) -->
+<div class="deprecated-states">
+  <div class="deprecated-header">Deprecated states</div>
+  <p>
+    Three names still resolve to the <code>pulsing</code> visual for backward
+    compatibility. Existing markup keeps working; new call sites should use
+    <code>pulsing</code> directly.
+  </p>
+  <ul class="deprecated-list">
+    <li><code>data-state="receiving"</code> → <code>pulsing</code> · was: V0 falling-drop visual (retired)</li>
+    <li><code>data-state="processing"</code> → <code>pulsing</code> · was: V0 6-ray sun-burst (retired)</li>
+    <li><code>data-state="scanning"</code> → <code>pulsing</code> · was: V0 alias of processing</li>
+  </ul>
+</div>
+
+</section>
+<!-- end #panel-system -->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     PANEL · CATALOG (topic palette + surfaces + API)
+     ════════════════════════════════════════════════════════════════ -->
+<section class="tab-panel" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog">
+
+<h2>3 · Topic palette</h2>
+<div class="h-sub">same mark · 6 categorical hues · core stays black, only field tints</div>
+
+<div class="topic-row">
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="1">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Forest</div>
+    <div class="topic-hex">#1f3c1d · viz-1</div>
+  </div>
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="2">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Olive bright</div>
+    <div class="topic-hex">#547c32 · viz-2</div>
+  </div>
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="3">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Saffron</div>
+    <div class="topic-hex">#a88744 · viz-3</div>
+  </div>
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="4">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Slate</div>
+    <div class="topic-hex">#32587c · viz-4</div>
+  </div>
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="5">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Iris</div>
+    <div class="topic-hex">#49327c · viz-5</div>
+  </div>
+  <div class="topic-cell">
+    <span class="woven-mark" data-state="breathing" data-topic="6">
+      <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg>
+    </span>
+    <div class="topic-name">Olive</div>
+    <div class="topic-hex">#54733b · viz-6</div>
+  </div>
+</div>
+
+
+<h2>4 · Surfaces</h2>
+<div class="h-sub">same mark · 6 product placements</div>
+
+<div class="surfaces">
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">01</span> · Topbar</span>
+    <h3>28 px · idle</h3>
+    <p>Default chrome. Hover and a drop falls from the basin's mouth onto the stone. Core stays invariant. <em>(R14.1: replaces V0 satellite-orbit with brand-native fall.)</em></p>
+    <div class="surf-mock">
+      <div class="mock-topbar">
+        <span class="woven-mark" data-state="idle" data-topic="1">
+          <svg viewBox="-50 -50 100 100" fill="none">
+            <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+            <g class="ww-drop" aria-hidden="true">
+              <circle fill="var(--accent)" cx="0" cy="-30" r="2.4"/>
+            </g>
+            <path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+          </svg>
+        </span>
+        <span class="name">Droploft</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">02</span> · Favicon</span>
+    <h3>16 px tab</h3>
+    <p>Browser tab. Same drop at smaller scale — registers as a quick mark of life on hover, intentionally subtle at 16 px.</p>
+    <div class="surf-mock">
+      <div class="mock-favicon-tab">
+        <span class="woven-mark" data-state="idle" data-topic="1">
+          <svg viewBox="-50 -50 100 100" fill="none">
+            <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+            <g class="ww-drop" aria-hidden="true">
+              <circle fill="var(--accent)" cx="0" cy="-30" r="3"/>
+            </g>
+            <path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+          </svg>
+        </span>
+        <span>Droploft · Home</span>
+      </div>
+    </div>
+  </article>
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">03</span> · AI stamp</span>
+    <h3>Inline label · 12 px</h3>
+    <p>Marks content as composed by Droploft. Just the droplet — no field, no chassis.</p>
+    <div class="surf-mock">
+      <span class="mock-pill">
+        <span class="woven-mark" data-state="idle">
+          <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z" style="fill:var(--accent)"/></svg>
+        </span>
+        Droploft by Droploft
+      </span>
+    </div>
+  </article>
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">04</span> · Loading</span>
+    <h3>Sphere draws around</h3>
+    <p>Replaces a generic spinner. Sphere stroke draws around itself on a 1.6 s loop.</p>
+    <div class="surf-mock">
+      <span class="woven-mark" data-state="loading" data-topic="1" style="width:56px;height:56px">
+        <svg viewBox="-50 -50 100 100" fill="none">
+          <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+          <path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+        </svg>
+      </span>
+    </div>
+  </article>
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">05</span> · Topic dock</span>
+    <h3>Open Lofts · stacked</h3>
+    <p>Sidebar / dock badges. Each Loft uses its <code>data-topic</code>. Field breathes faintly.</p>
+    <div class="surf-mock">
+      <div class="mock-stack">
+        <span class="woven-mark" data-state="breathing" data-topic="1"><svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg></span>
+        <span class="woven-mark" data-state="breathing" data-topic="3"><svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg></span>
+        <span class="woven-mark" data-state="breathing" data-topic="5"><svg viewBox="-50 -50 100 100" fill="none"><path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/></svg></span>
+      </div>
+    </div>
+  </article>
+
+  <article class="surf">
+    <span class="surf-eyebrow"><span class="surf-num">06</span> · Citation</span>
+    <h3>Inline marker · 14 px</h3>
+    <p>This passage was sourced from a Weave. Click pops the source list.</p>
+    <div class="surf-mock">
+      <p class="mock-cite">
+        Revenue grew 23 % QoQ
+        <span class="woven-mark" data-state="idle">
+          <svg viewBox="-50 -50 100 100" fill="none"><path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z" style="fill:var(--accent)"/></svg>
+        </span>
+        from APAC expansion.
+      </p>
+    </div>
+  </article>
+
+</div>
+
+
+<h2>5 · API</h2>
+<div class="h-sub">how to drop the mark anywhere</div>
+
+<div class="api-block">
+<span class="c">// Default brand mark — idle, forest topic</span><br>
+&lt;<span class="k">span</span> <span class="a">class</span>=<span class="a">"woven-mark"</span> <span class="a">data-state</span>=<span class="a">"idle"</span>&gt;<br>
+&nbsp;&nbsp;&lt;<span class="k">svg</span> <span class="a">viewBox</span>=<span class="a">"-50 -50 100 100"</span> <span class="a">fill</span>=<span class="a">"none"</span>&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="k">path</span> <span class="a">class</span>=<span class="a">"wm-sphere"</span> <span class="a">d</span>=<span class="a">"…"</span>/&gt;<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&lt;<span class="k">path</span> <span class="a">class</span>=<span class="a">"wm-core"</span> <span class="a">d</span>=<span class="a">"…"</span>/&gt;<br>
+&nbsp;&nbsp;&lt;/<span class="k">svg</span>&gt;<br>
+&lt;/<span class="k">span</span>&gt;<br><br>
+
+<span class="c">// Switch state — same DOM, just toggle the attribute</span><br>
+mark.dataset.state = <span class="k">"weaving"</span>;<br><br>
+
+<span class="c">// Topic affiliation — colour follows --viz-N</span><br>
+mark.dataset.topic = <span class="k">"3"</span>;<br><br>
+
+<span class="c">// High-density chrome — chassis modifier suppresses field</span><br>
+&lt;<span class="k">span</span> <span class="a">class</span>=<span class="a">"woven-mark is-chassis"</span> <span class="a">data-state</span>=<span class="a">"idle"</span>&gt;…&lt;/<span class="k">span</span>&gt;
+</div>
+
+</section>
+<!-- end #panel-catalog -->
+
+
+<!-- ════════════════════════════════════════════════════════════════
+     PANEL · PILL & DROP — from d4-pill-state-spec
+     ════════════════════════════════════════════════════════════════ -->
+<section class="tab-panel" id="panel-pill" role="tabpanel" aria-labelledby="tab-pill">
+
+  <h1 class="spec-h1">Pill state spec</h1>
+  <p class="spec-sub">
+    <strong>Round 7 · current</strong> —
+    <span class="spec-removed">REMOVED</span> ochre (broad), progress bar, state label, hero mark anchor, sparkline, weaving state, URLs in main copy.
+    <br>
+    <span class="spec-new">R5 SIMPLIFY</span> The 6-ray field and the falling-drop are <strong>retired</strong> for the pill. The mark vocabulary collapses to <strong>3 visual states</strong>: <code>breathing</code> (idle), <code>pulsing</code> (uploading + preview), <code>resolved</code> (done — same ripple, slower). Animation is now continuous across phase transitions because every active phase uses the SAME wmRipple keyframe, only the duration changes.
+    <br>
+    <span class="spec-new">R6 ADDS</span> <strong>Hover state</strong> (mouse over pill, no drag) — global rule, see <strong>Global</strong>. <strong>Error state</strong> (phase 05) for unsupported file types — see <strong>Error</strong> tab. <strong>Drop ripple</strong> couples to canvas: drop event fires immediate ripple at drop point; pill click → file pick fires ripple at <code>set('done')</code>.
+    <br>
+    <span class="spec-new">R7 ADDS (2026-05-05)</span> <strong>Variant C</strong> · signed-in idle state ("Go to your dashboard" + arrow, no folder, no saved chip) — see <strong>Idle</strong> tab. <strong>SavedPopover</strong> · click target of variant B's saved chip; full-screen overlay with centered card listing the visitor's saved weaves. Each card carries TWO affordances: <code>.saved-card-link</code> opens the doc, <code>.saved-card-copy</code> copies the share URL with green-check feedback. <strong>Free-tier cap:</strong> <code>SAVED_FREE_CAP = 10</code>; at-cap notice banner + ghost card row "+N more · Sign up to access them all →" handle the limit + conversion. <strong>Layout:</strong> 720 px modal + 2-column grid (auto-fill min 280 px → 1-col fallback on narrow viewports); ghost card spans both columns. <em>Iteration:</em> v1 popup + overlay auto-pick; v2 retired popup; v3 added cap + notice; v4 (same day) widened modal + grid layout per user "<em>做 2*4 的 column</em>". See <strong>Saved popover</strong> tab. <strong>Migration toast</strong> · one-shot post-signup confirmation when guest weaves auto-attach to a new account — see <strong>Migration toast</strong> tab. Driven by <code>release/mock-saved-state.js</code> until backend ships; markup + CSS stay byte-identical.
+    <br>
+    <span class="spec-new">NEW</span> Hero visual is <strong>"Loom Weave"</strong> as a <em>constraint-based generator</em>, not a single solution. Sliders + parameter sampling for endless iteration in canon-bounded design space. See <strong>Hero</strong> tab.
+    <br>
+    <span class="spec-new">R16 ADDS (2026-05-10)</span> <strong>Pill icon canon split</strong> — V17 woven-mark <span class="spec-removed">retired in pill scope</span>; pill now uses an explicit upload-tray icon (`.dz-pill-icon` with 3 sibling glyphs swapping per phase: upload / thinking dots / checkmark). V17 mark stays in topbar (brand identity). Doctrine: `release/CLAUDE.md` §11 — "V17 brand mark vs function icons — role separation". 4 phase decisions (idle / reading / done / error) with full hover/drag behaviors documented in <strong>Global</strong> tab below.
+  </p>
+
+  <nav class="pill-nav">
+    <button class="active" data-pp="global"><span class="num">06</span>Global</button>
+    <button data-pp="idle"><span class="num">07</span>Idle</button>
+    <button data-pp="uploading"><span class="num">08</span>Uploading</button>
+    <button data-pp="preview"><span class="num">09</span>Preview</button>
+    <button data-pp="done"><span class="num">10</span>Done</button>
+    <button data-pp="error"><span class="num">11</span>Error</button>
+    <button data-pp="saved-popover"><span class="num">12</span>Saved popover</button>
+    <button data-pp="migration-toast"><span class="num">13</span>Migration toast</button>
+    <button data-pp="hero"><span class="num">14</span>Hero · Loom Weave</button>
+  </nav>
+
+  <!-- ════════ GLOBAL ════════ -->
+  <section data-pp="global" class="active">
+    <h2>Global rules</h2>
+    <div class="panel-meta">applies to all 5 phases</div>
+    <div class="decisions">
+      <div>brand color</div>
+      <div><code>--accent #1f3c1d</code> only.<ul class="opt-list"><li class="picked">forest green for pill bg, mark stroke, loom strokes</li><li>ochre <code>#b89560</code> &nbsp;<span class="spec-removed">removed</span></li></ul></div>
+      <div>type</div>
+      <div><code>Inter</code> sans for copy, system mono for URL chips &amp; meta caps.</div>
+      <div>pill geometry</div>
+      <div><code>540 × 56</code> on the design stage; production landing pill scales to viewport. Radius <code>28</code>, padding <code>0 18 0 14</code>, dark forest fill.</div>
+      <div>icon system</div>
+      <div><span class="spec-new">R16 · 2026-05-10</span> <strong>Topbar = brand identity (V17 woven-mark) · Pill = function-explicit upload-tray icon (`.dz-pill-icon`)</strong>. Per user "可以替换成为更加明确的 upload icon" + new doctrine in `release/CLAUDE.md` §11 ("V17 mark only for brand identity surfaces; function widgets use explicit function icons"). Pill icon SVG (16×16 viewBox, cream stroke 1.5, 3 sibling glyph groups visible per phase):<ul class="opt-list"><li class="picked">`.dz-icon-upload` — tray + up-arrow (idle / drag-over / error)</li><li class="picked">`.dz-icon-thinking` — 3 dots staggered pulse (reading)</li><li class="picked">`.dz-icon-done` — checkmark (done)</li></ul>V17 mark in pill <span class="spec-removed">retired R16</span> — see Pill icon decision below for full canon.</div>
+
+      <div>pill icon · positioning + size</div>
+      <div><span class="spec-new">R17 · 2026-05-10 LOCKED</span> Per user "左侧边缘 margin 要更大一点 + icon 也要小一点":<ul class="opt-list"><li class="picked"><strong>left margin</strong>: 20 px (R16 was 14 px <span class="spec-removed">retired</span>) — icon breathes ~6 px more from pill left edge</li><li class="picked"><strong>size</strong>: 20 × 20 px (R16 was 24 × 24 <span class="spec-removed">retired</span>)</li><li class="picked"><strong>stroke-width</strong>: 1.6 (R16 was 1.5 <span class="spec-removed">retired</span>) — matches V17 mark default per user "icon 视觉风格和 logo 更接近"</li><li class="picked"><strong>linecap / linejoin</strong>: round (V17 mark convention)</li></ul></div>
+
+      <div>pill icon · idle</div>
+      <div><span class="spec-new">R17 · 2026-05-10 LOCKED</span> Visible glyph: <code>.dz-icon-upload</code> (V17-aligned: arrow shaft + arrow head + <strong>pebble-basin tray</strong>). Tray uses asymmetric smile-curve (<code>M2 10 C2 13, 5 14, 8 14 C11 14, 14 13, 14 10</code>) echoing V17 field's lower edge — replaces R16's geometric rect tray <span class="spec-removed">retired</span>. Animation: <code>pillIconIdleBob</code> 4 s ease-in-out infinite (translateY 0 → -1.5 px → 0), synced with pill body's <code>pillIdleBreath</code> rhythm.<ul class="opt-list"><li class="picked"><strong>Hover</strong>: pill body STAYS PLANTED (no transform — basin metaphor守身). Upload icon scales 1.12 with overshoot easing (380 ms cubic-bezier(0.34, 1.56, 0.64, 1)). Pill halo warms (`box-shadow` deepens to 12 px / 36 px / 0.18 alpha). `pillIdleBreath` pauses; on unhover smoothly resumes.</li><li>Iteration: R15.7 translateY(-2 px) lift <span class="spec-removed">retired — basin shouldn't pop UP</span> · R15.7-rev edge ripple <span class="spec-removed">retired — too noisy</span> · R15.12 V17 sphere reveal <span class="spec-removed">retired R16 — V17 not in pill anymore</span> · R16 (geometric rect tray) <span class="spec-removed">retired R17 — V17-aligned pebble basin</span> · R17 (current) pebble-basin + scale + halo warm.</li></ul></div>
+
+      <div>pill icon · reading</div>
+      <div><span class="spec-new">R17 · 2026-05-10 LOCKED</span> Visible glyph: <code>.dz-icon-reading-bar</code> — real horizontal progress bar (cream rect, fills 0% → 100% via <code>scaleX</code> over 2400 ms <code>pillIconReadingFill</code> ease-out one-shot, transform-origin: left center). Track sits at 30% opacity beneath fill. Per user "读条也要更加重要" — replaces R16's 3 staggered <code>pillIconDotPulse</code> dots <span class="spec-removed">retired R17 — too subtle, "loading" semantic better with real progress bar</span>. Duration matches page.js <code>fakeUpload</code> reading window so bar reaches 100% as state transitions to done.<ul class="opt-list"><li>No hover variation — reading phase is brief.</li></ul></div>
+
+      <div>pill icon · done</div>
+      <div><span class="spec-new">R17 · 2026-05-10 LOCKED</span> Visible glyph: <code>.dz-icon-done</code> (V17-aligned curved checkmark using Q bezier <code>M3 8 Q5 10, 7 12 Q10 9, 13 4</code> — replaces R16's straight-line checkmark <span class="spec-removed">retired</span>) + new sibling <code>.dz-icon-done-spark</code> (8 short radial line burst at clock positions 12/1:30/3/4:30/6/7:30/9/10:30). Per user "之后要跳出来打勾的东西" — celebratory pop with overshoot + radial spark. Enter animation: <code>pillIconCheckmarkPop</code> 640 ms cubic-bezier(0.34, 1.56, 0.64, 1) one-shot (scale 0 → 1.45 peak at 35% → 0.92 at 60% → 1.06 at 85% → 1, with reverse-spin -30° → +8° → -3° → +1° → 0; opacity 0 → 1). Spark fires concurrently via <code>pillIconDoneSpark</code> 720 ms ease-out one-shot (opacity 0 → 0.85 at 40% → 0; scale 0.6 → 1.4). Old <code>pillIconCheckmarkDraw</code> (480 ms scale 0.6→1.18→1) <span class="spec-removed">retired R17</span>.<ul class="opt-list"><li class="picked"><strong>Mark hover (precise gesture)</strong>: <code>pillIconCheckmarkBounce</code> 460 ms — checkmark scales 1.22 with overshoot. JS (page.js · bindDoneHoverRipple) fires <code>__wovenWaveRipple</code> at icon center on mouseenter; throttled 600 ms.</li><li class="picked"><strong>Whole-pill hover (loose gesture)</strong>: page.js · bindDonePillHoverRipple fires canvas ripple from PILL center; throttled 1500 ms. Pill body chrome unchanged.</li><li><code>cursor: pointer</code> on icon as affordance hint.</li><li>Iteration: R15.9 done mark hover (2+7 combo using V17 .wm-ripple ring + .wm-core squash) <span class="spec-removed">retired R16</span> · R16 plain CheckmarkDraw <span class="spec-removed">retired R17 — too gentle, "didn't pop"</span> · R17 (current) CheckmarkPop + DoneSpark.</li></ul></div>
+
+      <div>pill icon · error</div>
+      <div><span class="spec-new">R16 · 2026-05-10 LOCKED</span> Visible glyph: <code>.dz-icon-upload</code> (same V17-aligned upload glyph as idle, but recolored). Color shifts to madder <code>#b8452f</code>. Animation: <code>pillIconErrorShake</code> 320 ms ease-in-out one-shot (translateX -2 px → 2 px → 0).<ul class="opt-list"><li>Error semantics carried by upload-icon-in-madder + body shake on the pill itself (existing `pillErrorShake` chrome animation). The R15.2 "cracked vessel" V17 sphere + crack zigzag visual is <span class="spec-removed">retired R16</span>.</li></ul></div>
+      <div>hover (idle phase)</div>
+      <div><span class="spec-removed">R15.12 retired R16</span> — V17 sphere no longer in pill. See <strong>pill icon · idle</strong> decision above for current hover behavior.</div>
+
+      <div>hover (idle phase · soft halo)</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> Idle <em>hover</em> shows a deliberately weaker halo than drag-over so the strength ladder reads: idle quiet → idle:hover hint → drag-over commit.<ul class="opt-list"><li class="picked"><strong>6 px ring</strong>: <code>box-shadow: 0 0 0 6px var(--accent-ring), 0 10px 28px rgba(31,60,29,0.16)</code></li><li class="picked"><strong>scale(1.02)</strong></li><li class="picked"><strong>pillIdleBreath paused</strong> — <code>animation-play-state: paused</code> stops the idle box-shadow pulse while hover owns box-shadow (per release/CLAUDE.md §10 CSS animation vs :hover trap)</li><li>On unhover, pillIdleBreath resumes from where it paused — no visible snap.</li></ul></div>
+
+      <div>drag-over (any phase)</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> Triggered by either <code>body.d4-drag-active</code> (file enters anywhere on page) OR <code>.drop-zone.is-drag-over</code> (file directly over pill). Same bg + scale as R15.7, plus a <strong>breathing-ring animation</strong> so drag-over reads as "alive / listening for drop" vs idle:hover's static soft halo.<ul class="opt-list"><li class="picked"><strong>bg</strong>: <code>var(--accent-hover)</code> (lighter forest)</li><li class="picked"><strong>scale(1.04)</strong></li><li class="picked"><strong>animation</strong>: <code>pillDragActiveBreathe 1.5s ease-in-out infinite</code> — ring oscillates 10 ↔ 14 px; shadow alpha 0.26 ↔ 0.30.</li><li class="picked"><strong>Inner upload icon</strong> scales to <code>1.22</code> with overshoot easing 220 ms — icon focal during drop event.</li><li>Iteration: R15.7 (static 10 px ring) <span class="spec-removed">retired R18 — needed differentiation from idle:hover halo</span> · R15.11 "Drop here" overlay <span class="spec-removed">retired — "这个太丑了，回退"</span> · R18 (current) breathing ring.</li></ul></div>
+
+      <div>hover (done phase · whole-pill loose target)</div>
+      <div><span class="spec-new">R15.10 · 2026-05-10 LOCKED</span> Whole-pill hover triggers <code>__wovenWaveRipple</code> at pill center → global canvas chord-illumination (hLines/vLines). Throttled 1500 ms. Pill body itself unchanged. Brand thesis: <em>"the smallest gesture has page-wide consequence"</em>. Implementation: <code>page.js · bindDonePillHoverRipple</code>. Unaffected by R16 — doesn't depend on mark shape.</div>
+
+      <div>pill width (canon)</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> <code>width: 460px</code> (was 380 / d5-hero override 520). B-balance — fits all phases: idle 318 / reading 357 / done 413 / error 424 · with ~36 px buffer for multi-file done aside (<strong>View all (N)</strong> button). d5-hero desktop width override <span class="spec-removed">retired</span>; mobile @720 breakpoint kept at 340.</div>
+
+      <div>multi-file</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> Pill is single-row 56 px locked (canvas focal-point coupling), so multi-file UI is <em>aggregated</em> in pill + <em>itemized</em> in SavedPopover.<ul class="opt-list"><li class="picked"><strong>Reading</strong>: <code>"Reading N files…"</code> (single aggregate progress bar, no per-file detail).</li><li class="picked"><strong>Done main</strong>: <code>"N weaves are live"</code>.</li><li class="picked"><strong>Done aside</strong>: <code>Copy</code> + <code>View all (N)</code> + <code>Drop another</code>. The middle slot swaps between <code>data-spec-open</code> (single, "Open weave") and <code>data-spec-viewall</code> (multi, opens SavedPopover via the existing <code>[data-saved-trigger]</code> chip). JS toggles via <code>hidden</code> attribute keyed off batch count.</li><li class="picked"><strong>Copy in multi</strong>: clipboard = first URL only; toast = <code>"First URL copied · {N-1} more in saved"</code>. Per-card copy still available inside SavedPopover.</li><li class="picked"><strong>View all</strong>: programmatically clicks <code>[data-saved-trigger]</code> — single-source open/close logic stays in <code>mock-saved-state.js</code>.</li><li><strong>Drop-on-done with new batch</strong> = REPLACE semantics. Previous batch's weaves go into SavedPopover saved list (top, can mark <code>data-just-added</code> for highlight). Pill displays only the latest batch's count.</li></ul></div>
+
+      <div>drop-on-{done,error} re-entry</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> Dropping a new file on a pill in <code>done</code> or <code>error</code> state <em>auto-restarts</em> the upload chain — <code>set('idle')</code> resets chrome, then <code>fakeUpload({ skipFinalRipple: true, fileCount, firstFile })</code> walks reading → done. Previously the drop handler gated on <code>phase === 'idle'</code> only, silently ignoring drops onto done/error pills.</div>
+
+      <div>drop-on-reading (Case 5)</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> While <code>phase === 'reading'</code>, incoming drops are <em>refused</em>: toast <code>"Upload in progress, please wait"</code> + early return. Don't interrupt an in-flight batch. (Reading is a brief 2.4 s window so this rejection is rare in practice.)</div>
+
+      <div>multi-file partial-invalid (Case 6)</div>
+      <div><span class="spec-new">R18 · 2026-05-11 LOCKED</span> Drop N files with some valid (.html/.md) and some invalid (e.g. .pdf): skip the invalid subset, upload the valid subset, toast <code>"{K} skipped: {names} · use .html or .md"</code>. If ALL files are invalid → standard error state. <code>fakeUpload({ fileCount: valid.length, firstFile: valid[0] })</code> proceeds with the valid count.</div>
+
+      <div>hover (done icon · precise target)</div>
+      <div><span class="spec-removed">R15.9 retired R16</span> — V17 .wm-ripple/.wm-core no longer in pill. See <strong>pill icon · done</strong> decision above for current hover behavior (checkmark bounce + canvas ripple via page.js bindDoneHoverRipple).</div>
+      <div>drop coupling</div>
+      <div><span class="spec-new">R6</span> Each "drop event" fires <strong>one</strong> canvas ripple — never two. Two paths, two timings:<ul class="opt-list"><li class="picked"><strong>Drag-drop a file</strong> — ripple at <code>ev.clientX, ev.clientY</code> (exact drop point), fired in the <code>drop</code> event listener. Visceral feedback: file landed HERE.</li><li class="picked"><strong>Click pill → file picker → pick</strong> — ripple at pill center, fired at <code>set('done')</code> (after the 2.4s reading simulation). Click is silent; ripple celebrates the drop completing.</li><li>Both paths converge on <code>fakeUpload()</code> for state-machine progression. Only the timing of the canvas ripple differs.</li></ul></div>
+      <div>removed</div>
+      <div><span class="spec-removed">state label</span> <span class="spec-removed">progress bar</span> <span class="spec-removed">hero mark anchor</span></div>
+      <div>retained</div>
+      <div>Cycle dots indicator under pill (5 dots showing flow position). <span class="qmark">keep cycle dots, or also remove?</span></div>
+      <div>hero visual</div>
+      <div>An original <em>parametric Loom Weave</em> on the canvas grid. See <strong>Hero</strong> tab.</div>
+    </div>
+    <div class="notes">
+      <strong>Color philosophy:</strong> pill is a forest-green island. Everything inside (text, mark, dot, button, sparkline) is on a cream/white scale. No warm tone breaks the monolith.
+      <ul>
+        <li><strong>Cream</strong> <code>#f8f8f5</code> = primary text, mark stroke, primary CTA bg</li>
+        <li><strong>Cream-dim</strong> <code>rgba(248,248,245,.55)</code> = sub text, aside meta</li>
+        <li><strong>Cream-glass</strong> <code>rgba(255,255,255,.10/.20)</code> = secondary button bg / border</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ════════ IDLE ════════ -->
+  <section data-pp="idle">
+    <h2>Idle</h2>
+    <div class="panel-meta">phase 01 · awaiting drop / paste / click · <span style="color: var(--accent); font-weight: 700;">R5: two variants</span></div>
+
+    <div class="pill-stage" data-stage-label="variant a · first-time user · no saved files">
+      <div class="pill" data-phase="idle">
+        <div class="pill-mark-host" data-mark-state="breathing"></div>
+        <span class="pill-main">Drop in 3 seconds</span>
+        <span class="pill-aside">
+          <button class="pill-action is-iconbtn" aria-label="Upload file" title="Upload a file">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 10 V2"/>
+              <path d="M5 5 L8 2 L11 5"/>
+              <path d="M2 10 V13 a1 1 0 0 0 1 1 h10 a1 1 0 0 0 1 -1 V10"/>
+            </svg>
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <div class="pill-stage" data-stage-label="variant b · return user · 3 saved weaves · R6 text variant">
+      <div class="pill" data-phase="idle">
+        <div class="pill-mark-host" data-mark-state="breathing"></div>
+        <span class="pill-main">Drop in 3 seconds</span>
+        <span class="pill-aside">
+          <button class="pill-action" aria-label="My saved weaves (3)" title="My saved weaves · 3">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4 a1 1 0 0 1 1-1 h3 l2 2 h5 a1 1 0 0 1 1 1 v6 a1 1 0 0 1 -1 1 H3 a1 1 0 0 1 -1 -1 z"/>
+            </svg>
+            <span class="pill-action-text">3 saved</span>
+          </button>
+        </span>
+      </div>
+    </div>
+
+    <div class="pill-stage" data-stage-label="variant c · signed-in user · R7 NEW · go-to-dashboard CTA">
+      <div class="pill" data-phase="idle">
+        <div class="pill-mark-host" data-mark-state="breathing"></div>
+        <span class="pill-main">Go to your dashboard</span>
+        <span class="pill-aside">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3.5 8 H12.5 M9 4.5 L12.5 8 L9 11.5"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="decisions">
+      <div>icon (mark)</div>
+      <div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R4</span> <code>data-state="breathing"</code> · sphere breathing only (rays removed — idle is quiet, no broadcast). <strong>Same in all 3 variants</strong> — variants differ in main copy and aside affordance, not in the mark.</li></ul></div>
+
+      <div>main copy · variants A &amp; B</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">PICKED</span> "Drop in 3 seconds" — echoes hero headline. Brand promise stays consistent for any anonymous visitor regardless of visit count.</li></ul></div>
+
+      <div>main copy · variant C</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R7 NEW (2026-05-05)</span> "Go to your dashboard" — once signed-in, the pill stops asking the user to drop and starts pointing them at the place their work already lives. Per user 2026-05-05: "sign in 后主页不要显示 folder, 这个 drop cta 应该直接换成 go to dashboard". Pill renders as an <code>&lt;a href="/release/dashboard.html"&gt;</code> for native browser nav semantics, not a button.</li><li><span class="spec-removed">considered</span> "Drop in 3 seconds" + avatar chip aside (mirrors variant B with avatar replacing folder) — rejected: the homepage's job for signed-in visitors is to send them into the product, not give them a parallel re-upload UI.</li></ul></div>
+
+      <div>aside · variant A</div>
+      <div><ul class="opt-list">
+        <li class="picked"><span class="spec-new">NEW R5</span> upload glyph (arrow up out of tray). First-time user has nothing saved yet — only forward action exists, so the icon is the "do the thing" button.</li>
+        <li>folder glyph (rejected — implies a saved-files store the visitor doesn't have).</li>
+      </ul></div>
+
+      <div>aside · variant B</div>
+      <div><ul class="opt-list">
+        <li class="picked"><span class="spec-new">UPDATED R6</span> folder glyph + inline text label (e.g., "<strong>3 saved</strong>", "<strong>9+ saved</strong>" past 9). Pill has plenty of horizontal room; text reads at glance speed and retires the ochre dot from chrome surface entirely. <strong>Click → SavedPopover</strong> (see next section for the two-mode component spec).</li>
+        <li><span class="spec-removed">retired R6</span> folder glyph + ochre count badge (was R5) — number was 9px, hard to read at chrome scale; ochre dot was the last non-forest color on the pill surface.</li>
+      </ul></div>
+
+      <div>aside · variant C</div>
+      <div><ul class="opt-list">
+        <li class="picked"><span class="spec-new">R7 NEW</span> rightward arrow glyph (<code>→</code>, 14×14 viewBox, 1.6 stroke, cream <code>currentColor</code>). The arrow signals "this CTA navigates somewhere", matching the main copy's "Go to" phrasing. <strong>No saved chip, no folder, no avatar</strong> — signed-in homepage is intentionally minimal.</li>
+        <li><span class="spec-removed">considered</span> avatar circle with user initials — rejected: avatar reads as "account menu trigger" (clickable identity), but the menu already exists in the topbar; duplicating it in the hero pill creates two competing identity affordances.</li>
+      </ul></div>
+
+      <div>variant detection</div>
+      <div>Decision tree (priority top-down):
+        <ol style="margin: 4px 0 0 20px; padding: 0; list-style: decimal; line-height: 1.6;">
+          <li>Authenticated user (server-side session) → <strong>variant C</strong></li>
+          <li>Anonymous + <code>localStorage.getItem('droploft.savedCount') ≥ 1</code> → <strong>variant B</strong> (count drives the chip text + the SavedPopover mode-pick — see next section)</li>
+          <li>Otherwise → <strong>variant A</strong></li>
+        </ol>
+        Server-rendered when possible to avoid mark/text/aside flash. The current Phase 1 implementation uses <code>mock-saved-state.js</code> with URL hash params (<code>#as=cold|guest|guest-many|signedin|just-signed-up</code>) instead of real auth + storage; swap the data source when backend ships, the markup + CSS stay.
+      </div>
+    </div>
+
+    <div class="notes">
+      <strong>Job of idle (R7 update):</strong> the pill speaks differently to anonymous visitors (A &amp; B) vs signed-in users (C). The visit-count distinction (A vs B) is about <em>recognition</em>; the auth distinction (B vs C) is about <em>where they go next</em>.
+      <ul>
+        <li><strong>Variant A · first-time anonymous</strong> — pure invite. Upload glyph is the only action affordance; nothing else exists for them yet.</li>
+        <li><strong>Variant B · return anonymous (≥1 saved)</strong> — invite <em>plus</em> recognition. Folder + inline "<em>N</em> saved" says "your saved weaves are still here, here's how many"; chip click opens <strong>SavedPopover</strong>.</li>
+        <li><strong>Variant C · signed-in</strong> — redirect, not invite. The pill becomes a navigation primitive; it sends them into the product where their workspace lives.</li>
+        <li>Mark stays on <code>breathing</code> in all 3 — phase is still "idle", only the copy + aside change.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ════════ SAVED POPOVER (R7 NEW · v2 single-mode 2026-05-05) ════════ -->
+  <section data-pp="saved-popover">
+    <h2>Saved popover</h2>
+    <div class="panel-meta">click target of variant B's saved chip · <span style="color: var(--accent); font-weight: 700;">R7 v2 (2026-05-05)</span> · single overlay mode · per-card open + copy share link</div>
+
+    <div class="notes" style="margin-top: 0;">
+      <strong>Single overlay mode.</strong> Click on variant B's <code>N saved</code> chip opens a centered modal listing the visitor's locally-saved weaves. Full-screen forest-tinted backdrop, 480 px card with internal scroll, click backdrop / Esc / × to close.
+      <br><br>
+      <strong>Iteration:</strong>
+      <ul>
+        <li><strong>v1 (2026-05-05 morning)</strong> — popup (anchored, 360 px) + overlay (full-screen, 480 px), auto-picked by <code>savedCount</code> threshold (≤ 3 popup, &gt; 3 overlay). Per user "可以看数量，3 个以内做 pop up，3 个以上做 overlay".</li>
+        <li><strong>v2 (2026-05-05 afternoon)</strong> — popup retired per user "<em>这个还是只需要 overlay 模式就够了，删掉另外一个吧</em>". Single overlay treatment regardless of count.</li>
+        <li><strong>v3 (2026-05-05 evening)</strong> — Plan B free-tier cap added per user "<em>本身这个只是免费版的功能，需要上限，超了上限也需要提示</em>". <code>SAVED_FREE_CAP = 10</code>, ghost-card overflow row, at-cap slate-blue notice banner.</li>
+        <li><strong>v4 (2026-05-05 evening)</strong> — modal widened 480 → 720 px and list switched from single-column flex to 2-column CSS grid per user "<em>这个可以 做 2*4 的 column</em>". Cards reflow as <code>auto-fill, minmax(280px, 1fr)</code> → 2 cols on the standard 720 px modal, 1-col fallback if viewport shrinks the modal below ~600 px. Ghost card spans <code>1 / -1</code> regardless of column count.</li>
+      </ul>
+    </div>
+
+    <div class="decisions">
+      <div>structure</div>
+      <div><ul class="opt-list"><li class="picked">DOM tree: <code>.saved-popover &gt; .saved-popover-card &gt; (.saved-popover-head + .saved-popover-list + .saved-popover-foot)</code>. The root is the full-screen dim backdrop; the card is the inner content container. Click-detection uses <code>.saved-popover-card</code>.contains(e.target) — anything outside the card closes.</li></ul></div>
+
+      <div>head</div>
+      <div><ul class="opt-list"><li class="picked">Eyebrow "<code>SAVED ON THIS DEVICE</code>" (uppercase, 10.5 px) + meta "<code>{N} weaves · expire in 7 days</code>" (auto-pluralised, count-driven from <code>renderSavedCards</code>). Eyebrow doubles as the cross-device warning.</li><li>Close button <strong>×</strong> at top-right.</li></ul></div>
+
+      <div>cards · structure</div>
+      <div><ul class="opt-list"><li class="picked"><strong>SavedCard</strong> hosts <strong>two affordances</strong> as siblings (not nested — avoids the <code>&lt;a&gt;&lt;button&gt;</code> a11y anti-pattern):
+        <ol style="margin: 4px 0 0 20px; padding: 0; list-style: decimal; line-height: 1.6;">
+          <li><strong><code>.saved-card-link</code></strong> — an <code>&lt;a href="/release/{slug}.html"&gt;</code> covering band + body. Click anywhere on it opens the doc.</li>
+          <li><strong><code>.saved-card-copy</code></strong> — a <code>&lt;button&gt;</code> on the right with a chain-link icon. Click copies <code>shareUrlFor(slug)</code> via <code>navigator.clipboard.writeText</code> (with <code>document.execCommand('copy')</code> fallback for older / sandboxed contexts), then flashes a green check icon for 1.5 s via <code>.is-copied</code> class.</li>
+        </ol>
+        Per user 2026-05-05: <em>"每一个标签，都应该可以打开，或者复制分享链接"</em>.
+      </li></ul></div>
+
+      <div>cards · visual</div>
+      <div><ul class="opt-list"><li class="picked">Derives from the dashboard preview's <code>.dpv-card</code> aesthetic (color band + kind badge) but drops the SVG mockup — guest weaves don't have hand-crafted artwork. Per-kind band tints: HTML/MD/DATA/PDF/JSON each get their own hue from the viz-soft palette. Band width: 52 px with <code>padding: 0 10px</code> for badge breathing room. Body: title truncates with ellipsis, meta is "<code>{size} · {uploadedAgo}</code>". Copy button: 44 px wide flex-shrink: 0, <code>border-left</code> separator, hover bg <code>rgba(31,60,29,0.04)</code>.</li></ul></div>
+
+      <div>cards · copy state machine</div>
+      <div><ul class="opt-list"><li class="picked">Two stacked icons inside the button: <code>.ico-link</code> (default visible) and <code>.ico-check</code> (default hidden). Class flips:
+        <ul style="margin: 4px 0 0 20px; padding: 0;">
+          <li><code>.is-copied</code> — link fades + scales down, check fades + scales up. Used after a successful copy. Auto-removes after 1.5 s.</li>
+          <li><code>.is-failed</code> — color shifts to madder <code>#b8452f</code> + warm-overlay tint bg. Used when both clipboard paths fail (e.g. document not focused). Auto-removes after 1.5 s.</li>
+        </ul>
+      </li></ul></div>
+
+      <div>foot</div>
+      <div><ul class="opt-list"><li class="picked">Single CTA: "<code>Sign up to keep these forever →</code>" in <code>var(--accent)</code> forest, links to <code>/release/sign-in.html</code>. The 7-day expiry is the conversion lever; the foot is the explicit reminder.</li></ul></div>
+
+      <div>free-tier cap · constant</div>
+      <div><ul class="opt-list"><li class="picked"><code>SAVED_FREE_CAP = 10</code> at the top of <code>mock-saved-state.js</code>. <strong>One constant tunes everything</strong> — visible-list cap, ghost-card overflow threshold, and at-cap notice trigger all derive from it. Production cap-bump is a one-line change.</li></ul></div>
+
+      <div>free-tier cap · ghost card</div>
+      <div><ul class="opt-list"><li class="picked">When <code>docs.length &gt; SAVED_FREE_CAP</code>, <code>renderSavedCards</code> slices to the first <code>SAVED_FREE_CAP</code> entries and appends a single <strong>ghost card</strong> at the bottom: "<code>+ N more saved · Sign up to access them all →</code>" linking to <code>/release/sign-in.html</code>. The ghost card uses dashed band + dashed border + plus-icon (different visual register from real cards) and has no copy button — it's a CTA, not a real document.</li><li>Per user 2026-05-05: "Plan B — 显示前 10 项 + 底部 ghost card 行". Ghost card is normally unreachable for guests in healthy state (cap is hard-enforced server-side), but acts as defensive UI for any case where existing data has overflowed (e.g. cap raised then lowered, migration grace period, mock demos).</li></ul></div>
+
+      <div>free-tier cap · at-cap notice</div>
+      <div><ul class="opt-list"><li class="picked">When the visitor reaches the cap (<code>savedCount &gt;= SAVED_FREE_CAP</code> AND <code>auth === 'guest'</code>), <code>applyState</code> stamps <code>data-at-cap="true"</code> on <code>.saved-popover</code>. CSS reveals <code>.saved-popover-notice</code> — a small slate-blue tinted banner between the head and the card list:
+        <ul style="margin: 4px 0 0 20px; padding: 0;">
+          <li>Copy: <em>"You've reached the <strong>10</strong>-weave free limit on this device. <a class="notice-link" href="#">Sign up</a> to keep more forever."</em></li>
+          <li>Color register: <strong>slate-blue</strong> (system-marker overlay per RELEASE-CANON §3a v3) — this is the system informing the user about a soft limit, not an alarm. Forest red is reserved for real errors (file rejected); madder is reserved for explicit annotation overlays.</li>
+          <li>Icon: 14 px outline circle with <code>i</code>, slate-blue stroke. Conveys "info" register without warm/red alarm semantics.</li>
+        </ul>
+        Notice and ghost card are <strong>independent</strong> — at-cap notice fires when count reaches limit (count = 10); ghost card fires only when count exceeds limit (count = 11+). They can both appear together for theoretical over-cap states.
+      </li></ul></div>
+
+      <div>chrome</div>
+      <div><ul class="opt-list"><li class="picked"><strong>Backdrop:</strong> <code>position: fixed; inset: 0</code>, <code>background: rgba(31,60,29,0.32)</code>, <code>backdrop-filter: blur(2px)</code>. <strong>Card:</strong> <code>width: 720px; max-width: 100%</code>, 18 px radius, deep 2-layer shadow, <code>max-height: calc(100vh - 64px)</code> + <code>overflow-y: auto</code> for internal scroll. Body locked: <code>body.has-saved-overlay { overflow: hidden }</code>.</li><li>Note on glassmorphism: per CLAUDE.md §9 anti-patterns, <code>backdrop-filter: blur</code> on <em>cards</em> is forbidden. The blur here is on the <em>backdrop</em> (the full-screen dim layer), not on the card itself. The card stays solid <code>var(--surface)</code>.</li></ul></div>
+
+      <div>list layout</div>
+      <div><ul class="opt-list"><li class="picked"><strong>2-column CSS grid</strong> (R7 v4 · 2026-05-05) per user "做 2*4 的 column":
+        <pre style="margin: 4px 0; padding: 6px 10px; background: var(--surface-2, rgba(31,60,29,0.04)); border-radius: 4px; font-family: var(--font-mono); font-size: 11.5px;">.saved-popover-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.saved-card.is-ghost { grid-column: 1 / -1; }</pre>
+        <strong>auto-fill + minmax</strong> means the layout self-degrades: at the standard 720 px modal width, you get exactly 2 columns of ~332 px each; if the modal shrinks below ~600 px (e.g. mobile viewport), it falls back to 1 column without a media query. Ghost card always spans full width regardless of column count — its visual register (dashed border, plus icon, conversion CTA) reads better as a wide row than as one of two grid cells.
+      </li><li>Notice banner + footer + head are siblings of the grid, not inside it — they always stretch full card width.</li><li>5 × 2 = 10 cards fits in one screen at the standard cap (no scroll for cap-exact state); 6 × 2 = 12 cards (over-cap demo) needs a single small scroll inside the modal.</li></ul></div>
+
+      <div>open / close</div>
+      <div><ul class="opt-list"><li class="picked"><strong>Open</strong> from chip click. <strong>Close</strong> from any of: re-click chip, click backdrop (anywhere outside <code>.saved-popover-card</code>), Esc key, click <strong>×</strong> button, or click any <code>.saved-card-link</code> (which navigates away). Outside-click listener bound on <code>setTimeout(0)</code> after open so the originating click doesn't immediately close.</li></ul></div>
+
+      <div>animation</div>
+      <div><ul class="opt-list"><li class="picked">Backdrop opacity 0→1, 220 ms ease. Card <code>scale(0.96) → scale(1)</code>, 260 ms cubic-bezier-out. The card's scale-up gives the modal a "lifting into place" feel.</li></ul></div>
+
+      <div>backend handoff</div>
+      <div>Phase 1 reads from mock data in <code>mock-saved-state.js</code>:
+        <ul style="margin: 4px 0 0 20px; padding: 0;">
+          <li><code>#as=guest</code> — 3 docs, no notice, no ghost (under cap)</li>
+          <li><code>#as=guest-at-cap</code> — exactly 10 docs, notice shown, no ghost (at cap, fits exactly)</li>
+          <li><code>#as=guest-many</code> — 12 docs, notice shown, ghost card "+2 more" (over cap, demo-only state)</li>
+        </ul>
+        When the real backend ships, swap <code>resolveState()</code> to read auth + <code>localStorage</code> + server fetch; <code>shareUrlFor(slug)</code> swaps to the production short-link domain (e.g. <code>https://droploft.io/d/{slug}</code>); enforce <code>SAVED_FREE_CAP</code> server-side at upload time so over-cap state never actually exists in production. The DOM mutations stay byte-identical. <em>The CEO is finalising persistence + migration server-side; the UI is built to be data-source-agnostic.</em></div>
+    </div>
+  </section>
+
+  <!-- ════════ MIGRATION TOAST (R7 NEW) ════════ -->
+  <section data-pp="migration-toast">
+    <h2>Migration toast</h2>
+    <div class="panel-meta">post-signup confirmation · <span style="color: var(--accent); font-weight: 700;">R7 NEW (2026-05-05)</span> · one-shot, auto-dismiss</div>
+
+    <div class="notes" style="margin-top: 0;">
+      Fires once when an anonymous-with-saved-weaves user becomes signed-in (i.e. the homepage detects auth flipped <code>guest → user</code> AND the previous session had <code>savedCount ≥ 1</code>). The toast says <strong>"<em>N</em> documents added to your account"</strong> and confirms the silent server-side attach (per user 2026-05-05 axis 4 default: auto-attach on registration, no confirmation modal).
+    </div>
+
+    <div class="decisions">
+      <div>copy</div>
+      <div><ul class="opt-list"><li class="picked">"<em>{N}</em> documents added to your account" — past-tense, declarative, informational. Not a question, not a CTA.</li><li><span class="spec-removed">considered</span> "Successfully migrated <em>{N}</em> documents" — too systemy. The user did not ask to migrate; they signed up. The toast should reflect their mental model, not the server's.</li></ul></div>
+
+      <div>visual</div>
+      <div><ul class="opt-list"><li class="picked">Forest pill (<code>--accent</code> bg, <code>--bg</code> text, 999 px radius, 13 px sans, 500 weight) + 18 px circle-check icon. Mirrors the hero pill chassis at smaller scale so the toast reads as "the same product talking back". <code>position: fixed; top: 76px; left: 50%; translateX(-50%)</code> — hangs below the topbar, centered.</li></ul></div>
+
+      <div>animation</div>
+      <div><ul class="opt-list"><li class="picked">Enter: opacity 0→1 + <code>translateY(-12px)</code>→<code>0</code>, 260 ms cubic-bezier-out. Auto-dismiss at 4000 ms with reverse animation.</li></ul></div>
+
+      <div>trigger</div>
+      <div>Phase 1: <code>?as=just-signed-up</code> URL hash. When backend ships, the trigger becomes "auth state changed from anonymous to authenticated within this session AND prev <code>savedCount ≥ 1</code>" — server can pass <code>migrated_count</code> in the post-signup redirect.</div>
+
+      <div>placement</div>
+      <div>Top-center under topbar (76 px from top) — outside the hero/dashboard composition so it doesn't compete with main content for attention. <code>z-index: 80</code>, above SavedPopover (40) but below modal dialogs that the product hasn't built yet.</div>
+    </div>
+  </section>
+
+  <!-- ════════ UPLOADING ════════ -->
+  <section data-pp="uploading">
+    <h2>Uploading</h2>
+    <div class="panel-meta">phase 02 · file received, reading content</div>
+    <div class="pill-stage">
+      <div class="pill" data-phase="uploading">
+        <div class="pill-mark-host" data-mark-state="pulsing"></div>
+        <span class="pill-main">Reading <span class="pill-sub">growth-report-q1.html · 248 KB</span></span>
+        <span class="pill-aside"></span>
+      </div>
+    </div>
+    <div class="decisions">
+      <div>icon (mark)</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R5</span> <code>data-state="pulsing"</code> · sphere + cycling ripple. Same primitive as preview &amp; processing (only the wmRipple duration sets the tempo).</li><li><span class="spec-removed">retired R5</span> falling drop (was R4) — drop only had meaning at the upload moment; ripple covers the whole "active" arc.</li></ul></div>
+      <div>main copy</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">PICKED</span> "Reading <em>filename · size</em>" — anthropomorphizes nicely, no italic</li><li>"Parsing" / "Loading" (rejected — colder)</li></ul></div>
+      <div>aside</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">PICKED</span> nothing — let mark be the only progress signal</li><li>63% text (rejected — verbose)</li></ul></div>
+      <div>removed</div><div><span class="spec-removed">progress bar</span> <span class="spec-removed">% text</span></div>
+    </div>
+    <div class="notes"><strong>Job of uploading:</strong> confirm processing. Mark <code>pulsing</code> = sphere + cycling ripple wave. Identical visual to preview / processing — the user reads "still working" without any state-change flicker. Real Droploft publishes in 183ms; this state probably blinks past.</div>
+  </section>
+
+  <!-- ════════ PREVIEW ════════ -->
+  <section data-pp="preview">
+    <h2>Preview</h2>
+    <div class="panel-meta">phase 03 · weave being built, URL reserved</div>
+    <div class="pill-stage">
+      <div class="pill" data-phase="preview">
+        <div class="pill-mark-host" data-mark-state="pulsing"></div>
+        <span class="pill-main">Q1 2026 Growth Report</span>
+        <span class="pill-aside"></span>
+      </div>
+    </div>
+    <div class="decisions">
+      <div>icon (mark)</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R5</span> <code>data-state="pulsing"</code> · sphere + cycling ripple. Same as uploading — the icon does not switch visuals between phase 02 and phase 03.</li><li><span class="spec-removed">retired R5</span> 6-ray scanning field (was R4) — felt spiky, broke the wave language.</li><li><span class="spec-removed">retired R3</span> warp + weft.</li></ul></div>
+      <div>main copy</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R4</span> title only — URL removed entirely (every phase). URL surfaces only via Copy → toast.</li></ul></div>
+      <div>aside</div><div><ul class="opt-list"><li class="picked">nothing — preview is status, not action</li></ul></div>
+    </div>
+    <div class="notes"><strong>Job of preview:</strong> doc is rendering, identity (title) is reserved. The mark stays on <code>pulsing</code> from phase 02 — same wave, same tempo. The only thing that changes between uploading and preview is the pill copy ("Reading filename" → title). URL is implicit — never shown in pill, only delivered via Copy toast.</div>
+  </section>
+
+  <!-- ════════ DONE ════════ -->
+  <section data-pp="done">
+    <h2>Done</h2>
+    <div class="panel-meta">phase 04 · final settled state, copy / open / reset</div>
+    <div class="pill-stage">
+      <div class="pill" data-phase="done">
+        <div class="pill-mark-host" data-mark-state="resolved"></div>
+        <span class="pill-main">Your weave is live</span>
+        <span class="pill-aside">
+          <button class="pill-action is-iconbtn" data-spec-copy aria-label="Copy URL" title="Copy URL">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="9" height="9" rx="1.2"/><path d="M3 11 V3 a1 1 0 0 1 1 -1 h7"/></svg>
+          </button>
+          <button class="pill-action is-iconbtn" data-spec-open aria-label="Open weave" title="Open weave">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3 H3 a1 1 0 0 0 -1 1 v9 a1 1 0 0 0 1 1 h9 a1 1 0 0 0 1 -1 v-3"/><path d="M9 2 h5 v5"/><path d="M14 2 L7 9"/></svg>
+          </button>
+          <button class="pill-action is-primary" data-spec-refresh aria-label="Drop another" title="Drop another file">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8 a6 6 0 1 1 -1.8 -4.2"/><path d="M14 3 v3 h-3"/></svg>
+            <span class="pill-action-text">Drop another</span>
+          </button>
+        </span>
+      </div>
+    </div>
+    <div class="decisions">
+      <div>icon (mark)</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R17 · 2026-05-10 LOCKED</span> <code>.dz-icon-done</code> visible (V17-aligned curved checkmark, Q-bezier <code>M3 8 Q5 10, 7 12 Q10 9, 13 4</code>) + sibling <code>.dz-icon-done-spark</code> (8-line radial burst at clock 12 / 1:30 / 3 / 4:30 / 6 / 7:30 / 9 / 10:30). Enter animation: <code>pillIconCheckmarkPop</code> 640 ms cubic-bezier(0.34, 1.56, 0.64, 1) — scale 0 → 1.45 (peak 35%) → 0.92 (60%) → 1.06 (85%) → 1, with reverse-spin -30° → +8° → -3° → +1° → 0; opacity 0 → 1. Spark fires concurrently via <code>pillIconDoneSpark</code> 720 ms ease-out (opacity 0 → 0.85 at 40% → 0; scale 0.6 → 1.4). Per user "之后要跳出来打勾的东西". Hover behaviors: <strong>mark-precise hover</strong> fires <code>pillIconCheckmarkBounce</code> 460 ms (icon scale 1.22 overshoot) + JS canvas ripple from icon center, throttled 600 ms. <strong>Whole-pill loose hover</strong> fires JS canvas ripple from PILL center, throttled 1500 ms.</li><li><span class="spec-removed">retired R17</span> R16 plain <code>pillIconCheckmarkDraw</code> (480 ms scale 0.6→1.18→1) — "didn't pop", no celebration weight.</li><li><span class="spec-removed">retired R16</span> V17 <code>data-state="resolved"</code> sphere + ripple — V17 mark fully removed from pill scope per release/CLAUDE.md §11 (V17 = brand identity surfaces only).</li></ul></div>
+      <div>main copy</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R4</span> "Your weave is live" only. URL removed (per "no URL in any phase" rule). URL is delivered via Copy → toast.</li></ul></div>
+      <div>aside</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">UPDATED R4</span> 3 buttons: <code>[copy icon]</code> + <code>[open icon]</code> + <code>[↻ Drop another]</code>. <strong>Drop another is the only one with a text label</strong> — it's the conversion CTA (loop trigger), Copy/Open are utilities.</li></ul></div>
+      <div>copy feedback</div><div><span class="spec-new">UPDATED R4</span> Toast notification "URL copied to clipboard" instead of inline label change.</div>
+      <div>artifact peek</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R17.D · 2026-05-10 PROPOSED</span> <strong>Post-publish artifact card surfaces beside the pill</strong> — a small floating preview (≈ 110 × 140 px, white surface, soft shadow <code>0 8px 24px rgba(0,0,0,0.12)</code>, 6 px radius) rendering the just-published weave's first paragraphs as thin grey lines. Anchored to the <strong>right edge of the pill</strong>, partially overlapping the pill's right-end (~24 px overlap so it reads "emerging from" the pill). Enters 240 ms after pill enters done — fade-in 320 ms ease-out + translateY 8 px → 0 + scale 0.92 → 1. Stays through done state; dismisses on "Drop another" click or click-through to the live URL.<ul class="opt-list"><li><strong>Why a peek, not a full preview:</strong> the moment after success deserves a concrete artifact, not just text saying "live." A peek triggers click-through curiosity ("I want to see the whole thing"); a full preview eats the pill's role as the focal beat.</li><li><strong>Color register:</strong> peek = white surface (echoes dashboard cards), pill = forest. The contrast says "the artifact is content; the pill is product." Card content uses the actual weave's title font + 3 lines of body excerpt rendered as grey text bars.</li><li><strong>Click target:</strong> peek card is a link to the published weave's URL (same as pill's "Open weave" icon button — but click-through-able as a whole card).</li></ul></li><li>Iteration: pre-R17.D done state was just pill alone — no concrete proof of the published artifact. Boss feedback (2026-05-10): "done 状态需要让用户'看见'刚发布的东西，不只是文字说 live"</li></ul></div>
+      <div>publish-time badge</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R17.D · 2026-05-10 PROPOSED</span> <strong>Replace static "Publish in 3 sec" caption with measured "Publish · 0.8s" badge</strong> — small affordance below the pill (or in the pill's lower-right when in done state). Format: <code>Publish</code> link (text) + small forest-tinted pill-shaped badge with the actual measured publish time (e.g. <code>0.8s</code>, <code>1.2s</code>, etc., 1 decimal). Badge style: forest-bg <code>#1f3c1d</code>, cream text 11 px / 600 weight, padding 2 px 6 px, radius 999 px. <strong>The number is real, not decorative</strong> — captured from <code>performance.now()</code> delta between drop event and "live" state transition.<ul class="opt-list"><li><strong>Why a measured number:</strong> the Stage A copy promise is "Publish in 3 seconds." A real-time measured number under 3s on every drop is the proof — without proof, the claim reads as marketing.</li><li><strong>Why "Publish" + badge instead of plain text:</strong> the static caption "Publish in 3 sec" looks like decoration. A live-measured badge feels like a vital sign — small, factual, calm.</li><li><strong>If publish takes &gt; 3s</strong> (slow connection, large file): badge still shows actual time, no fail state. The promise is "fast", the badge is "this fast."</li></ul></li><li>Iteration: R12 caption "Publish in 3 sec" (static plain text) <span class="spec-removed">retired R17.D — proves nothing</span></li></ul></div>
+    </div>
+    <div class="notes"><strong>Job of done:</strong> celebrate briefly, prove the speed claim, give a concrete peek of the published artifact, then loop the user back. R17 split: pill = celebration + utilities (copy/open/drop another); artifact peek (R17.D proposed) = "see what you just made"; publish-time badge (R17.D proposed) = speed proof. Drop another remains the funnel CTA — but the artifact peek and publish-time badge mature the moment from "ok done" to "ok wow that worked AND it was fast AND there's the thing." Copy/Open are utility buttons (icon-only); Drop another wears text because it's the action we want them to take.</div>
+  </section>
+
+  <!-- ════════ ERROR ════════ -->
+  <section data-pp="error">
+    <h2>Error</h2>
+    <div class="panel-meta">phase 05 · file rejected — unsupported type · <span style="color: var(--accent); font-weight: 700;">R6 NEW</span></div>
+    <div class="pill-stage" data-stage-label="error · drag-drop of unsupported file (.exe, .zip, .pdf, etc.)">
+      <div class="pill" data-phase="error">
+        <div class="pill-mark-host" data-mark-state="error"></div>
+        <span class="pill-main">Unsupported file <span class="pill-sub">try .html or .md</span></span>
+        <span class="pill-aside">
+          <button class="pill-action is-primary" data-spec-error-reset aria-label="Try another" title="Try another file">
+            <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8 a6 6 0 1 1 -1.8 -4.2"/><path d="M14 3 v3 h-3"/></svg>
+            <span class="pill-action-text">Try another</span>
+          </button>
+        </span>
+      </div>
+    </div>
+    <div class="decisions">
+      <div>pill body</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R6.2</span> Background shifts <strong>forest <code>#1f3c1d</code> → oxblood <code>#3a201a</code></strong>. Same visual rhythm (dark pill on cream surface) but the warm dark-red registers immediately as "this is not normal". Border tints to madder <code>#a04025</code>; box-shadow gets a warm-red glow. Text stays cream for contrast.</li><li>keep forest-green pill, only change the mark &nbsp;<span class="spec-removed">earlier</span> — too subtle: small dashed-red mark on dark green did not read as alert at hero-distance viewing.</li></ul></div>
+      <div>icon (mark)</div><div><ul class="opt-list"><li class="picked"><span class="spec-new">R6.3 (2026-05-04)</span> <strong>Cream dashed sphere on oxblood pill</strong>. Two-layer revision:<ol style="margin: 4px 0 0 20px; padding: 0; list-style: decimal; line-height: 1.6;"><li><strong>Canon weight bump</strong> (Q1=B): global <code>data-state="error"</code> in <code>release/components.css</code> goes <code>stroke-width 1.4 → 2</code>, <code>dasharray 4 3 → 5 4</code>, <code>opacity 0.6 → 0.88</code>. Old weights were tuned for 96px state-machine cards but vanished at 32px chrome. New weights survive small scale.</li><li><strong>Pill-context inversion</strong> (Q4=C): inside the pill, override <code>--mark-field-color</code> back to <code>var(--bg)</code> (cream). Reason: dark cool red on warm dark red killed all contrast — the dashed sphere was invisible. Cream-on-oxblood maximizes contrast; the dashed pattern alone carries "this is broken" semantic vs cream solid sphere of breathing/idle.</li></ol></li><li><span class="spec-removed">overturned R6.2</span> dashed-red sphere on oxblood pill (per original canon) — invisible at chrome scale, contrast killed by red-on-red.</li><li><span class="spec-removed">overturned R6.1</span> solid red disc + cream center "alert eye" — over-amplified the mark; broke logo system's "core stays, field varies" rule.</li></ul></div>
+      <div>shake</div><div><span class="spec-new">R6.2</span> One-shot <code>pillErrorShake</code> animation on entering error state — 0.42s cubic-bezier-out, ±3px translate. Drives attention without becoming a continuous alarm.</div>
+      <div>main copy</div><div><ul class="opt-list"><li class="picked">"<strong>Unsupported file</strong>" + sub: "<em>try .html or .md</em>".<br>Two-part: assertion + remedy. No filename echoed (security + brevity).</li><li>"That file type isn't supported. Please drop a .html or .md file." &nbsp;<span class="spec-removed">rejected</span> — too long for pill width.</li></ul></div>
+      <div>aside</div><div><ul class="opt-list"><li class="picked">Single primary action: <code>[↻ Try another]</code>. Cream bg + madder text + madder svg stroke (matches the pill's new accent color). Resets state to <code>idle</code>.</li></ul></div>
+      <div>trigger</div><div><span class="spec-new">R6 NEW</span> Reachable from <code>idle</code> only via <strong>drag-drop with unsupported file extension</strong>. The <code>fileInput</code> element's <code>accept</code> attribute filters at OS picker level. Allowed extensions: <code>.html .htm .md .markdown</code>.</div>
+      <div>recovery</div><div><span class="spec-new">R6 NEW</span> <strong>"Try another" button → set('idle')</strong>. No timed auto-recovery: user explicitly acknowledges the rejection.</div>
+      <div>canvas ripple</div><div><span class="spec-new">R6 NEW</span> Drop event still fires <strong>one immediate ripple at drop point</strong>. The ripple is decoupled from the validation result — drop is a physical event that should always have a visible response, even if the file is rejected.</div>
+    </div>
+    <div class="notes">
+      <strong>Job of error:</strong> tell the user <em>what</em> went wrong + <em>how</em> to recover, in two clauses, without alarm. The page does not "fail" — it gates one specific input. The pill's color shift + one-shot shake are the alert; the mark stays canon-faint.
+      <br><br>
+      <strong>Design lineage (R6.1 → R6.2):</strong> earlier R6.1 tried to make the mark a solid red disc with cream center to fix readability. That broke the logo system's defined <code>data-state="error"</code> (dashed-red stroke at opacity 0.6 — small, faint, jittery). R6.2 reverts the mark to canon and instead changes the pill background to oxblood; alert reads cleanly at distance now without overriding the brand mark.
+      <br><br>
+      <strong>What we don't do here:</strong>
+      <ul style="margin: 4px 0 0 20px; line-height: 1.7; font-size: 13px; color: var(--text-2);">
+        <li>No modal / no dialog / no alert. The pill IS the recovery affordance.</li>
+        <li>No file-list rejection (we accept first file only; if first is invalid → error). Multi-file UX is a future scope.</li>
+        <li>No size-limit error variant yet — gated to extension validation only. <span class="qmark">Should size-limit have its own error variant or share this state with different copy?</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ════════ HERO · LOOM WEAVE GENERATOR ════════ -->
+  <section data-pp="hero">
+    <h2>Hero visual · Loom Weave generator</h2>
+    <div class="panel-meta">phase 06 · constraint-based generative system, not a single solution</div>
+
+    <p style="font-size: 13px; color: var(--text-2); max-width: 720px; margin: 0 0 18px; line-height: 1.6;">
+      <span class="spec-new">REWRITTEN</span> Loom Weave is a <strong>constraint set + generator</strong>, like a sonnet form.
+      The constraints (modulus, color, lattice, state vocabulary, phase choreography) define a bounded
+      design space; each instance is a sample. Endless iteration <em>within the constraint space</em> stays
+      canon-valid — that's how a long loop earns its keep.
+    </p>
+
+    <h3 style="font-size: 14px; font-weight: 600; margin: 24px 0 6px;">Constraint set (immutable)</h3>
+    <div class="loom-table">
+      <div>color</div><div>forest green <code>#1f3c1d</code> only · stroke + fill at varied opacity</div>
+      <div>modulus</div><div>cell size ∈ {12, 24, 48} px · all canon multiples of <code>--grid-gutter</code> (24)</div>
+      <div>state vocab</div><div>{empty, dot, h, v, cross, filled, dl, dr} · 8 atomic cell states</div>
+      <div>page anchor</div><div>spans <code>cols 3 / span 8</code> in 12-col page grid · centered band</div>
+      <div>phase shape</div><div>5 phases · each a function <code>(col, row, t) → cell state</code> · deterministic + time</div>
+      <div>geometry</div><div>rectangular lattice · uniform spacing · no rotations / no curves</div>
+    </div>
+
+    <h3 style="font-size: 14px; font-weight: 600; margin: 24px 0 6px;">Parameter space (samplable)</h3>
+
+    <div class="loom-stage" style="padding: 24px;">
+      <svg class="loom-frame" id="loomSvg" viewBox="0 0 624 336" fill="none" preserveAspectRatio="xMidYMid meet" style="max-width: 100%; display: block; margin: 0 auto;"></svg>
+      <div class="loom-controls" id="loomControls">
+        <button class="active" data-phase="idle">Idle</button>
+        <button data-phase="uploading">Uploading</button>
+        <button data-phase="preview">Preview</button>
+        <button data-phase="live">Live</button>
+        <button data-phase="done">Done</button>
+        <button data-phase="auto" style="margin-left: 12px;">▶ Auto</button>
+      </div>
+    </div>
+
+    <div class="param-panel" id="paramPanel">
+      <div class="param-row">
+        <label>cell size</label>
+        <div class="param-pick" data-param="cell_size">
+          <button data-val="12">12</button>
+          <button class="active" data-val="24">24</button>
+          <button data-val="48">48</button>
+        </div>
+      </div>
+      <div class="param-row">
+        <label>density</label>
+        <input type="range" min="10" max="60" value="30" step="5" data-param="density">
+        <span class="param-out" data-out="density">30%</span>
+      </div>
+      <div class="param-row">
+        <label>band width</label>
+        <div class="param-pick" data-param="band_width">
+          <button data-val="3">3</button>
+          <button data-val="5">5</button>
+          <button class="active" data-val="7">7</button>
+          <button data-val="9">9</button>
+          <button data-val="13">all</button>
+        </div>
+      </div>
+      <div class="param-row">
+        <label>opacity max</label>
+        <input type="range" min="20" max="80" value="55" step="5" data-param="opacity_max">
+        <span class="param-out" data-out="opacity_max">.55</span>
+      </div>
+      <div class="param-row">
+        <label>states</label>
+        <div class="param-toggles" data-param="states">
+          <button class="active" data-val="dot">dot</button>
+          <button class="active" data-val="h">h</button>
+          <button class="active" data-val="v">v</button>
+          <button class="active" data-val="cross">cross</button>
+          <button class="active" data-val="filled">filled</button>
+          <button data-val="dl">dl</button>
+          <button data-val="dr">dr</button>
+        </div>
+      </div>
+      <div class="param-row">
+        <label>phase pace</label>
+        <input type="range" min="800" max="3000" value="1800" step="200" data-param="phase_dur">
+        <span class="param-out" data-out="phase_dur">1.8s</span>
+      </div>
+      <div class="param-actions">
+        <button id="btnGenerate" class="param-btn">⟲ Generate random</button>
+        <button id="btnSave" class="param-btn">+ Save to collection</button>
+        <button id="btnReset" class="param-btn">reset to defaults</button>
+      </div>
+    </div>
+
+    <h3 style="font-size: 14px; font-weight: 600; margin: 24px 0 6px;">Sample collection</h3>
+    <p style="font-size: 12px; color: var(--text-3); margin: 0 0 10px;">Click "Save to collection" to snapshot current params. Click any sample to load.</p>
+    <div class="loom-collection" id="loomCollection"></div>
+
+    <h3 style="font-size: 14px; font-weight: 600; margin: 28px 0 6px;">8 cell states</h3>
+    <div class="cell-states" id="cellStatesDemo"></div>
+
+    <div class="notes" style="margin-top: 24px;">
+      <strong>Why this is the long-loop endpoint:</strong>
+      <ul>
+        <li>Constraints are <em>fixed</em> (modulus, color, vocab) — every variant is canon-valid by construction.</li>
+        <li>Parameters are <em>variable</em> — sample within the bounded space gives infinite distinct visuals.</li>
+        <li>"Generate random" + "Save to collection" creates the iteration loop. 100 saves = a comparable design grid.</li>
+        <li>Unlike the earlier 16,200-variant filter loop, every sample <strong>changes structural parameters</strong>, not just CSS noise. The variation actually carries signal.</li>
+        <li>Future: phase rule functions themselves can be parameter sets (rule shape, rule onset, rule density), turning Loom Weave into a fully scriptable parametric art system.</li>
+      </ul>
+    </div>
+  </section>
+
+</section>
+<!-- end #panel-pill -->
+
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// Top-level tab switching (Mark · System / Catalog / Pill)
+// ════════════════════════════════════════════════════════════════
+(function () {
+  var tabs = document.querySelectorAll('.tab');
+  var panels = document.querySelectorAll('.tab-panel');
+
+  function activate(name) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-tab') === name;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    panels.forEach(function (p) {
+      p.classList.toggle('is-active', p.id === 'panel-' + name);
+    });
+    if (history.replaceState) {
+      history.replaceState(null, '', '#' + name);
+    }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      activate(t.getAttribute('data-tab'));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    });
+  });
+
+  var initial = (location.hash || '').replace('#', '');
+  if (initial === 'system' || initial === 'catalog' || initial === 'pill') activate(initial);
+})();
+
+
+// ════════════════════════════════════════════════════════════════
+// Pill sub-tabs + shared mark + toast (from pill spec)
+// ════════════════════════════════════════════════════════════════
+(function() {
+  const navBtns = document.querySelectorAll('.pill-nav button');
+  const subPanels = document.querySelectorAll('section[data-pp]');
+
+  // Toast — local fallback (release/page.js's __wovenShowToast wins if present)
+  function showToast(text) {
+    if (typeof window.__wovenShowToast === 'function') {
+      window.__wovenShowToast(text);
+      return;
+    }
+    let el = document.getElementById('pillToast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'pillToast';
+      el.className = 'pill-toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = text;
+    requestAnimationFrame(() => el.classList.add('is-visible'));
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.remove('is-visible'), 1600);
+  }
+
+  document.querySelectorAll('[data-spec-copy]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const fakeUrl = 'droploft.io/d/a3x9k2';
+      navigator.clipboard?.writeText('https://' + fakeUrl).catch(() => {});
+      showToast('URL copied to clipboard');
+    });
+  });
+  document.querySelectorAll('[data-spec-open]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      showToast('Opening weave…');
+    });
+  });
+  document.querySelectorAll('[data-spec-refresh]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      showToast('Ready for another file');
+    });
+  });
+  document.querySelectorAll('[data-spec-error-reset]').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      showToast('Reset, try a .html or .md');
+    });
+  });
+
+  /* Single shared mark — created once, JS-moved between pill-mark-hosts
+     on tab switch. CSS animations continue uninterrupted because the SVG
+     element itself is the same DOM node throughout (no remount).
+
+     TODO (R16 · 2026-05-10): production hero pill no longer uses V17 mark
+     (replaced by explicit `.dz-pill-icon` upload-tray glyphs per CLAUDE.md
+     §11). The spec page's own mock pills below still inject this V17 SVG
+     into `.pill-mark-host` to demo the *legacy* mark vocabulary. Update
+     this block to render the new `.dz-pill-icon` (upload / thinking dots
+     / checkmark sibling glyphs) so the spec demos match production. Until
+     then, the Pill tab's per-phase mock pills are visually OUT OF DATE —
+     the canon text in the Global tab is the authoritative source. */
+  const sharedMark = document.createElement('div');
+  sharedMark.innerHTML = `
+    <svg class="woven-mark" data-state="breathing" viewBox="-50 -50 100 100" fill="none" style="width:32px;height:32px;">
+      <path class="wm-sphere" d="M-42,-2 C-42,-21 -23,-31 0,-31 C23,-31 42,-21 42,-2 C42,17 25,31 4,31 C-17,31 -42,17 -42,-2 Z"/>
+      <path class="wm-ripple" d="M-14,17 C-14,9 -8,3 0,3 C8,3 14,9 14,17 C14,25 8,31 0,31 C-8,31 -14,25 -14,17 Z"/>
+      <g class="wm-thinking-dots">
+        <circle cx="-12" cy="-8" r="1.8"/>
+        <circle cx="8"   cy="-15" r="1.8"/>
+        <circle cx="-4"  cy="2"   r="1.8"/>
+      </g>
+      <path class="wm-crack" d="M -1 -31 L 2 -22 L -2 -12 L 1 -2 L -1 8 L 0 18"/>
+      <g class="wm-bloom">
+        <path d="M-14,-32 A35,35 0 0,1 14,-32"/>
+        <path d="M32,-14 A35,35 0 0,1 32,14"/>
+        <path d="M14,32 A35,35 0 0,1 -14,32"/>
+        <path d="M-32,14 A35,35 0 0,1 -32,-14"/>
+      </g>
+      <path class="wm-core" d="M-20,16.5 C-20,12 -10,8 0,8 C10,8 20,12 20,16.5 C20,21 10,25 0,25 C-10,25 -20,21 -20,16.5 Z"/>
+    </svg>`;
+  const markEl = sharedMark.firstElementChild;
+
+  function activateMarkForSubTab(tabName) {
+    const panel = document.querySelector('section[data-pp="' + tabName + '"]');
+    if (!panel) return;
+    const hosts = panel.querySelectorAll('.pill-mark-host');
+    if (!hosts.length) return;
+    hosts[0].appendChild(markEl);
+    const firstState = hosts[0].dataset.markState || 'breathing';
+    if (markEl.dataset.state !== firstState) markEl.dataset.state = firstState;
+    for (let i = 1; i < hosts.length; i++) {
+      if (hosts[i].children.length === 0) {
+        const clone = markEl.cloneNode(true);
+        clone.dataset.state = hosts[i].dataset.markState || 'breathing';
+        hosts[i].appendChild(clone);
+      }
+    }
+  }
+  activateMarkForSubTab('idle');
+
+  navBtns.forEach(b => {
+    b.addEventListener('click', () => {
+      const target = b.dataset.pp;
+      navBtns.forEach(x => x.classList.toggle('active', x === b));
+      subPanels.forEach(p => p.classList.toggle('active', p.dataset.pp === target));
+      activateMarkForSubTab(target);
+    });
+  });
+
+  // Pre-seed the idle mark even though the panel-pill tab isn't active yet,
+  // so when the user opens it the mark renders without a re-init.
+  setTimeout(() => activateMarkForSubTab('global'), 0);
+  setTimeout(() => activateMarkForSubTab('idle'), 0);
+})();
+
+
+// ════════════════════════════════════════════════════════════════
+// Loom Weave — constraint-based parametric generator
+// ════════════════════════════════════════════════════════════════
+(function() {
+  const params = {
+    cell_size: 24,
+    density: 0.30,
+    band_width: 7,
+    opacity_max: 0.55,
+    states: { dot: true, h: true, v: true, cross: true, filled: true, dl: false, dr: false },
+    phase_dur: 1800
+  };
+
+  const COLS = 13, ROWS = 7;
+  const ACCENT = '#1f3c1d';
+
+  let CELL = params.cell_size, SPACING = CELL * 2;
+  let PAD = 24;
+  let W = COLS * SPACING - (SPACING - CELL) + PAD * 2;
+  let H = ROWS * SPACING - (SPACING - CELL) + PAD * 2;
+
+  const svg = document.getElementById('loomSvg');
+  if (!svg) return;
+
+  function recalcGeom() {
+    CELL = params.cell_size;
+    SPACING = CELL * 2;
+    W = COLS * SPACING - (SPACING - CELL) + PAD * 2;
+    H = ROWS * SPACING - (SPACING - CELL) + PAD * 2;
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.setAttribute('width', W);
+    svg.setAttribute('height', H);
+  }
+  recalcGeom();
+
+  function renderCell(col, row, state, t = 0, extra = 0) {
+    const cx = PAD + col * SPACING + CELL / 2;
+    const cy = PAD + row * SPACING + CELL / 2;
+    const half = CELL / 2;
+    const stroke = ACCENT;
+    const op = params.opacity_max;
+    if (state === 'empty') return '';
+    if (state === 'dot') return `<circle cx="${cx}" cy="${cy}" r="${CELL/16+0.5}" fill="${stroke}" opacity="${(op*0.6).toFixed(2)}"/>`;
+    if (state === 'h')    return `<line x1="${cx-half}" y1="${cy}" x2="${cx+half}" y2="${cy}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${(op*0.9).toFixed(2)}"/>`;
+    if (state === 'v')    return `<line x1="${cx}" y1="${cy-half}" x2="${cx}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${(op*0.9).toFixed(2)}"/>`;
+    if (state === 'cross') {
+      return `<line x1="${cx-half}" y1="${cy}" x2="${cx+half}" y2="${cy}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${op.toFixed(2)}"/>` +
+             `<line x1="${cx}" y1="${cy-half}" x2="${cx}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${op.toFixed(2)}"/>`;
+    }
+    if (state === 'filled') return `<rect x="${cx-half}" y="${cy-half}" width="${CELL}" height="${CELL}" fill="${stroke}" opacity="${(op*0.25 + extra*0.20).toFixed(2)}"/>`;
+    if (state === 'dl')   return `<line x1="${cx-half}" y1="${cy-half}" x2="${cx+half}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${(op*0.7).toFixed(2)}"/>`;
+    if (state === 'dr')   return `<line x1="${cx+half}" y1="${cy-half}" x2="${cx-half}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="${(op*0.7).toFixed(2)}"/>`;
+    return '';
+  }
+
+  function hash(col, row) {
+    const x = (col * 7919 + row * 65537);
+    const s = Math.sin(x) * 43758.5453;
+    return s - Math.floor(s);
+  }
+  function bandRange() {
+    const bw = params.band_width;
+    const center = Math.floor(COLS / 2);
+    const half = Math.floor(bw / 2);
+    return { start: center - half, end: center + half };
+  }
+  function inBand(col) { const b = bandRange(); return col >= b.start && col <= b.end; }
+  function pickIfEnabled(want, fallbackChain) {
+    if (params.states[want]) return want;
+    for (const f of fallbackChain) if (params.states[f]) return f;
+    return 'empty';
+  }
+
+  const rules = {
+    idle(col, row, t) {
+      const h = hash(col, row);
+      if (h < params.density) return pickIfEnabled('dot', ['filled', 'cross']);
+      if (params.states.filled) {
+        const pulseCell = Math.floor((t / 3000) % (COLS * ROWS));
+        const pc = pulseCell % COLS, pr = Math.floor(pulseCell / COLS);
+        if (col === pc && row === pr) {
+          const pp = ((t / 3000) % 1);
+          return { state: 'filled', extra: 1 - pp };
+        }
+      }
+      return 'empty';
+    },
+    uploading(col, row, t) {
+      if (!inBand(col)) return rules.idle(col, row, t);
+      const drawProgress = ((t / params.phase_dur) % 1);
+      const drawRow = Math.floor(drawProgress * ROWS);
+      if (row <= drawRow) return pickIfEnabled('v', ['cross', 'dot']);
+      return 'empty';
+    },
+    preview(col, row, t) {
+      if (!inBand(col)) return rules.idle(col, row, t);
+      const drawProgress = ((t / params.phase_dur) % 1);
+      const drawRow = Math.floor(drawProgress * ROWS);
+      if (row <= drawRow) return pickIfEnabled('cross', ['v', 'h']);
+      return pickIfEnabled('v', ['cross', 'dot']);
+    },
+    live(col, row, t) {
+      if (!inBand(col)) return rules.idle(col, row, t);
+      const phase = Math.sin(t / 300 + col * 0.6 + row * 1.1);
+      if (phase > 0.85 && params.states.filled) return { state: 'filled', extra: phase };
+      return pickIfEnabled('cross', ['v', 'h', 'dot']);
+    },
+    done(col, row, t) {
+      if (!inBand(col)) return rules.idle(col, row, t);
+      return pickIfEnabled('cross', ['v', 'h', 'dot']);
+    }
+  };
+
+  let currentPhase = 'idle';
+  let phaseStart = performance.now();
+  let autoCycle = false;
+  const PHASE_ORDER = ['idle', 'uploading', 'preview', 'live', 'done'];
+  function phaseDur(name) {
+    const base = params.phase_dur;
+    if (name === 'idle') return base * 1.9;
+    if (name === 'live') return base * 1.6;
+    if (name === 'done') return base * 1.4;
+    return base;
+  }
+
+  function frame(now) {
+    const t = now - phaseStart;
+    let svgInner = '';
+    for (let col = 0; col < COLS; col++) {
+      for (let row = 0; row < ROWS; row++) {
+        let s = rules[currentPhase](col, row, t);
+        let extra = 0;
+        if (typeof s === 'object') { extra = s.extra; s = s.state; }
+        svgInner += renderCell(col, row, s, t, extra);
+      }
+    }
+    svg.innerHTML = svgInner;
+
+    if (autoCycle && t > phaseDur(currentPhase)) {
+      const idx = PHASE_ORDER.indexOf(currentPhase);
+      currentPhase = PHASE_ORDER[(idx + 1) % PHASE_ORDER.length];
+      phaseStart = now;
+      const btns = document.querySelectorAll('#loomControls button');
+      btns.forEach(b => b.classList.toggle('active', b.dataset.phase === currentPhase || b.dataset.phase === 'auto'));
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.querySelectorAll('#loomControls button').forEach(b => {
+    b.addEventListener('click', () => {
+      const p = b.dataset.phase;
+      if (p === 'auto') {
+        autoCycle = !autoCycle;
+        b.classList.toggle('active', autoCycle);
+        if (autoCycle) phaseStart = performance.now();
+        return;
+      }
+      autoCycle = false;
+      currentPhase = p;
+      phaseStart = performance.now();
+      document.querySelectorAll('#loomControls button').forEach(x => x.classList.toggle('active', x === b));
+    });
+  });
+
+  const demos = [
+    { state: 'empty',  label: 'empty'  },
+    { state: 'dot',    label: 'dot'    },
+    { state: 'h',      label: 'h'      },
+    { state: 'v',      label: 'v'      },
+    { state: 'cross',  label: 'cross'  },
+    { state: 'filled', label: 'filled' },
+    { state: 'dl',     label: 'dl'     },
+    { state: 'dr',     label: 'dr'     }
+  ];
+  const dem = document.getElementById('cellStatesDemo');
+  if (dem) {
+    dem.innerHTML = demos.map(d => {
+      const inner = renderCellSingle(d.state);
+      return `<div><svg viewBox="0 0 24 24">${inner}</svg><div class="nm">${d.label}</div></div>`;
+    }).join('');
+  }
+  function renderCellSingle(state) {
+    const cx = 12, cy = 12, half = 12, stroke = ACCENT;
+    if (state === 'empty')  return `<rect x="0.5" y="0.5" width="23" height="23" fill="none" stroke="${stroke}" stroke-width="0.5" stroke-dasharray="2 2" opacity="0.2"/>`;
+    if (state === 'dot')    return `<circle cx="${cx}" cy="${cy}" r="1.5" fill="${stroke}" opacity="0.55"/>`;
+    if (state === 'h')      return `<line x1="${cx-half}" y1="${cy}" x2="${cx+half}" y2="${cy}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>`;
+    if (state === 'v')      return `<line x1="${cx}" y1="${cy-half}" x2="${cx}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>`;
+    if (state === 'cross')  return `<line x1="${cx-half}" y1="${cy}" x2="${cx+half}" y2="${cy}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/><line x1="${cx}" y1="${cy-half}" x2="${cx}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>`;
+    if (state === 'filled') return `<rect x="${cx-half}" y="${cy-half}" width="24" height="24" fill="${stroke}" opacity="0.18"/>`;
+    if (state === 'dl')     return `<line x1="${cx-half}" y1="${cy-half}" x2="${cx+half}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>`;
+    if (state === 'dr')     return `<line x1="${cx+half}" y1="${cy-half}" x2="${cx-half}" y2="${cy+half}" stroke="${stroke}" stroke-width="1.5" stroke-linecap="round" opacity="0.55"/>`;
+    return '';
+  }
+
+  function updateOut(name) {
+    const out = document.querySelector(`[data-out="${name}"]`);
+    if (!out) return;
+    if (name === 'density') out.textContent = Math.round(params.density * 100) + '%';
+    else if (name === 'opacity_max') out.textContent = '.' + Math.round(params.opacity_max * 100);
+    else if (name === 'phase_dur') out.textContent = (params.phase_dur / 1000).toFixed(1) + 's';
+  }
+  ['density', 'opacity_max', 'phase_dur'].forEach(updateOut);
+
+  document.querySelectorAll('.param-pick').forEach(g => {
+    const param = g.dataset.param;
+    g.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        g.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        params[param] = parseInt(b.dataset.val);
+        if (param === 'cell_size') recalcGeom();
+      });
+    });
+  });
+  document.querySelectorAll('.param-toggles').forEach(g => {
+    const param = g.dataset.param;
+    g.querySelectorAll('button').forEach(b => {
+      b.addEventListener('click', () => {
+        b.classList.toggle('active');
+        if (params[param]) params[param][b.dataset.val] = b.classList.contains('active');
+      });
+    });
+  });
+  document.querySelectorAll('input[type="range"][data-param]').forEach(sl => {
+    sl.addEventListener('input', () => {
+      const p = sl.dataset.param;
+      const v = parseFloat(sl.value);
+      if (p === 'density') params.density = v / 100;
+      else if (p === 'opacity_max') params.opacity_max = v / 100;
+      else if (p === 'phase_dur') params.phase_dur = v;
+      updateOut(p);
+    });
+  });
+
+  function randomFromArr(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+  document.getElementById('btnGenerate')?.addEventListener('click', () => {
+    params.cell_size = randomFromArr([12, 24, 48]);
+    params.density = Math.round((0.10 + Math.random() * 0.50) * 20) / 20;
+    params.band_width = randomFromArr([3, 5, 7, 9, 13]);
+    params.opacity_max = Math.round((0.25 + Math.random() * 0.55) * 20) / 20;
+    Object.keys(params.states).forEach(k => { params.states[k] = Math.random() > 0.4; });
+    if (!Object.values(params.states).some(Boolean)) params.states.cross = true;
+    params.phase_dur = randomFromArr([1000, 1400, 1800, 2200, 2600, 3000]);
+    syncUIFromParams();
+    recalcGeom();
+  });
+
+  function syncUIFromParams() {
+    document.querySelectorAll('.param-pick').forEach(g => {
+      const p = g.dataset.param;
+      g.querySelectorAll('button').forEach(b => b.classList.toggle('active', parseInt(b.dataset.val) === params[p]));
+    });
+    document.querySelectorAll('.param-toggles').forEach(g => {
+      g.querySelectorAll('button').forEach(b => b.classList.toggle('active', !!params.states[b.dataset.val]));
+    });
+    document.querySelectorAll('input[type="range"]').forEach(sl => {
+      const p = sl.dataset.param;
+      if (p === 'density') sl.value = params.density * 100;
+      else if (p === 'opacity_max') sl.value = params.opacity_max * 100;
+      else if (p === 'phase_dur') sl.value = params.phase_dur;
+      updateOut(p);
+    });
+  }
+
+  document.getElementById('btnReset')?.addEventListener('click', () => {
+    params.cell_size = 24; params.density = 0.30; params.band_width = 7;
+    params.opacity_max = 0.55;
+    params.states = { dot: true, h: true, v: true, cross: true, filled: true, dl: false, dr: false };
+    params.phase_dur = 1800;
+    syncUIFromParams(); recalcGeom();
+  });
+
+  const collection = [];
+  function renderSampleSnapshot(snapParams, phase = 'live', t = 1500) {
+    const cs = snapParams.cell_size, sp = cs * 2, pad = 10;
+    const w = COLS * sp - (sp - cs) + pad * 2;
+    const h = ROWS * sp - (sp - cs) + pad * 2;
+    const saved = { ...params, states: { ...params.states } };
+    Object.assign(params, snapParams, { states: { ...snapParams.states } });
+    let inner = '';
+    const oldPad = PAD, oldCell = CELL, oldSpacing = SPACING;
+    PAD = pad; CELL = cs; SPACING = sp;
+    for (let col = 0; col < COLS; col++) {
+      for (let row = 0; row < ROWS; row++) {
+        let s = rules[phase](col, row, t);
+        let extra = 0;
+        if (typeof s === 'object') { extra = s.extra; s = s.state; }
+        inner += renderCell(col, row, s, t, extra);
+      }
+    }
+    PAD = oldPad; CELL = oldCell; SPACING = oldSpacing;
+    Object.assign(params, saved);
+    return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet">${inner}</svg>`;
+  }
+  function renderCollection() {
+    const el = document.getElementById('loomCollection');
+    if (!el) return;
+    el.innerHTML = collection.map((s, i) => {
+      const meta = `cs:${s.cell_size} bw:${s.band_width} d:${Math.round(s.density*100)}% op:.${Math.round(s.opacity_max*100)}`;
+      return `<div class="loom-sample" data-i="${i}">${renderSampleSnapshot(s)}<div class="loom-sample-meta">${meta}</div></div>`;
+    }).join('');
+    el.querySelectorAll('.loom-sample').forEach(d => {
+      d.addEventListener('click', () => {
+        const i = parseInt(d.dataset.i);
+        Object.assign(params, collection[i], { states: { ...collection[i].states } });
+        syncUIFromParams(); recalcGeom();
+      });
+    });
+  }
+  document.getElementById('btnSave')?.addEventListener('click', () => {
+    collection.push({ ...params, states: { ...params.states } });
+    renderCollection();
+  });
+})();
+</script>
+
+</body>
+</html>

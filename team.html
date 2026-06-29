@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ════════════════════════════════════════════════════════════════════════
+     ⚠ DROPLOFT-REVIEW · 2026-04-30 · team.html  (see PLAN-2026-04-30.md §3.5)
+
+     Resolved this round:
+       [P1] WV-TEAM-02 · 4 swatches in the branding feature card now reference
+                         var(--accent) / var(--ochre) / var(--viz-5) / var(--viz-6).
+       [P1] WV-TEAM-04 · `.hero-h1 / .feat-h2 / .extras-title / .pricing-title`
+                         consolidated to .rel-display.is-hero / .is-section.
+                         Page-local .hero-h1 14ch line-wrap + .soft span color
+                         ported as .sec-hero overrides; the other 3 rules had
+                         no unique adornments and were deleted outright.
+       [P2] WV-TEAM-05 · OG/Twitter meta block added after meta description
+                         (og:title, og:description, og:url, og:image placeholder,
+                         twitter:card).
+
+     Resolved this round (continued):
+       [P1] WV-TEAM-03 · 19 mono sites swept (PLAN §1.3 decision ①B · 2026-04-30).
+                         All 19 decorative → var(--font-sans). No KEEP sites
+                         (team.html has no literal code blocks). Includes:
+                         hero-banner-tag, hero-fineprint, all 5 eyebrow variants
+                         (feat / extras / pricing / tree-merge / approval-active),
+                         mock-head-meta, audit/role/approval step labels,
+                         branding-label/domain/preview-co/foot, pricing-table
+                         section-row labels.
+
+     Stage A scaffold port (2026-04-30):
+       · Hero   → .plane.is-wide (centered, no visual mock)
+       · 01–05  → 5 individual .plane sections with .plane-split (text left, mock right)
+       · 06     → .plane.is-wide (bg-elevated, extras-grid)
+       · 07     → .plane.is-wide (id="pricing", pricing-table-wrap)
+       · Old .sec-*, .container, alternating .feat layout CSS removed.
+       · __wovenSelectors updated to scaffold-aligned selectors.
+
+     False positive (preserved as documentation):
+       NOTE[WV-TEAM-01-OK] · the `border-left: 2px solid var(--accent)` in
+                             .pricing-table .check is a CSS-drawn 14×7 checkmark
+                             glyph, not a banned content-block left-hairline.
+                             Inline NOTE comment retained for future reviewers.
+     ════════════════════════════════════════════════════════════════════════ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For teams · Droploft</title>
+<meta name="description" content="Droploft for Teams — shared workspaces, access control, audit logs, SSO, and enterprise-grade security. Built for teams that drop at scale.">
+<meta property="og:title" content="For teams · Droploft">
+<meta property="og:description" content="Droploft for Teams — shared workspaces, access control, audit logs, SSO, and enterprise-grade security. Built for teams that drop at scale.">
+<meta property="og:url" content="https://droploft.dify.ai/team">
+<!-- TODO: replace with 1200x630 hero image when designer ships -->
+<meta property="og:image" content="/release/logo/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* Droploft · Release · team.html */
+
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+/* Canvas backdrop — gridCanvas + bgCanvas. See release/page.js. */
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* ── R9+ Constellation hero canvas (lab-e port) ─────────────────────
+   "Team as network" metaphor: particles drift along structural rails
+   with edges drawn between any two within LINK_DIST. Forms a living
+   network graph behind the hero — each particle is a teammate, each
+   edge a working connection. Hero-only canvas, sits BEHIND text.    */
+.sec-hero { position: relative; }
+#teamHeroConstellation {
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.sec-hero .g { position: relative; z-index: 1; }
+
+/* ── HERO ─────────────────────────────────────────────────── */
+/* Hero banner pill removed 2026-04-30 — capsule UI banned per
+   RELEASE-CANON §8.2.  The "Team edition launches Q2" copy is
+   now folded into the inline eyebrow above the h1.
+
+   Layout: full-width centered (.hero-center), so the section
+   reads as a single anchored title block rather than the
+   span-2 / span-10 sidebar pattern used by content sections. */
+.sec-hero .hero-center {
+  text-align: left;
+}
+.sec-hero .hero-eyebrow-inline {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--text-2);
+  margin-bottom: var(--cell-half);          /* CELL/2 = 40 below eyebrow */
+}
+.sec-hero .hero-eyebrow-inline .eb-num {
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.sec-hero .rel-display.is-hero {
+  max-width: 14ch;
+}
+.sec-hero .plane-lede {
+  max-width: 60ch;
+  margin-top: var(--cell-q);                /* CELL/4 = 20 above lede */
+}
+.sec-hero .plane-actions {
+  justify-content: flex-start;
+  margin-top: var(--cell-half);              /* CELL/2 = 40 above CTA row */
+}
+.sec-hero .hero-fineprint {
+  margin-top: var(--cell-q);                 /* CELL/4 = 20 above fineprint */
+}
+/* `.soft` rule hoisted to components.css `.rel-display .soft` (2026-04-30). */
+
+/* Waitlist form — single-row email input + green CTA. Replaces the
+   former two-button hero (Join waitlist + See it in action) per
+   stage-a hero-capture pattern.  Centered under the h1 via the
+   sec-hero centered-container override. */
+.waitlist-form {
+  display: flex;
+  gap: var(--cell-e);                      /* CELL/8 = 10 */
+  max-width: 480px;
+  margin: var(--cell-half) 0 0;           /* CELL/2 above · left-aligned with h1 */
+  flex-wrap: wrap;
+}
+.waitlist-input {
+  flex: 1 1 240px;
+  /* CANON §0.4 P4 — was 14px 18px (forbidden); snap to CELL/8 + CELL/4.
+     Left/right padding bumped 20 → 22 to match the pill's curved edges:
+     a stadium-shape input wants placeholder text floating slightly inside
+     the curve rather than hugging it. */
+  padding: 10px 22px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  /* Match the CTA's pill shape (--radius-button → --radius-full).
+     Earlier --radius-sm gave a squarish input next to a pill button —
+     visually mismatched. */
+  border-radius: var(--radius-button);
+  transition: border-color 0.12s, background 0.12s;
+}
+.waitlist-input::placeholder { color: var(--text-3); }
+.waitlist-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.waitlist-cta {
+  /* CANON §0.4 P4 — was 14px 24px (forbidden); snap to CELL/8 + CELL/4 */
+  padding: 10px 20px;
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: background 0.12s, transform 0.15s, border-color 0.12s;
+}
+.waitlist-cta:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+
+.hero-fineprint {
+  font-family: var(--font-sans); font-size: 11.5px;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+}
+
+/* Mock containers */
+.mock {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+}
+.mock-head {
+  display: flex; align-items: center; justify-content: space-between;
+  /* CANON §0.4 P4 — was 14px 18px (forbidden); snap to CELL/8 + CELL/4 */
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+  color: var(--text);
+}
+.mock-head-meta {
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+/* CANON §0.4 P4 — was 14px 18px (forbidden); snap to CELL/8 + CELL/4 */
+.mock-body { padding: 10px 20px; }
+
+/* ─── Mock 1: Knowledge tree ──────────────────────────────── */
+.tree {
+  display: flex; flex-direction: column; gap: 4px;
+  font-family: var(--font-sans); font-size: 12.5px;
+}
+.tree-node {
+  display: flex; align-items: center; gap: 6px;
+  padding: 5px 8px;
+  color: var(--text);
+}
+.tree-node.l1 { font-weight: 600; padding-left: 0; }
+/* CANON §0.4 P4 — was 22px / 44px (forbidden); snap to CELL/4 / CELL/2 */
+.tree-node.l2 { padding-left: 20px; color: var(--text-2); }
+.tree-node.l3 { padding-left: 40px; color: var(--text-2); }
+.tree-node-icon {
+  width: 14px; height: 14px;
+  flex-shrink: 0; opacity: 0.55;
+}
+.tree-ssot {
+  display: inline-flex; align-items: center;
+  margin-left: 6px;
+  padding: 1px 6px;
+  background: var(--accent); color: #fff;
+  border-radius: var(--radius-full);
+  font-family: var(--font-sans); font-size: 9px; font-weight: 700;
+  letter-spacing: 0.06em;
+}
+.tree-merge {
+  /* CANON §0.4 P4 — was margin-top:12 padding:14 16 (forbidden); snap to CELL fractions */
+  margin-top: 10px; padding: 10px 20px;
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-sm);
+}
+.tree-merge-eyebrow {
+  font-family: var(--font-sans); font-size: 10px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+}
+.tree-merge-title {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.tree-merge-fact {
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text-2);
+  margin-bottom: 4px;
+}
+.tree-merge-fact b { color: var(--text); font-weight: 600; }
+.tree-merge-actions {
+  display: flex; gap: 8px; margin-top: 8px;
+}
+.tree-merge-actions span {
+  padding: 4px 10px;
+  font-family: var(--font-sans); font-size: 11.5px; font-weight: 500;
+  border-radius: var(--radius-sm);
+}
+.tree-merge-actions .accept {
+  background: var(--accent); color: #fff;
+}
+.tree-merge-actions .reject {
+  background: var(--surface); color: var(--text-2);
+  border: 1px solid var(--border);
+}
+
+/* ─── Mock 2: Members table ───────────────────────────────── */
+.members-table {
+  width: 100%;
+  font-family: var(--font-sans); font-size: 12.5px;
+}
+.members-table thead th {
+  text-align: left;
+  /* CANON §0.4 P4 — was 10px 14px (forbidden); snap to CELL/8 + CELL/4 */
+  padding: 10px 20px;
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.members-table tbody td {
+  /* CANON §0.4 P4 — was 10px 14px (forbidden); snap to CELL/8 + CELL/4 */
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text);
+}
+.members-table tbody tr:last-child td { border-bottom: none; }
+.member-avatar {
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.member-avatar-circle {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 10px; font-weight: 700;
+  color: #fff;
+}
+.member-avatar-circle[data-tone="forest"]  { background: var(--viz-1); }
+.member-avatar-circle[data-tone="olive"]   { background: var(--viz-2); }
+.member-avatar-circle[data-tone="saffron"] { background: var(--viz-3); }
+.member-avatar-circle[data-tone="iris"]    { background: var(--viz-5); }
+.role-pill {
+  display: inline-flex; padding: 2px 8px;
+  font-family: var(--font-sans); font-size: 10px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  border-radius: var(--radius-full);
+}
+.role-pill[data-role="admin"]  { background: var(--accent-bg);  color: var(--accent-text); }
+.role-pill[data-role="editor"] { background: var(--ochre-bg);   color: var(--ochre-text); }
+.role-pill[data-role="viewer"] { background: var(--bg);         color: var(--text-3); }
+
+/* ─── Mock 3: Audit log ───────────────────────────────────── */
+.audit-list {
+  display: flex; flex-direction: column; gap: 0;
+}
+.audit-row {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  gap: 12px;
+  align-items: start;
+  padding: 10px 0;
+  font-family: var(--font-sans); font-size: 12.5px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.audit-row:last-child { border-bottom: none; }
+.audit-dot {
+  width: 8px; height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-left: 8px;
+}
+.audit-text { color: var(--text-2); line-height: 1.5; }
+.audit-text b { color: var(--text); font-weight: 600; }
+.audit-time {
+  font-family: var(--font-sans); font-size: 10.5px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+
+/* ─── Mock 4: Approval workflow ───────────────────────────── */
+.approval {
+  padding: 0;
+}
+.approval-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.approval-step {
+  /* CANON §0.4 P4 — was 16px 14px (forbidden); snap to CELL/4 + CELL/8 */
+  padding: 20px 10px;
+  text-align: center;
+  border-right: 1px solid var(--border-subtle);
+  position: relative;
+}
+.approval-step:last-child { border-right: none; }
+.approval-step-num {
+  width: 22px; height: 22px;
+  margin: 0 auto 8px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  background: var(--bg);
+  color: var(--text-3);
+  border: 1px solid var(--border-subtle);
+}
+.approval-step.done .approval-step-num {
+  background: var(--accent); color: #fff; border-color: var(--accent);
+}
+.approval-step.active .approval-step-num {
+  background: var(--ochre); color: #fff; border-color: var(--ochre);
+}
+.approval-step-name {
+  font-family: var(--font-sans); font-size: 12px; font-weight: 600;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.approval-step-meta {
+  font-family: var(--font-sans); font-size: 10px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+.approval-active {
+  padding: 18px 22px;
+}
+.approval-active-eyebrow {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--ochre-text);
+  margin-bottom: 6px;
+}
+.approval-active-title {
+  font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.approval-active-meta {
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text-2); margin-bottom: 14px;
+}
+.approval-active-actions {
+  display: flex; gap: 8px;
+}
+.approval-active-actions span {
+  padding: 6px 14px;
+  font-family: var(--font-sans); font-size: 12.5px; font-weight: 600;
+  border-radius: var(--radius-sm);
+}
+.approval-active-actions .approve {
+  background: var(--accent); color: #fff;
+}
+.approval-active-actions .changes {
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border);
+}
+
+/* ─── Mock 5: Branding ────────────────────────────────────── */
+.branding-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.branding-input {
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+.branding-label {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 8px;
+}
+.branding-logo-preview {
+  height: 36px;
+  background: var(--bg);
+  border: 1px dashed var(--border-hover);
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-sans); font-size: 12px;
+  color: var(--text-3);
+}
+.branding-color-row {
+  display: flex; gap: 6px; align-items: center;
+}
+.branding-color-swatch {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+.branding-domain {
+  font-family: var(--font-sans); font-size: 13px;
+  color: var(--text);
+  padding: 8px 10px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}
+.branding-preview-card {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  padding: 18px 20px;
+  background: linear-gradient(135deg, var(--accent-bg), var(--bg));
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+}
+.branding-preview-co {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 6px;
+}
+.branding-preview-title {
+  font-family: var(--font-sans); font-size: 15px; font-weight: 600;
+  color: var(--text); margin-bottom: 4px;
+}
+.branding-preview-text {
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text-2); line-height: 1.55;
+  margin-bottom: 8px;
+}
+.branding-preview-foot {
+  font-family: var(--font-sans); font-size: 10px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+
+/* ════════════════════════════════════════════════════════════════
+   ALSO INCLUDED — 9 cards
+   ════════════════════════════════════════════════════════════════ */
+.extras-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+@media (max-width: 880px) { .extras-grid { grid-template-columns: 1fr; } }
+.extras-card {
+  padding: 22px 24px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+.extras-card h4 {
+  font-family: var(--font-sans);
+  font-weight: 600; font-size: 15.5px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.extras-card p {
+  font-family: var(--font-sans); font-size: 13px; line-height: 1.55;
+  color: var(--text-2);
+}
+
+/* ════════════════════════════════════════════════════════════════
+   PRICING TABLE
+   ════════════════════════════════════════════════════════════════ */
+.pricing-table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  overflow-x: auto;
+}
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-sans); font-size: 13px;
+  min-width: 760px;
+}
+.pricing-table th, .pricing-table td {
+  padding: 14px 18px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pricing-table thead th {
+  background: var(--bg);
+  font-family: var(--font-sans); font-size: 13px; font-weight: 600;
+  color: var(--text);
+  vertical-align: bottom;
+}
+.pricing-table thead th .tier-name {
+  display: block;
+  font-family: var(--font-sans); font-size: 16px; font-weight: 700;
+  margin-bottom: 4px;
+}
+.pricing-table thead th .tier-price {
+  font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+  color: var(--text-2);
+}
+.pricing-table thead th.feat {
+  background: var(--accent-bg);
+  border-bottom-color: var(--accent-border);
+}
+.pricing-table thead th.feat .tier-name { color: var(--accent-text); }
+.pricing-table tbody tr.section-row td {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-3);
+  background: var(--bg);
+  padding-top: 18px; padding-bottom: 8px;
+}
+.pricing-table tbody tr td:first-child {
+  color: var(--text-2);
+  font-weight: 500;
+}
+.pricing-table tbody tr td.center { text-align: center; }
+/* NOTE[WV-TEAM-01-OK] — flagged as `border-left: 2px solid var(--accent)` left-hairline
+   in the initial review, but this is a CSS-drawn 14×7 checkmark glyph (border-left +
+   border-bottom + 45° rotate). Not the banned content-block accent rail. No action. */
+.pricing-table tbody tr td .check {
+  display: inline-block; width: 14px; height: 7px;
+  border-left: 2px solid var(--accent);
+  border-bottom: 2px solid var(--accent);
+  transform: rotate(-45deg);
+  margin-bottom: 4px;
+}
+.pricing-table tbody tr td .dash {
+  display: inline-block;
+  width: 14px; height: 2px;
+  background: var(--text-3);
+  opacity: 0.4;
+}
+.pricing-table tbody tr td.feat-col { background: rgba(31,60,29,0.025); }
+
+/* ════════════════════════════════════════════════════════════════
+   Team features showcase — compressed tabs (R8+ · 2026-05-04)
+   ----------------------------------------------------------------
+   Replaces the previous 5 vertical sections (~3500px total) with
+   a single tabbed showcase (~700-900px). Left column = 5 vertical
+   tabs with eyebrow + title + 1-line desc; right column = mock
+   pane that swaps based on active tab.
+   ──────────────────────────────────────────────────────────────── */
+.team-showcase { padding: 96px 0; }
+.team-showcase .g { row-gap: 0; }
+.team-showcase-eyebrow {
+  grid-column: 1 / span 11;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 8px;
+}
+.team-showcase-title {
+  grid-column: 1 / span 11;
+  margin: 0 0 16px;
+}
+.team-showcase-lede {
+  grid-column: 1 / span 11;
+  font-size: 17px;
+  line-height: 1.55;
+  color: var(--text-2);
+  margin: 0 0 48px;
+  max-width: 64ch;
+}
+.team-tabs {
+  grid-column: 1 / span 4;
+  display: flex; flex-direction: column;
+  gap: 4px;
+}
+.team-tab {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  column-gap: 12px; row-gap: 2px;
+  padding: 14px 16px 14px 12px;
+  border: none; background: transparent;
+  text-align: left; cursor: pointer;
+  border-left: 2px solid transparent;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+.team-tab:hover { background: var(--hover); }
+.team-tab.is-active {
+  background: var(--bg-elevated);
+  border-left-color: var(--accent);
+}
+.team-tab-num {
+  grid-row: 1 / span 2;
+  font-family: var(--font-mono, monospace);
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  align-self: start; padding-top: 4px;
+}
+.team-tab.is-active .team-tab-num { color: var(--accent); }
+.team-tab-title {
+  font-size: 15px; font-weight: 600;
+  color: var(--text); line-height: 1.3;
+}
+.team-tab-desc {
+  font-size: 13px; line-height: 1.45;
+  color: var(--text-2);
+  margin-top: 2px;
+}
+.team-mock-pane {
+  grid-column: 5 / span 8;
+  position: relative;
+  min-height: 460px;
+}
+.team-mock-pane .feat-mock {
+  position: absolute; inset: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+  transform: translateY(6px);
+}
+.team-mock-pane .feat-mock.is-active {
+  opacity: 1; pointer-events: auto;
+  transform: translateY(0);
+}
+
+@media (max-width: 1100px) {
+  .team-tabs { grid-column: 1 / -1; }
+  .team-mock-pane { grid-column: 1 / -1; margin-top: 24px; }
+}
+</style>
+</head>
+
+<body data-page="team">
+
+<!-- Parametric grid backdrop — card-derived gridlines + warp particles -->
+<canvas id="gridCanvas" aria-hidden="true"></canvas>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+  <!-- ════════════════════════════════════════════════════════════
+       HERO · .rel-section.sec-hero (centered, no visual mock)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-hero">
+    <canvas id="teamHeroConstellation" aria-hidden="true"></canvas>
+    <div class="g">
+      <div class="span-12 hero-center">
+        <div class="hero-eyebrow-inline">
+          <span class="eb-num">Teams</span>
+          <span>Coming soon &middot; Q2 2026 &middot; Team edition launches Q2</span>
+        </div>
+
+        <h1 class="rel-display is-hero">
+          Droploft for <em class="is-focal">Teams</em>
+        </h1>
+
+        <p class="plane-lede">
+          Everything in the personal plan, plus shared workspaces, access control, audit logs,
+          SSO, and enterprise-grade security. Built for teams that drop at scale.
+        </p>
+
+        <form class="waitlist-form" onsubmit="event.preventDefault(); alert('Demo: waitlist signup stub');">
+          <input
+            type="email"
+            class="waitlist-input"
+            id="waitlist-email"
+            name="email"
+            placeholder="Work email"
+            autocomplete="email"
+            aria-label="Work email"
+            required>
+          <button type="submit" class="waitlist-cta">Join waitlist</button>
+        </form>
+
+        <p class="hero-fineprint">We&rsquo;ll notify you when Team Edition launches. No spam.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       01–05 · Team feature showcase · compressed tabs (R8+)
+       Replaces previous 5 vertical sections (~3500px) with single
+       tabbed pane (~700-900px). Left = 5 vertical tabs · Right =
+       mock pane that swaps based on active tab. JS at bottom of body.
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section team-showcase" id="features">
+    <div class="g">
+      <div class="team-showcase-eyebrow">5 capabilities · 1 workspace</div>
+      <h2 class="rel-display is-section team-showcase-title">Built for teams that publish at scale.</h2>
+      <p class="team-showcase-lede">
+        From source-of-truth to brand-locked output, every team workflow lives in one place.
+      </p>
+
+      <div class="team-tabs" role="tablist" aria-label="Team features">
+        <button class="team-tab is-active" data-mock="01" role="tab" aria-selected="true">
+          <span class="team-tab-num">01</span>
+          <span class="team-tab-title">Pinned Source &amp; Knowledge Tree</span>
+          <span class="team-tab-desc">Pin canonical docs as SSOTs; new info auto-merges with conflicts flagged.</span>
+        </button>
+        <button class="team-tab" data-mock="02" role="tab" aria-selected="false">
+          <span class="team-tab-num">02</span>
+          <span class="team-tab-title">Role-based access</span>
+          <span class="team-tab-desc">Admin, Editor, Viewer — control who can drop, edit, or read.</span>
+        </button>
+        <button class="team-tab" data-mock="03" role="tab" aria-selected="false">
+          <span class="team-tab-num">03</span>
+          <span class="team-tab-title">Audit log</span>
+          <span class="team-tab-desc">Every action tracked — who dropped, viewed, edited, shared, deleted.</span>
+        </button>
+        <button class="team-tab" data-mock="04" role="tab" aria-selected="false">
+          <span class="team-tab-num">04</span>
+          <span class="team-tab-title">Approval workflow</span>
+          <span class="team-tab-desc">Draft → Review → Approved gating with reviewer notifications.</span>
+        </button>
+        <button class="team-tab" data-mock="05" role="tab" aria-selected="false">
+          <span class="team-tab-num">05</span>
+          <span class="team-tab-title">Custom branding</span>
+          <span class="team-tab-desc">Your logo, brand colors, custom domain on every published doc.</span>
+        </button>
+      </div>
+
+      <div class="team-mock-pane">
+        <!-- 01 · Pinned Source & Knowledge Tree -->
+        <div class="feat-mock is-active" data-mock="01">
+          <div class="mock" data-topic="1">
+            <div class="mock-head">
+              <span>Acme Inc. &middot; Knowledge Base</span>
+              <span class="mock-head-meta">42 docs &middot; 3 SSOTs</span>
+            </div>
+            <div class="mock-body">
+              <div class="tree">
+                <div class="tree-node l1">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Engineering
+                </div>
+                <div class="tree-node l2">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  API Docs
+                </div>
+                <div class="tree-node l2">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  Architecture
+                </div>
+                <div class="tree-node l1">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Product
+                  <span class="tree-ssot">SSOT</span>
+                </div>
+                <div class="tree-node l1">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                  Finance
+                  <span class="tree-ssot">SSOT</span>
+                </div>
+                <div class="tree-node l2">
+                  <svg class="tree-node-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
+                  APAC Market Intelligence (v3)
+                </div>
+              </div>
+              <div class="tree-merge">
+                <div class="tree-merge-eyebrow">+ New info merged &middot; Revenue Forecast</div>
+                <div class="tree-merge-title">APAC Market Intelligence</div>
+                <div class="tree-merge-fact"><b>Revenue:</b> $0.83M, 28% of total, 41% QoQ</div>
+                <div class="tree-merge-fact"><b>Japan:</b> 42% of APAC, NTT partnership</div>
+                <div class="tree-merge-fact"><b>Optimistic forecast:</b> $1.2M by Q4</div>
+                <div class="tree-merge-actions">
+                  <span class="accept">Accept</span>
+                  <span class="reject">Reject</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02 · Role-based access -->
+        <div class="feat-mock" data-mock="02">
+          <div class="mock" data-topic="5">
+            <div class="mock-head">
+              <span>Acme Inc. &middot; Members</span>
+              <span class="mock-head-meta">+ Invite</span>
+            </div>
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Role</th>
+                  <th>Documents</th>
+                  <th>Last active</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="member-avatar"><span class="member-avatar-circle" data-tone="forest">L</span>Lu Zhang</span></td>
+                  <td><span class="role-pill" data-role="admin">Admin</span></td>
+                  <td>12</td>
+                  <td>Now</td>
+                </tr>
+                <tr>
+                  <td><span class="member-avatar"><span class="member-avatar-circle" data-tone="olive">JW</span>James Wilson</span></td>
+                  <td><span class="role-pill" data-role="editor">Editor</span></td>
+                  <td>8</td>
+                  <td>2h ago</td>
+                </tr>
+                <tr>
+                  <td><span class="member-avatar"><span class="member-avatar-circle" data-tone="saffron">SL</span>Sarah Lee</span></td>
+                  <td><span class="role-pill" data-role="editor">Editor</span></td>
+                  <td>5</td>
+                  <td>1d ago</td>
+                </tr>
+                <tr>
+                  <td><span class="member-avatar"><span class="member-avatar-circle" data-tone="iris">MK</span>Mike Kim</span></td>
+                  <td><span class="role-pill" data-role="viewer">Viewer</span></td>
+                  <td>0</td>
+                  <td>3d ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 03 · Audit log -->
+        <div class="feat-mock" data-mock="03">
+          <div class="mock" data-topic="3">
+            <div class="mock-head">
+              <span>Acme Inc. &middot; Audit log</span>
+              <span class="mock-head-meta">Last 24 hours</span>
+            </div>
+            <div class="mock-body">
+              <div class="audit-list">
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>Lu Zhang</b> dropped <b>Q1 Growth Report v3</b></div><div class="audit-time">2:15 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>James Wilson</b> viewed <b>Q1 Growth Report</b> for 4:21</div><div class="audit-time">2:27 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>Sarah Lee</b> commented on <b>Q1 Growth Report</b>: "$2.95M does not match&hellip;"</div><div class="audit-time">2:45 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>Lu Zhang</b> added <b>Mike Kim</b> as Viewer</div><div class="audit-time">3:00 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>James Wilson</b> dropped <b>Competitive Analysis</b></div><div class="audit-time">3:15 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>Lu Zhang</b> changed visibility of <b>Revenue Forecast</b> to private</div><div class="audit-time">3:30 PM</div></div>
+                <div class="audit-row"><span class="audit-dot"></span><div class="audit-text"><b>Mike Kim</b> viewed <b>Competitive Analysis</b> for 1:12</div><div class="audit-time">4:02 PM</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 04 · Approval workflow -->
+        <div class="feat-mock" data-mock="04">
+          <div class="mock approval" data-topic="6">
+            <div class="mock-head">
+              <span>Q1 Growth Report &middot; Review</span>
+              <span class="mock-head-meta">In review</span>
+            </div>
+            <div class="approval-steps">
+              <div class="approval-step done">
+                <div class="approval-step-num">1</div>
+                <div class="approval-step-name">Draft</div>
+                <div class="approval-step-meta">Lu &middot; Apr 5</div>
+              </div>
+              <div class="approval-step done">
+                <div class="approval-step-num">2</div>
+                <div class="approval-step-name">Submitted</div>
+                <div class="approval-step-meta">Lu &middot; Apr 8</div>
+              </div>
+              <div class="approval-step active">
+                <div class="approval-step-num">3</div>
+                <div class="approval-step-name">In review</div>
+                <div class="approval-step-meta">James &middot; now</div>
+              </div>
+              <div class="approval-step">
+                <div class="approval-step-num">4</div>
+                <div class="approval-step-name">Approved</div>
+                <div class="approval-step-meta">pending</div>
+              </div>
+            </div>
+            <div class="approval-active">
+              <div class="approval-active-eyebrow">Under review</div>
+              <div class="approval-active-title">Q1 2026 Growth Report v3</div>
+              <div class="approval-active-meta">Submitted by Lu &middot; Reviewer: James Wilson</div>
+              <div class="approval-active-actions">
+                <span class="approve">Approve</span>
+                <span class="changes">Request changes</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 05 · Custom branding -->
+        <div class="feat-mock" data-mock="05">
+          <div class="mock" data-topic="2">
+            <div class="mock-head">
+              <span>Acme Inc. &middot; Branding</span>
+              <span class="mock-head-meta">Live preview</span>
+            </div>
+            <div class="mock-body">
+              <div class="branding-grid">
+                <div class="branding-input">
+                  <div class="branding-label">Company logo</div>
+                  <div class="branding-logo-preview">Upload logo</div>
+                </div>
+                <div class="branding-input">
+                  <div class="branding-label">Brand colors</div>
+                  <div class="branding-color-row">
+                    <span class="branding-color-swatch" style="background:var(--accent)"></span>
+                    <span class="branding-color-swatch" style="background:var(--ochre)"></span>
+                    <span class="branding-color-swatch" style="background:var(--viz-5)"></span>
+                    <span class="branding-color-swatch" style="background:var(--viz-6)"></span>
+                  </div>
+                </div>
+                <div class="branding-input" style="grid-column: 1 / -1;">
+                  <div class="branding-label">Custom domain</div>
+                  <div class="branding-domain">docs.acme.com</div>
+                </div>
+                <div class="branding-preview-card">
+                  <div class="branding-preview-co">Acme Inc.</div>
+                  <div class="branding-preview-title">Q1 2026 Growth Report</div>
+                  <div class="branding-preview-text">
+                    Revenue grew 23% QoQ driven by APAC expansion. MRR reached $2.95M&hellip;
+                  </div>
+                  <div class="branding-preview-foot">Acme Inc. &middot; Powered by Droploft</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       06 · Also included — 9 cards · .rel-section (bg-elevated)
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section" style="background: var(--bg-elevated);">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Also included</span>
+        <span>9 additional capabilities</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Everything teams need to drop at scale</h2>
+
+        <div class="extras-grid" style="margin-top: 32px;">
+          <div class="extras-card" data-topic="1">
+            <h4>Shared workspace</h4>
+            <p>Switch between personal and team spaces. Same dashboard, shared docs.</p>
+          </div>
+          <div class="extras-card" data-topic="2">
+            <h4>Team analytics</h4>
+            <p>Who&rsquo;s dropping what, cross-document trends, team-wide engagement metrics.</p>
+          </div>
+          <div class="extras-card" data-topic="3">
+            <h4>Template library</h4>
+            <p>Shared document templates. Consistent branding and structure across the team.</p>
+          </div>
+          <div class="extras-card" data-topic="5">
+            <h4>Contradiction detection</h4>
+            <p>Click "Check consistency" in any Collection to scan for conflicting claims across documents.</p>
+          </div>
+          <div class="extras-card" data-topic="6">
+            <h4>GDPR data export</h4>
+            <p>One-click export of all team data. Full compliance with data regulations.</p>
+          </div>
+          <div class="extras-card" data-topic="7">
+            <h4>Full-text search</h4>
+            <p>Search inside your team&rsquo;s document content. Snippets, highlights, semantic suggestions.</p>
+          </div>
+          <div class="extras-card" data-topic="8">
+            <h4>Smart auto-sort</h4>
+            <p>Drop a file, Droploft suggests where it belongs in the tree. Rules get smarter over time.</p>
+          </div>
+          <div class="extras-card" data-topic="2">
+            <h4>Scheduled regeneration</h4>
+            <p>Connect a data source and schedule. Reports regenerate automatically with fresh data.</p>
+          </div>
+          <div class="extras-card" data-topic="4">
+            <h4>Priority support</h4>
+            <p>Dedicated support channel. Faster response, onboarding help, migration assistance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       07 · Pricing · .rel-section (id="pricing")
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section" id="pricing">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Pricing</span>
+        <span>Personal vs Team vs Enterprise</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Personal vs Team vs Enterprise</h2>
+
+        <div class="pricing-table-wrap" style="margin-top: 32px;">
+          <table class="pricing-table">
+            <thead>
+              <tr>
+                <th style="min-width:240px;">Feature</th>
+                <th data-topic="8">
+                  <span class="tier-name">Free</span>
+                  <span class="tier-price">$0</span>
+                </th>
+                <th data-topic="4">
+                  <span class="tier-name">Pro</span>
+                  <span class="tier-price">$12 / mo</span>
+                </th>
+                <th class="feat" data-topic="1">
+                  <span class="tier-name">Team</span>
+                  <span class="tier-price">$299 / mo</span>
+                </th>
+                <th data-topic="3">
+                  <span class="tier-name">Enterprise</span>
+                  <span class="tier-price">Custom</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="section-row"><td colspan="5">Publish &amp; read</td></tr>
+              <tr><td>Unlimited documents</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Auto TOC + reading time</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Mobile auto-adapt</td><td class="center">10 / mo</td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Checklist state saved across visits</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Checklist shared state (team board)</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+
+              <tr class="section-row"><td colspan="5">Collaboration</td></tr>
+              <tr><td>Comments &amp; @mentions</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Inline edit (owner)</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Shelf (collect snippets)</td><td class="center"><span class="check"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Shelf cross-site capture</td><td class="center"><span class="dash"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Presence (see who&rsquo;s reading)</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+
+              <tr class="section-row"><td colspan="5">AI</td></tr>
+              <tr><td>AI rewrite</td><td class="center">5 / mo</td><td class="center">100 / mo</td><td class="center feat-col">500 / mo pool</td><td class="center">Unlimited</td></tr>
+              <tr><td>Weave (generate from Shelf)</td><td class="center"><span class="dash"></span></td><td class="center">20 / mo</td><td class="center feat-col">100 / mo pool</td><td class="center">Unlimited</td></tr>
+              <tr><td>AI summary</td><td class="center"><span class="dash"></span></td><td class="center">30 / mo</td><td class="center feat-col">Included</td><td class="center">Included</td></tr>
+
+              <tr class="section-row"><td colspan="5">Insights</td></tr>
+              <tr><td>Analytics retention</td><td class="center">7 days</td><td class="center">90 days</td><td class="center feat-col">Unlimited</td><td class="center">Unlimited</td></tr>
+              <tr><td>Reading heatmap</td><td class="center">Basic</td><td class="center">Per-section</td><td class="center feat-col">+ Team view</td><td class="center">+ Team view</td></tr>
+              <tr><td>Visitor details</td><td class="center"><span class="dash"></span></td><td class="center"><span class="check"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+
+              <tr class="section-row"><td colspan="5">Search &amp; organize</td></tr>
+              <tr><td>Search (&#8984;K)</td><td class="center">Basic</td><td class="center">Full-text</td><td class="center feat-col">Team-wide</td><td class="center">Team-wide</td></tr>
+              <tr><td>Knowledge tree &amp; SSOT</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Approval workflow</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+
+              <tr class="section-row"><td colspan="5">Trust &amp; admin</td></tr>
+              <tr><td>Audit log</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>SSO / SCIM</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="dash"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Custom domain</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="check"></span></td><td class="center"><span class="check"></span></td></tr>
+              <tr><td>Dedicated environment</td><td class="center"><span class="dash"></span></td><td class="center"><span class="dash"></span></td><td class="center feat-col"><span class="dash"></span></td><td class="center"><span class="check"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- Parametric grid backdrop (release/page.js) -->
+<script>
+/* R9+ Constellation hero canvas (lab-e port).
+   "Team as network" — particles travel along vertical rails (vLines);
+   any two particles within LINK_DIST get a soft edge drawn between them.
+   The graph is alive, breathing in/out via clockT-driven opacity multiplier.
+   Click anywhere in hero to spawn a "new teammate" particle. */
+(function(){
+  var canvas = document.getElementById('teamHeroConstellation');
+  if (!canvas) return;
+  var hero = canvas.parentElement;
+  var ctx  = canvas.getContext('2d');
+  var ACCENT = '#1f3c1d';
+  var TOPIC_COLORS = ['#1f3c1d','#54733b','#a88744','#a04025',
+                      '#30487c','#7a5e8a','#706B5F','#8E9B8A'];
+
+  var P = {
+    cols:        10,            /* vertical rails (more = denser network) */
+    per_rail:    3,             /* particles per rail */
+    link_dist:   140,            /* px — edge drawn within this radius */
+    speed_min:   38,
+    speed_max:   90,
+    period:      4.5,           /* breath cycle in seconds */
+    grid_op:     0.05,
+    edge_max_op: 0.30
+  };
+
+  var dpr = window.devicePixelRatio || 1;
+  var W = 0, H = 0;
+  var vLines = [], hLines = [], particles = [];
+  var visible = true;
+  var last = performance.now();
+  var clockT = 0;
+
+  function hexA(h, a) {
+    var r = parseInt(h.slice(1,3),16),
+        g = parseInt(h.slice(3,5),16),
+        b = parseInt(h.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  function rebuildGrid() {
+    vLines = []; hLines = [];
+    for (var i = 1; i < P.cols; i++) vLines.push(Math.round((i / P.cols) * W));
+    /* 4 horizontal reference lines within hero band */
+    for (var j = 1; j < 4; j++) hLines.push(Math.round((j / 4) * H));
+  }
+  function rebuildParticles() {
+    particles = [];
+    for (var v = 0; v < vLines.length; v++) {
+      for (var i = 0; i < P.per_rail; i++) {
+        particles.push({
+          track: vLines[v],
+          head:  Math.random() * H,
+          speed: P.speed_min + Math.random() * (P.speed_max - P.speed_min),
+          color: TOPIC_COLORS[Math.floor(Math.random() * TOPIC_COLORS.length)],
+          r:     1.4 + Math.random() * 0.8
+        });
+      }
+    }
+  }
+
+  function resize() {
+    var r = hero.getBoundingClientRect();
+    W = Math.round(r.width); H = Math.round(r.height);
+    canvas.width  = Math.max(1, W) * dpr;
+    canvas.height = Math.max(1, H) * dpr;
+    canvas.style.width  = W + 'px';
+    canvas.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    rebuildGrid();
+    rebuildParticles();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  hero.addEventListener('click', function(e){
+    /* "New teammate joins" — spawn 3 particles at click point that latch
+       onto nearest rail and drift downward */
+    var r = hero.getBoundingClientRect();
+    var cx = e.clientX - r.left, cy = e.clientY - r.top;
+    var nearestRail = vLines[0], nd = Math.abs(vLines[0] - cx);
+    for (var k = 1; k < vLines.length; k++) {
+      var d = Math.abs(vLines[k] - cx);
+      if (d < nd) { nd = d; nearestRail = vLines[k]; }
+    }
+    for (var i = 0; i < 3; i++) {
+      particles.push({
+        track: nearestRail,
+        head:  cy + (Math.random() - 0.5) * 30,
+        speed: P.speed_min + Math.random() * (P.speed_max - P.speed_min),
+        color: TOPIC_COLORS[Math.floor(Math.random() * TOPIC_COLORS.length)],
+        r:     1.6 + Math.random() * 0.6
+      });
+    }
+    /* Cap to avoid click-spam accumulation */
+    var cap = P.cols * P.per_rail + 12;
+    while (particles.length > cap) particles.shift();
+  });
+
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){ visible = e.isIntersecting; });
+    }, { threshold: 0 }).observe(hero);
+  }
+
+  function tick(now) {
+    if (!visible) { last = now; requestAnimationFrame(tick); return; }
+    var dt = Math.min((now - last) / 1000, 0.05);
+    last = now; clockT += dt;
+
+    var breath = 0.5 + 0.5 * Math.sin(2 * Math.PI * clockT / P.period);
+    var speedMul   = 0.55 + 0.85 * breath;   /* 0.55–1.40 */
+    var opacityMul = 0.45 + 0.55 * breath;   /* 0.45–1.00 */
+
+    ctx.clearRect(0, 0, W, H);
+
+    /* ── Layer 1: faint grid backdrop ── */
+    ctx.strokeStyle = ACCENT;
+    ctx.lineWidth = 0.5;
+    ctx.globalAlpha = P.grid_op;
+    for (var v = 0; v < vLines.length; v++) {
+      ctx.beginPath(); ctx.moveTo(vLines[v], 0); ctx.lineTo(vLines[v], H); ctx.stroke();
+    }
+    for (var h = 0; h < hLines.length; h++) {
+      ctx.beginPath(); ctx.moveTo(0, hLines[h]); ctx.lineTo(W, hLines[h]); ctx.stroke();
+    }
+
+    /* ── Layer 2: advance particle positions ── */
+    for (var pi = 0; pi < particles.length; pi++) {
+      var p = particles[pi];
+      p.head += p.speed * dt * speedMul;
+      if (p.head > H + 30) p.head = -30;
+      else if (p.head < -30) p.head = H + 30;
+    }
+
+    /* ── Layer 3: constellation edges (drawn BEFORE dots so dots sit on top) ── */
+    ctx.lineWidth = 0.7;
+    for (var i = 0; i < particles.length; i++) {
+      for (var j = i + 1; j < particles.length; j++) {
+        var a = particles[i], b = particles[j];
+        var dx = a.track - b.track, dy = a.head - b.head;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < P.link_dist) {
+          var edgeFrac = 1 - dist / P.link_dist;
+          var edgeA = edgeFrac * edgeFrac * P.edge_max_op * opacityMul;
+          ctx.globalAlpha = edgeA;
+          ctx.strokeStyle = ACCENT;
+          ctx.beginPath();
+          ctx.moveTo(a.track, a.head);
+          ctx.lineTo(b.track, b.head);
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* ── Layer 4: particle dots ── */
+    for (var pk = 0; pk < particles.length; pk++) {
+      var pp = particles[pk];
+      ctx.globalAlpha = 0.55 * opacityMul;
+      ctx.fillStyle = pp.color;
+      ctx.beginPath();
+      ctx.arc(pp.track, pp.head, pp.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+
+<!-- Parametric grid algo — see release/page.js -->
+<script>
+window.__wovenSelectors = {
+  cards: [
+    '.mock',
+    '.extras-card',
+    '.pricing-table-wrap'
+  ],
+  ghosts: [
+    '.plane-eyebrow',
+    '.rel-display.is-hero',
+    '.rel-display.is-section',
+    '.plane-lede',
+    '.hero-fineprint',
+    '.approval-active-eyebrow',
+    '.approval-active-title',
+    '.branding-preview-title',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  titles: '.rel-display.is-hero, .rel-display.is-section',
+  roles: [['--viz-2', '--viz-3'], ['--viz-1', '--viz-5']],
+  /* Phase 2: density 0.35 matches D5 reference — content pages with
+     rich card grids must keep particles SUBORDINATE to the grid (§0.4 P2.1). */
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+<!-- Team showcase tab swap (compressed sections 01-05) -->
+<script>
+(function(){
+  var tabs  = document.querySelectorAll('.team-tab');
+  var mocks = document.querySelectorAll('.team-mock-pane .feat-mock');
+  if (!tabs.length || !mocks.length) return;
+  function activate(key){
+    tabs.forEach(function(t){
+      var on = t.getAttribute('data-mock') === key;
+      t.classList.toggle('is-active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    mocks.forEach(function(m){
+      m.classList.toggle('is-active', m.getAttribute('data-mock') === key);
+    });
+  }
+  tabs.forEach(function(tab){
+    tab.addEventListener('click', function(){
+      activate(tab.getAttribute('data-mock'));
+    });
+  });
+})();
+</script>
+
+</body>
+</html>

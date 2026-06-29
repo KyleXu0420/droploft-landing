@@ -1,0 +1,133 @@
+<!-- ============================================================
+     Droploft · Release sidebar (product surface)
+     Loaded into product pages via loadComponent().
+     Highlight active nav by setting <body data-nav="all|shared|
+     starred|shelf"> on the host page.
+     ============================================================ -->
+<aside class="rel-sb" id="relSb" aria-label="Workspace navigation">
+
+  <!-- New drop ─ green circle + plus icon (matches Figma) -->
+  <button type="button" class="rel-sb-new" id="relSbNew">
+    <span class="rel-sb-new-plus" aria-hidden="true">
+      <!-- filled green circle with white plus inside, per Figma -->
+      <svg viewBox="0 0 20 20" fill="none">
+        <circle cx="10" cy="10" r="10" fill="#274c25"/>
+        <line x1="10" y1="5" x2="10" y2="15" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+        <line x1="5"  y1="10" x2="15" y2="10" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span>New drop</span>
+  </button>
+
+  <!-- 5 main nav items: Today is the workbench, All documents is the archive -->
+  <nav class="rel-sb-nav">
+    <a class="rel-sb-nav-item" data-nav="today" href="/release/dashboard.html">
+      <!-- IconHouse / Today -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12 12 3l9 9"/>
+        <path d="M5 10v10a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V10"/>
+      </svg>
+      <span>Today</span>
+    </a>
+    <a class="rel-sb-nav-item" data-nav="all" href="/release/all-docs.html">
+      <!-- IconFileText -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="16" y1="13" x2="8" y2="13"/>
+        <line x1="16" y1="17" x2="8" y2="17"/>
+        <line x1="10" y1="9"  x2="8" y2="9"/>
+      </svg>
+      <span>All documents</span>
+    </a>
+    <a class="rel-sb-nav-item" data-nav="shared" href="#">
+      <!-- IconShareAndroid -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="18" cy="5"  r="3"/>
+        <circle cx="6"  cy="12" r="3"/>
+        <circle cx="18" cy="19" r="3"/>
+        <line x1="8.59"  y1="13.51" x2="15.42" y2="17.49"/>
+        <line x1="15.41" y1="6.51"  x2="8.59"  y2="10.49"/>
+      </svg>
+      <span>Shared with me</span>
+    </a>
+    <a class="rel-sb-nav-item" data-nav="starred" href="#">
+      <!-- IconStar -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+      </svg>
+      <span>Starred</span>
+    </a>
+    <a class="rel-sb-nav-item" data-nav="shelf" href="#">
+      <!-- IconAlbums / Shelf -->
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3"  width="18" height="6" rx="1"/>
+        <rect x="3" y="11" width="18" height="6" rx="1"/>
+        <line x1="7" y1="6"  x2="7.01" y2="6"/>
+        <line x1="7" y1="14" x2="7.01" y2="14"/>
+      </svg>
+      <span>Shelf</span>
+    </a>
+  </nav>
+
+  <!-- Collections ─ collapsible, matches Figma exactly -->
+  <div class="rel-sb-section">
+    <div class="rel-sb-section-head">
+      <!-- chevron-down toggle -->
+      <svg style="width:14px;height:14px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;flex-shrink:0" viewBox="0 0 24 24" fill="none">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+      <span style="flex:1">Collections</span>
+      <button type="button" class="rel-sb-section-add" aria-label="New collection">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5"  y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </div>
+    <!-- Two collections matching Figma -->
+    <a class="rel-sb-collection" href="#">
+      <span class="rel-sb-collection-dot" style="background:#274c25;border-radius:2px"></span>
+      <span>Q4 2026 Revenue</span>
+    </a>
+    <a class="rel-sb-collection" href="#">
+      <span class="rel-sb-collection-dot" style="background:#a05e3e;border-radius:2px"></span>
+      <span>Press Outreach</span>
+    </a>
+  </div>
+
+  <!-- Bottom: user pill + help icon (matches Figma layout) -->
+  <div class="rel-sb-bottom">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 2px">
+      <a class="rel-sb-user" href="#" aria-label="Account menu">
+        <span class="rel-sb-user-avatar">K</span>
+        <span class="rel-sb-user-name">Kuanghong</span>
+      </a>
+      <!-- Help / question-mark icon (Figma bottom-right) -->
+      <button type="button" aria-label="Help"
+        style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;
+               border:none;background:none;border-radius:9999px;cursor:pointer;
+               color:var(--text-3);flex-shrink:0;transition:background 0.12s"
+        onmouseenter="this.style.background='var(--hover)'"
+        onmouseleave="this.style.background='none'">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="width:16px;height:16px">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+</aside>
+
+<script>
+/* Highlight active nav item from <body data-nav="…"> */
+(function(){
+  var nav = document.body.getAttribute('data-nav');
+  if (!nav) return;
+  document.querySelectorAll('.rel-sb-nav-item[data-nav]').forEach(function(a){
+    a.classList.toggle('is-active', a.getAttribute('data-nav') === nav);
+  });
+})();
+</script>

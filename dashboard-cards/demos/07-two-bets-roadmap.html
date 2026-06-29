@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two bets · next 12 months · Droploft</title>
+<meta name="description" content="If we could only place two bets, which two? A commitment we leave for the team, investors, and our future selves.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (two-bets-roadmap):
+   v1   custom "Subtle Loom" bg + 720 shell + emoji badge + bet-box
+        with colored top stripe
+   v1.1 v3.1 standard applied (2026-05-05): typography unified,
+        emoji removed, bet-box top-stripe + blockquote left-stripe
+        removed (§9 anti-patterns), bg "Subtle Loom" → lab-af
+   v2   (current, 2026-05-05) bg swapped lab-af → lab-ay Scatter
+        Fade Light — user "其他的背景动画可以换成再显眼一些的逻辑".
+        Calligraphic ink-on-parchment effect: 24 particles flow
+        along a noise field, leaving DARK INK MARKS that bleach
+        back to bg over time. Maps to the page metaphor: "this
+        commitment will not be quietly edited" — bets leave
+        traces on the page, slowly fading and renewing. Two
+        colors: 12 forest (Bet 1 product) + 12 amber (Bet 2
+        technical). PERIOD 6s.
+   ──────────────────────────────────────────────────────────────── */
+
+html { background: var(--bg); color: var(--text); }
+body {
+  background: transparent;
+  font-family: var(--font-sans);
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.md-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 32px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.md-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(112,107,95,0.08);
+  color: var(--text-2);
+  font-weight: 700;
+}
+.md-meta .sep { color: var(--text-3); opacity: 0.45; }
+.md-meta .download-row {
+  margin-left: auto;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+}
+.md-meta .download-link {
+  color: var(--text-2);
+  text-decoration: none;
+  border: 1px solid var(--border);
+  padding: 3px 10px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+}
+.md-meta .download-link:hover { color: var(--text); border-color: var(--text-3); }
+
+/* ── MD-style title block ── */
+.md-title-block {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 32px;
+  margin-bottom: 56px;
+}
+.md-title-tag {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 14px;
+}
+h1.md-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 18px;
+  color: var(--text);
+}
+h1.md-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+.md-subtitle {
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-2);
+  margin: 0;
+  max-width: 60ch;
+}
+
+/* ── MD body prose ── */
+.md-body {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text);
+}
+.md-body h2 {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.22;
+  margin: 64px 0 18px;
+  color: var(--text);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.md-body h2 .h2-num {
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  margin-right: 12px;
+  vertical-align: middle;
+  letter-spacing: 0.04em;
+}
+.md-body h3 {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  margin: 32px 0 12px;
+  color: var(--text);
+}
+.md-body p { margin: 0 0 18px; max-width: 64ch; }
+.md-body p.muted { color: var(--text-2); }
+.md-body strong { color: var(--text); font-weight: 600; }
+.md-body em { color: var(--text-2); font-style: italic; }
+.md-body code {
+  font-family: var(--font-mono);
+  background: rgba(31,60,29,0.06);
+  color: var(--accent);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 13px;
+}
+.md-body ul { padding-left: 22px; margin: 0 0 22px; }
+.md-body li { margin: 0 0 8px; line-height: 1.65; }
+.md-body hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 56px 0;
+}
+
+/* ── Blockquote ──
+   v1.1 fix: removed `border-left: 3px solid` (CLAUDE.md §9
+   anti-pattern). Replaced with subtle bg fill + italic display type +
+   leading 6px dot. Same recipe as Card 2 pull-quote. */
+.md-body blockquote {
+  margin: 32px 0;
+  padding: 24px 28px;
+  background: rgba(31,60,29,0.045);
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: -0.008em;
+  color: var(--text);
+}
+.md-body blockquote p { margin: 0; max-width: none; }
+
+/* ── Bet box ──
+   v1.1 fix: removed `border-top: 4px solid` colored chrome stripe
+   (variant of §9 anti-pattern). Bet differentiation now lives in
+   the bet-tag eyebrow (leading dot in bet-color). */
+.bet-box {
+  --bet-color: var(--accent);
+  margin: 24px 0;
+  padding: 28px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 1px 0 rgba(20,20,20,0.02), 0 6px 18px rgba(20,20,20,0.04);
+}
+.bet-box.b2 { --bet-color: #a88744; }
+.bet-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--bet-color);
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+.bet-tag::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--bet-color);
+  border-radius: 50%;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.bet-claim {
+  font-family: var(--font-display);
+  font-size: clamp(20px, 2.4vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.28;
+  color: var(--text);
+  margin: 0 0 20px;
+}
+.bet-spec {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 14px 18px;
+  margin: 18px 0 0;
+  font-size: 13.5px;
+}
+.bet-spec dt {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 11px;
+  padding-top: 2px;
+}
+.bet-spec dd {
+  margin: 0;
+  color: var(--text-2);
+  line-height: 1.6;
+}
+.bet-spec dd strong { color: var(--text); font-weight: 600; }
+
+/* ── Quarterly timeline ── */
+.timeline {
+  margin: 28px 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+.tl-q {
+  padding: 16px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.tl-q-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+.tl-q-title {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+  margin: 0 0 8px;
+}
+.tl-q-list {
+  font-size: 12px;
+  color: var(--text-2);
+  line-height: 1.55;
+  padding-left: 14px;
+  margin: 0;
+}
+
+/* ── MD bottom note ── */
+.md-footnote {
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-3);
+  letter-spacing: 0.04em;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* ── Demo nav (prev/next) ── */
+.demo-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--border);
+  padding-top: 32px;
+  margin-top: 80px;
+  font-size: 14px;
+}
+.demo-nav a {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+.demo-nav a:hover { color: var(--accent); }
+.demo-nav .next { color: var(--text-2); }
+.demo-nav .next:hover { color: var(--text); }
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .timeline { grid-template-columns: 1fr 1fr; }
+  .bet-spec { grid-template-columns: 1fr; gap: 4px 0; }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+<article class="demo-shell">
+
+  <div class="md-meta">
+    <span class="badge">MD</span>
+    <span>5 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04-30</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 07</span>
+    <span class="download-row">
+      <a href="/release/two-bets-roadmap.md" download class="download-link">⬇ raw .md</a>
+    </span>
+  </div>
+
+  <header class="md-title-block">
+    <div class="md-title-tag"># two-bets-roadmap-2026.md</div>
+    <h1 class="md-title">Two bets · <em>next 12 months.</em></h1>
+    <p class="md-subtitle">
+      If we could only place two bets, which two? This is a commitment we leave for the team, our investors, and our future selves.
+    </p>
+  </header>
+
+  <div class="md-body">
+
+<p>
+Building a product means admitting one thing: we cannot pursue every direction. Resources are limited, attention more so, market windows most of all.
+So every quarter, before we start, we ask one question: <strong>if we could only place two bets, which two?</strong>
+</p>
+
+<p>
+Below are the two bets we're placing for 2026-Q2 → 2027-Q1, the next 12 months.
+</p>
+
+<h2><span class="h2-num">01.</span> The two bets</h2>
+
+<div class="bet-box">
+  <div class="bet-tag">BET 1 · Product bet</div>
+  <div class="bet-claim">In 5 years, all "knowledge work" will use AI artifacts as the smallest unit —
+    not documents, not pages, not chat transcripts. We want to be 5 years early to that future.</div>
+  <dl class="bet-spec">
+    <dt>What this means</dt>
+    <dd>We don't prioritize "AI assistant like Notion AI" — that's grafting AI onto the old paradigm.
+      We focus on artifact-as-primitive: drop / loft / relations / recompose.</dd>
+    <dt>If we're wrong</dt>
+    <dd>If in 5 years AI is still just a chat interface and artifacts haven't become the new unit, Droploft
+      becomes another Notion competitor. The cost: 12 months and team credibility.</dd>
+    <dt>If we're right</dt>
+    <dd>Once artifacts become the new primitive, every AI-era KM tool will be forced this direction —
+      whoever first nails graph + reader + distribute owns the entry point of the next 10 years.</dd>
+    <dt>How we'll know</dt>
+    <dd>By end of 2026: in the "where do you keep your AI files" survey of early users, "Droploft" appears as
+      the answer ≥ 25% of the time. If by Q4 this number is &lt; 10%, we re-evaluate the paradigm assumption.</dd>
+  </dl>
+</div>
+
+<div class="bet-box b2">
+  <div class="bet-tag">BET 2 · Technical bet</div>
+  <div class="bet-claim">Knowledge Graph is not a feature; it's the substrate of KM tools — analogous to what relational databases
+    are to web apps.</div>
+  <dl class="bet-spec">
+    <dt>What this means</dt>
+    <dd>Every upper feature (reader / search / route / translate) shares the same graph.
+      We don't build "an index just for this feature." One graph, every feature pulls from it.</dd>
+    <dt>If we're wrong</dt>
+    <dd>If the graph can't handle 100M+ entities / 1B+ relations, or latency is too high —
+      we either cut features, or compromise (each feature stores its own).
+      The architectural elegance collapses.</dd>
+    <dt>If we're right</dt>
+    <dd>Every upper feature is a query view on top of the graph. New-feature dev cycles are short because the data
+      pipeline already exists. Competitor catch-up cost is steep — they'd have to rewrite multiple independent
+      databases into one graph.</dd>
+    <dt>How we'll know</dt>
+    <dd>By end of 2026: the internal dogfooding cluster runs at 50M entities with p95 query latency &lt; 200ms.
+      If it degrades at 30M, the architecture assumption fails and we rewrite.</dd>
+  </dl>
+</div>
+
+<h2><span class="h2-num">02.</span> The 12-month cadence</h2>
+
+<p>
+Both bets break down by quarter, each with measurable intermediate milestones.
+Feature-level backlog lives in internal Linear; below are only the must-hit milestones per quarter:
+</p>
+
+<div class="timeline">
+  <div class="tl-q">
+    <div class="tl-q-tag">Q2 · 2026</div>
+    <h4 class="tl-q-title">Reader Layers GA</h4>
+    <ul class="tl-q-list">
+      <li>5 built-in readers shipped</li>
+      <li>Audience-aware v1</li>
+      <li>Standalone mobile optimization</li>
+    </ul>
+  </div>
+  <div class="tl-q">
+    <div class="tl-q-tag">Q3 · 2026</div>
+    <h4 class="tl-q-title">Distribute &amp; Routing GA</h4>
+    <ul class="tl-q-list">
+      <li>Smart route ships</li>
+      <li>Slack/Notion two-way integration</li>
+      <li>Comment-loop closed</li>
+    </ul>
+  </div>
+  <div class="tl-q">
+    <div class="tl-q-tag">Q4 · 2026</div>
+    <h4 class="tl-q-title">Graph 50M scale</h4>
+    <ul class="tl-q-list">
+      <li>Graph engine v2</li>
+      <li>p95 &lt; 200ms validated</li>
+      <li>Cross-account semantic search</li>
+    </ul>
+  </div>
+  <div class="tl-q">
+    <div class="tl-q-tag">Q1 · 2027</div>
+    <h4 class="tl-q-title">Translation Engine GA</h4>
+    <ul class="tl-q-list">
+      <li>11 languages in production</li>
+      <li>5 format conversions</li>
+      <li>Enterprise glossary</li>
+    </ul>
+  </div>
+</div>
+
+<h2><span class="h2-num">03.</span> What we won't do</h2>
+
+<p>
+As important as "what we do" is "what we don't do." Things we're explicitly <strong>not building</strong> in 2026,
+no matter how loud the market gets:
+</p>
+
+<ul>
+  <li><strong>No generic AI assistant.</strong> We're not a ChatGPT replacement; we won't compete on chat UI.</li>
+  <li><strong>No Notion compatibility layer.</strong> Import from Notion is fine, but we won't compromise the product to be "Droploft used like Notion."</li>
+  <li><strong>No IDE / Cursor integration</strong> (deferred to 2027). Developers matter but aren't the first entry point we invest in.</li>
+  <li><strong>No enterprise features, no enterprise sales</strong> (first half of 2026). Polish the prosumer experience first.</li>
+  <li><strong>No native mobile app.</strong> The web mobile version is good enough (Reader Layers handle it).</li>
+</ul>
+
+<h2><span class="h2-num">04.</span> How to follow up</h2>
+
+<p>
+These bets get publicly reviewed every quarter. <code>q2-2026-review.md</code> ships in early July,
+showing whether each bet's milestones were hit, why / why not, and the adjustments for next quarter.
+</p>
+
+<p>
+If you read this 12 months from now — compare these bets against the Droploft you see then.
+This commitment will not be quietly edited.
+</p>
+
+<blockquote>
+  <p>
+    "The hardest part of product isn't deciding what to build — it's committing to a bet and resisting the constant temptation of sexier directions."
+  </p>
+</blockquote>
+
+<hr>
+
+<p class="md-footnote">
+last updated: 2026-04-30 · committed by: Droploft Founders · next review: 2026-07-05
+</p>
+
+  </div>
+
+  <nav class="demo-nav">
+    <a href="/release/pain-priority-matrix.html">← Previous · User pain × priority matrix</a>
+    <a href="/release/founder-letter.html" class="next">Next · Founders' letter →</a>
+  </nav>
+
+</article>
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var s = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (s && s[1]) { var st = document.createElement('style'); st.textContent = s[1]; document.head.appendChild(st); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g,'').replace(/<script>[\s\S]*?<\/script>/g,'');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0,eval)(j[1]); } catch(e){} }
+    }).catch(function(){});
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- ── Scatter Fade background (lab-ay adapted) ──
+     Calligraphic ink-on-parchment effect: 24 particles flow along
+     a noise field, leaving DARK INK MARKS that accumulate. A
+     bg-tinted overlay each frame BLEACHES old marks back to the
+     page bg. Result: fading "calligraphic paths" that build up
+     and fade with the breath cycle. Maps to the page metaphor:
+     "commitments leave traces over time" — exactly two-bets-roadmap.
+     PERIOD 6s release-wide. -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1;
+  var PERIOD = 6;
+  /* Page bg color for the bleach overlay (matches --bg #f8f8f5) */
+  var BG_R = 248, BG_G = 248, BG_B = 245;
+
+  function noise2d(x, y, t){
+    return (
+      0.500 * Math.sin(x*0.009 + t*0.42) * Math.cos(y*0.007 + t*0.31) +
+      0.250 * Math.sin(x*0.020 - t*0.63) * Math.cos(y*0.015 + t*0.38) +
+      0.125 * Math.sin(x*0.040 + t*0.28) * Math.cos(y*0.030 - t*0.22)
+    ) / 0.875;
+  }
+  function flowAngle(x, y, t){ return noise2d(x,y,t) * Math.PI * 2; }
+  function hexRgba(h, a){
+    var r = parseInt(h.slice(1,3),16),
+        g = parseInt(h.slice(3,5),16),
+        b = parseInt(h.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+
+  var PARTICLE_COUNT = 24;
+  /* 12 forest (Bet 1) + 12 amber (Bet 2) — two bets leaving two
+     colors of trail */
+  var COLORS_BET1 = '#1f3c1d', COLORS_BET2 = '#a88744';
+  var particles = [];
+  var canvasInitialized = false;
+
+  function buildParticles(){
+    particles.length = 0;
+    for (var i=0;i<PARTICLE_COUNT;i++) {
+      particles.push({
+        x: Math.random()*W, y: Math.random()*H,
+        speed: 12 + Math.random()*18,
+        color: i < PARTICLE_COUNT/2 ? COLORS_BET1 : COLORS_BET2,
+        r: 1.2 + Math.random()*0.8,
+        angle: Math.random()*Math.PI*2
+      });
+    }
+  }
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    canvasInitialized = false;
+    buildParticles();
+  }
+  window.addEventListener('resize', resize); resize();
+
+  var last = performance.now(), clockT = 0;
+  function draw(now){
+    var dt = Math.min(0.05, (now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5 + 0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+    var speedMul = 0.88 + 0.12*breath;
+
+    /* On first frame, paint canvas to bg color */
+    if (!canvasInitialized) {
+      ctx.fillStyle = 'rgb(' + BG_R + ',' + BG_G + ',' + BG_B + ')';
+      ctx.fillRect(0,0,W,H);
+      canvasInitialized = true;
+    }
+
+    /* Bleach overlay — slow at exhale (marks linger), fast at
+       inhale (kinetic clearing) */
+    var bleachAlpha = 0.020 + 0.018*breath;
+    ctx.fillStyle = 'rgba(' + BG_R + ',' + BG_G + ',' + BG_B + ',' + bleachAlpha + ')';
+    ctx.fillRect(0,0,W,H);
+
+    /* Subtle warm centered glow */
+    var r1 = Math.min(W,H)*0.55;
+    var inner = ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,r1);
+    inner.addColorStop(0, 'rgba(31,60,29,' + (0.03 + 0.02*breath) + ')');
+    inner.addColorStop(1, 'rgba(31,60,29,0)');
+    ctx.fillStyle = inner; ctx.fillRect(0,0,W,H);
+
+    /* Move + draw particles as ink marks */
+    for (var i=0;i<particles.length;i++) {
+      var p = particles[i];
+      var targetAngle = flowAngle(p.x, p.y, clockT);
+      var dA = targetAngle - p.angle;
+      while (dA > Math.PI) dA -= 2*Math.PI;
+      while (dA < -Math.PI) dA += 2*Math.PI;
+      p.angle += dA * Math.min(1, dt*1.6);
+      p.x += Math.cos(p.angle) * p.speed * dt * speedMul;
+      p.y += Math.sin(p.angle) * p.speed * dt * speedMul;
+      if (p.x < -20) p.x = W+20; else if (p.x > W+20) p.x = -20;
+      if (p.y < -20) p.y = H+20; else if (p.y > H+20) p.y = -20;
+
+      var alpha = 0.40 + (0.5 + 0.5*breath) * 0.25;
+      /* Core dot — leaves a mark on the canvas */
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = hexRgba(p.color, alpha);
+      ctx.fill();
+      /* Soft halo so the mark bleeds slightly (ink diffusion) */
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 2.8, 0, Math.PI*2);
+      ctx.fillStyle = hexRgba(p.color, alpha * 0.08);
+      ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

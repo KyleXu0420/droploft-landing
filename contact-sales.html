@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- ════════════════════════════════════════════════════════════════════════
+     ⚠ DROPLOFT-REVIEW · 2026-04-30 · contact-sales.html  (see PLAN-2026-04-30.md §3.6)
+
+     Severity totals: 1 P1 fonts (open) · cleanest of the 6 pages.
+
+     Resolved this round:
+       [P1] WV-CS-01 · 7 mono sites swept (PLAN §1.3 decision ①B · 2026-04-30).
+                       All 7 decorative → var(--font-sans). No KEEP sites
+                       (contact-sales.html has no literal code blocks).
+                       Includes: .hero-eyebrow, .step-counter, .form-label,
+                       .form-meta, .aside-eyebrow, .quotes-eyebrow, .faq-eyebrow.
+       [P1] WV-CS-02 · `.hero-h1 / .form-title / .quotes-title / .faq-title`
+                       consolidated to .rel-display.is-hero / .is-section
+                       (page-local heading rules removed; .soft span +
+                       form-card size override + max-width 22ch ported as
+                       scoped overrides).
+       [P2] WV-CS-03 · OG/Twitter meta block added (5 tags); og:image still
+                       points at favicon — TODO marker left for designer.
+
+     No banned color, no banned pattern, no raw shadow, no raw radius.
+     ════════════════════════════════════════════════════════════════════════ -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Request a demo · Droploft</title>
+<meta name="description" content="Let a Droploft expert walk you through the product. Tell us about your team and how you publish today; we'll tailor a 30-minute demo to your stack.">
+<meta property="og:title" content="Request a demo · Droploft">
+<meta property="og:description" content="Let a Droploft expert walk you through the product. Tell us about your team and how you publish today; we'll tailor a 30-minute demo to your stack.">
+<meta property="og:url" content="https://droploft.dify.ai/contact-sales">
+<!-- TODO: replace with 1200x630 hero image when designer ships -->
+<meta property="og:image" content="/release/logo/favicon.svg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg?v=12">
+<link rel="stylesheet" href="/release/tokens.css">
+<link rel="stylesheet" href="/release/components.css">
+<style>
+/* Droploft · Release · contact-sales.html */
+
+html { background: var(--bg); color: var(--text); }
+body { background: transparent; }
+main { padding-bottom: 0; }
+.rel-footer { position: relative; z-index: 3; background: var(--bg); }
+
+/* Canvas backdrop — gridCanvas (card-derived gridlines) +
+   bgCanvas (warp particles + weft threads).  Both driven by
+   /release/page.js; per-page selectors declared at end of body. */
+#gridCanvas { position: absolute; top: 0; left: 0; width: 100%; z-index: -2; pointer-events: none; }
+#bgCanvas   { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* ── HERO ─────────────────────────────────────────────────── */
+/* `.rel-display .soft` rule hoisted to components.css (2026-04-30). */
+/* max-width 22ch carried as inline style on the h1 element. */
+
+/* ── FORM + ASIDE ─────────────────────────────────────────── */
+/* Form-grid uses the canonical 1.05/0.95-style 7+5 ratio so the
+   form column reads as the primary mass; gap is a clean CELL/2.
+   .form-card has its chrome removed (border/shadow/padding) so
+   the form content sits flush with the column left/top edge —
+   "STEP 1 OF 2" lines up with the aside's "WHAT THE DEMO COVERS"
+   at the same X and Y. */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: var(--cell-half);                     /* CELL/2 = 40 */
+  align-items: stretch;                       /* let aside match form-card height */
+  /* margin-top removed 2026-04-30 — form-card now has its own CELL/2
+     vertical margin for emphasis; section pt:96 alone is enough breathing
+     above. Push the form section up per user directive 卡片要往上移. */
+}
+@media (max-width: 920px) { .form-grid { grid-template-columns: 1fr; gap: var(--cell-half); align-items: start; } }
+
+/* Aside column — natural flow.
+   Earlier rule used flex:1 to stretch the quote card to match the form
+   bottom; the result was a tall green panel competing with the form for
+   visual weight. Per user 2026-04-30: 让高度由内容自然撑开，让 quote
+   像辅助 testimonial 而非主面板. The card's natural-height bottom edge
+   becomes a canvas hLine on its own. */
+.form-grid > aside {
+  display: flex;
+  flex-direction: column;
+}
+
+/* R9+ (2026-05-04 user directive "这个表格可以在视觉上被强调"):
+   Earlier rounds removed all card chrome assuming gridCanvas hLines
+   would frame the card. In practice the form blends into the cream
+   substrate. Restored chrome:
+     · 1px subtle border + 12px radius — clear card boundary
+     · Soft layered shadow — elevation without weight
+     · CELL/2 padding stays
+   Title carries .is-focal on "basics" for the punchline accent.
+
+   Earlier this round added a 4px topic-color stripe on the left edge.
+   Retired 2026-05-04 (user feedback "过于 claude-generated") — colored
+   left bars read as AI-template UI cliché. Border + shadow + radius
+   alone gives sufficient emphasis without that telltale signal.
+   See RELEASE-CANON §9d.5 + release/CLAUDE.md §9. */
+.form-card {
+  background: var(--surface);                /* white, vs cream --bg */
+  border: 1px solid var(--border-subtle);    /* clear boundary */
+  border-radius: 12px;
+  padding: var(--cell-half);                 /* CELL/2 = 40 inside */
+  margin: 0;
+  box-shadow:
+    0 1px 2px rgba(20, 20, 18, 0.04),
+    0 8px 24px rgba(20, 20, 18, 0.05);       /* soft layered elevation */
+}
+.form-step {
+  display: flex; align-items: center;
+  gap: var(--cell-e);                         /* CANON §0.4 P4 — was 8px (non-CELL) → CELL/8 = 10 */
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: var(--cell-q);              /* CELL/4 = 20 */
+}
+.form-step b {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+/* Form heading uses canonical .rel-display.is-section size; no override. */
+.form-sub {
+  font-family: var(--font-sans);
+  font-size: 14px; line-height: 1.55;
+  color: var(--text-2);
+  margin: var(--cell-e) 0 var(--cell-half);  /* CELL/8 above · CELL/2 below */
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+  margin-bottom: var(--cell-q);              /* CELL/4 = 20 */
+}
+.form-row.full { grid-template-columns: 1fr; }
+
+.form-field {
+  display: flex; flex-direction: column; gap: var(--cell-e);   /* CELL/8 = 10 */
+}
+.form-label {
+  font-family: var(--font-sans); font-size: 10.5px; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--text-3);
+}
+/* CANON §0.4 P4 — form input padding snapped to CELL fractions.
+   was: 10px 12px / right 12px / padding-right 36px
+   now: 10px 10px / right 10px / padding-right 40px (CELL/8 + CELL/2)  */
+.form-input,
+.form-select {
+  width: 100%;
+  padding: var(--cell-e) var(--cell-e);     /* CELL/8 = 10 */
+  font-family: var(--font-sans); font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  transition: border-color 0.12s, background 0.12s;
+}
+.form-input:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--surface);
+}
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236f6a5e' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right var(--cell-e) center;   /* CANON §0.4 P4 — was 12px → 10 */
+  background-size: 14px;                              /* decorative chevron glyph */
+  padding-right: var(--cell-half);                    /* CANON §0.4 P4 — was 36px → 40 (CELL/2) */
+}
+
+.form-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+  margin-top: var(--cell-half);              /* CELL/2 = 40 */
+  flex-wrap: wrap;
+}
+/* CANON §0.4 P4 — form-cta padding snapped to CELL fractions.
+   was: gap 8px · padding 11px 22px
+   now: gap 10 · padding 10 20 (CELL/8 · CELL/4)  */
+.form-cta {
+  display: inline-flex; align-items: center; gap: var(--cell-e);
+  padding: var(--cell-e) var(--cell-q);
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600;
+  color: #fff; background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s, transform 0.15s;
+}
+.form-cta:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  transform: translateY(-1px);
+}
+.form-meta {
+  font-family: var(--font-sans); font-size: 11.5px;
+  color: var(--text-3); letter-spacing: 0.04em;
+}
+
+/* Aside — content edges flush with the form column (no inner chrome). */
+.aside-block {
+  margin-bottom: var(--cell-half);           /* CELL/2 = 40 */
+}
+.aside-block:last-child { margin-bottom: 0; }
+.aside-eyebrow {
+  font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: var(--cell-e);              /* CELL/8 = 10 */
+}
+.aside-title {
+  font-family: var(--font-sans);
+  font-weight: 700; font-size: 21px;
+  letter-spacing: -0.014em; line-height: 1.25;
+  color: var(--text);
+  margin-bottom: var(--cell-q);              /* CELL/4 = 20 */
+}
+.aside-list {
+  list-style: none; padding: 0;
+  display: flex; flex-direction: column; gap: var(--cell-e);   /* CELL/8 = 10 */
+}
+.aside-list li {
+  position: relative;
+  padding-left: var(--cell-q);              /* CANON §0.4 P4 — was 22px → CELL/4 = 20 */
+  font-family: var(--font-sans); font-size: 14px; line-height: 1.55;
+  color: var(--text-2);
+}
+.aside-list li::before {
+  content: '';
+  position: absolute; left: 0; top: 8px;    /* checkmark glyph anchor — sub-CELL decorative */
+  width: 9px; height: 5px;                  /* checkmark glyph size — decorative shape */
+  border-left: 1.6px solid var(--accent);
+  border-bottom: 1.6px solid var(--accent);
+  transform: rotate(-45deg);
+}
+
+/* §5b chrome cascade — aside-quote is an "illustrative figure" tier
+   (soft tint bg + chrome border allowed). Padding tightened 2026-04-30
+   per user directive: vertical padding收紧 + remove flex stretch so the
+   quote reads as a supporting testimonial block, not a main content
+   panel competing with the form. */
+.aside-quote {
+  padding: var(--cell-e) var(--cell-q);     /* CELL/8 vertical · CELL/4 horizontal */
+  background: var(--accent-bg);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  position: relative;
+}
+/* Decorative ::before quote glyph removed 2026-04-30 — at the new tightened
+   padding (10px top) the 50px watermark glyph at top:8 collided with the
+   first line of body text. The "FROM A CUSTOMER" eyebrow + Selina Wu
+   attribution already make the testimonial role clear; the watermark was
+   redundant chrome. CANON §0.4 P5. */
+.aside-quote-body {
+  position: relative;
+  font-family: var(--font-sans);
+  font-size: 14.5px; line-height: 1.55;
+  color: var(--text);
+  margin-bottom: var(--cell-e);              /* CANON §0.4 P4 — was 14 → CELL/8 = 10 */
+}
+.aside-quote-attr {
+  display: flex; flex-direction: column; gap: 2px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+.aside-quote-attr b {
+  color: var(--text); font-weight: 600;
+}
+
+/* ── QUOTES (3 testimonials) ──────────────────────────────── */
+/* CANON §0.4 P4 — quotes-grid gap snapped (was 16 → CELL/4 = 20).
+   §0.4 P5 — quote-card chrome reduced: full surface bg + border-radius
+   stripped; only top hairline + role-color text remain (content-card tier
+   per §5b chrome cascade). Padding snapped to CELL fractions. */
+.quotes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--cell-q);                        /* CELL/4 = 20 */
+}
+@media (max-width: 880px) { .quotes-grid { grid-template-columns: 1fr; } }
+.quote-card {
+  padding: var(--cell-q) 0;                  /* CANON §0.4 P4+P5 — was 26 28 → 20 0 (no horizontal pad on bare card) */
+  background: transparent;                    /* CANON §0.4 P5 — was var(--surface), full-card bg removed */
+  border: 0;                                  /* CANON §0.4 P5 — was 1px border + radius, removed */
+  border-top: 1px solid var(--border);        /* keep top hairline only — content-card tier */
+  border-radius: 0;
+  display: flex; flex-direction: column;
+  gap: var(--cell-q);                        /* CANON §0.4 P4 — was 16 → CELL/4 = 20 */
+}
+.quote-mark {
+  font-family: var(--font-sans); font-size: 36px; font-weight: 800;   /* decorative oversized quote glyph */
+  color: var(--accent);
+  opacity: 0.55;
+  line-height: 0.5;
+  margin-top: var(--cell-e);                 /* CANON §0.4 P4 — was 8 → CELL/8 = 10 */
+}
+.quote-body {
+  font-family: var(--font-sans);
+  font-size: 14.5px; line-height: 1.55;
+  color: var(--text);
+}
+.quote-attr {
+  margin-top: auto;
+  display: flex; flex-direction: column; gap: 2px;
+  padding-top: var(--cell-e);                /* CANON §0.4 P4 — was 14 → CELL/8 = 10 */
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-sans); font-size: 12.5px;
+  color: var(--text-2);
+}
+.quote-attr b {
+  color: var(--text); font-weight: 600;
+}
+
+/* ── FAQ ──────────────────────────────────────────────────── */
+/* Left-aligned to the column (was max-width 820 + margin auto, which
+   centered the list and broke alignment with the .rel-display.is-section
+   heading above). 70ch keeps the lines readable; left edge stays
+   flush with the heading. */
+.faq-list {
+  max-width: 70ch;
+  display: flex; flex-direction: column;
+  /* border-top removed — canon hLines (§9b.8) */
+  margin-top: var(--cell-half);              /* CELL/2 = 40 above first row */
+}
+.faq-item {
+  padding: var(--cell-q) 0;                  /* CELL/4 = 20 */
+  border-bottom: 1px solid var(--border-subtle);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--cell-e);                        /* CELL/8 = 10 */
+}
+.faq-q {
+  font-family: var(--font-sans);
+  font-weight: 600; font-size: 17px;
+  letter-spacing: -0.012em;
+  color: var(--text);
+}
+.faq-a {
+  font-family: var(--font-sans);
+  font-size: 14.5px; line-height: 1.65;
+  color: var(--text-2);
+  max-width: 70ch;
+}
+.faq-a a {
+  color: var(--accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+</style>
+</head>
+
+<body data-page="contact-sales">
+
+<canvas id="gridCanvas" aria-hidden="true"></canvas>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div id="relTopbarMount"></div>
+
+<main>
+
+  <!-- ════════════════════════════════════════════════════════════
+       1. HERO
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section sec-hero">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Contact</span>
+        <span>Request a demo</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h1 class="rel-display is-hero" style="max-width: 22ch;">
+          Let a Droploft expert<br>
+          walk you through the <em class="is-focal">product</em>
+        </h1>
+        <p class="plane-lede">
+          Tell us about your team and how you publish today. We&rsquo;ll tailor a 30-minute demo
+          around your stack &mdash; hosting AI-generated documents, reading heatmaps,
+          team collaboration, and enterprise deployment.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ════════════════════════════════════════════════════════════
+       2. FORM + ASIDE
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Demo</span>
+        <span>30-minute walkthrough</span>
+      </aside>
+      <div class="plane-content span-10">
+      <div class="form-grid">
+        <!-- Form -->
+        <div class="form-card" data-topic="1">
+          <div class="form-step">
+            <span>Step <b>1</b> of 2</span>
+          </div>
+          <!-- R21.7 (2026-05-12) · .is-focal removed from section h2
+               per canon "Section h2 should NOT use .is-focal — dilutes
+               punchline signal of hero h1". The Step 1 of 2 form chrome
+               above + Playfair h2 size already carry the section weight. -->
+          <h2 class="rel-display is-section">Let&rsquo;s start with the <em>basics</em></h2>
+          <p class="form-sub">
+            So a solutions contact can reach you. We&rsquo;ll ask a couple more context questions next.
+          </p>
+
+          <form onsubmit="event.preventDefault(); alert('Demo: form submission stub');">
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="firstname">First name</label>
+                <input class="form-input" id="firstname" type="text" autocomplete="given-name" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="lastname">Last name</label>
+                <input class="form-input" id="lastname" type="text" autocomplete="family-name" required>
+              </div>
+            </div>
+
+            <div class="form-row full">
+              <div class="form-field">
+                <label class="form-label" for="email">Work email</label>
+                <input class="form-input" id="email" type="email" autocomplete="email" placeholder="you@company.com" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="company">Company name</label>
+                <input class="form-input" id="company" type="text" autocomplete="organization" required>
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="size">Company size</label>
+                <select class="form-select" id="size" required>
+                  <option value="" disabled selected>Select one</option>
+                  <option>1&ndash;99</option>
+                  <option>100&ndash;499</option>
+                  <option>500&ndash;2,999</option>
+                  <option>3,000+</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-foot">
+              <button type="submit" class="form-cta">
+                Continue
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+                     stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
+                     width="14" height="14">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </button>
+              <span class="form-meta">Takes about 1 minute &middot; 5 fields left</span>
+            </div>
+          </form>
+        </div>
+
+        <!-- Aside -->
+        <aside>
+          <div class="aside-block">
+            <div class="aside-eyebrow">What the demo covers</div>
+            <h3 class="aside-title">A 30-minute tour tailored to your team</h3>
+            <ul class="aside-list">
+              <li>Publishing AI-generated HTML &amp; Markdown as a polished, shareable link</li>
+              <li>Reading heatmaps, dwell time, and traffic sources &mdash; the real engagement signal</li>
+              <li>Team workspaces, paragraph comments, and version history to fit your review flow</li>
+              <li>Enterprise needs: SSO, audit logs, compliance posture, and private deployment</li>
+            </ul>
+          </div>
+
+          <div class="aside-block">
+            <div class="aside-eyebrow">From a customer</div>
+            <div class="aside-quote" data-topic="3">
+              <p class="aside-quote-body">
+                We used to dump AI-generated files into a shared drive and nobody opened them.
+                With Droploft each document feels like a tiny website &mdash; people read, comment,
+                and come back.
+              </p>
+              <div class="aside-quote-attr">
+                <b>Selina Wu</b>
+                <span>Head of Product &middot; Droploft, by Dify</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       3. TESTIMONIALS
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section" style="background: var(--bg-elevated);">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">Customers</span>
+        <span>Teams in Droploft today</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Teams are already moving their docs into Droploft</h2>
+
+        <div class="quotes-grid" style="margin-top: 40px;"><!-- CANON §0.4 P4 — was 32 (forbidden) → CELL/2 = 40 -->
+          <article class="quote-card" data-topic="2">
+            <div class="quote-mark">&ldquo;</div>
+            <div class="quote-body">
+              AI produces a dozen HTML reports a day and we never knew who read what.
+              Droploft&rsquo;s reading heatmaps let us see our readers for the first time.
+            </div>
+            <div class="quote-attr">
+              <b>Marco Chen</b>
+              <span>Head of Growth &middot; Cedar</span>
+            </div>
+          </article>
+
+          <article class="quote-card" data-topic="4">
+            <div class="quote-mark">&ldquo;</div>
+            <div class="quote-body">
+              We moved weekly product reports off Notion and onto Droploft. Paragraph comments
+              plus version history cut our review cycle by about a third.
+            </div>
+            <div class="quote-attr">
+              <b>Ken Takeda</b>
+              <span>Staff PM &middot; Orbit</span>
+            </div>
+          </article>
+
+          <article class="quote-card" data-topic="8">
+            <div class="quote-mark">&ldquo;</div>
+            <div class="quote-body">
+              Drag an .html file in, get a shareable link in seconds &mdash; it&rsquo;s the first
+              time we&rsquo;re happy to hand AI output straight to clients.
+            </div>
+            <div class="quote-attr">
+              <b>Priya Shah</b>
+              <span>CTO &middot; Relay</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ════════════════════════════════════════════════════════════
+       4. FAQ
+       ════════════════════════════════════════════════════════════ -->
+  <section class="rel-section">
+    <div class="g">
+      <aside class="plane-eyebrow span-2">
+        <span class="eb-num">FAQ</span>
+        <span>Common questions</span>
+      </aside>
+      <div class="plane-content span-10">
+        <h2 class="rel-display is-section">Frequently asked</h2>
+        <div class="faq-list">
+        <div class="faq-item" data-topic="5">
+          <div class="faq-q">How soon will I hear back after requesting a demo?</div>
+          <p class="faq-a">
+            We reply within one business day via your work email and match you with a solutions
+            contact based on the use case you picked.
+          </p>
+        </div>
+
+        <div class="faq-item" data-topic="6">
+          <div class="faq-q">Which deployment options does Droploft support?</div>
+          <p class="faq-a">
+            The default is our managed cloud. For teams with data-residency or compliance
+            requirements we also offer dedicated-VPC and on-premise deployments &mdash; we&rsquo;ll
+            cover both in the demo.
+          </p>
+        </div>
+
+        <div class="faq-item" data-topic="7">
+          <div class="faq-q">Can I just try Droploft for free first?</div>
+          <p class="faq-a">
+            Yes. Individuals can sign in and use the free plan (5 GB storage) right away. The
+            demo is geared toward leaders evaluating Droploft at the team or company level.
+          </p>
+        </div>
+
+        <div class="faq-item" data-topic="3">
+          <div class="faq-q">What if I&rsquo;m not really a sales lead?</div>
+          <p class="faq-a">
+            If you&rsquo;re a developer or independent creator, the
+            <a href="/release/extension.html">extension</a> and
+            <a href="/release/developers.html">developers</a> pages are a better fit &mdash;
+            they cover individual workflows directly.
+          </p>
+        </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div id="relFooterMount"></div>
+
+<script>
+(function(){
+  function load(url, mountId){
+    fetch(url).then(function(r){return r.text();}).then(function(html){
+      var m = html.match(/<style>([\s\S]*?)<\/style>/);
+      var j = html.match(/<script>([\s\S]*?)<\/script>/);
+      if (m && m[1]) { var s = document.createElement('style'); s.textContent = m[1]; document.head.appendChild(s); }
+      var bodyOnly = html.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<script>[\s\S]*?<\/script>/g, '');
+      var mt = document.getElementById(mountId);
+      if (mt) mt.innerHTML = bodyOnly;
+      if (j && j[1]) { try { (0, eval)(j[1]); } catch(e) {} }
+    });
+  }
+  load('/release/topbar.html', 'relTopbarMount');
+  load('/release/footer.html', 'relFooterMount');
+})();
+</script>
+
+<!-- Parametric grid backdrop (release/page.js) -->
+<script>
+window.__wovenSelectors = {
+  cards: [
+    '.form-card',
+    '.quote-card',
+    '.faq-item'
+  ],
+  ghosts: [
+    '.plane-eyebrow',
+    '.rel-display.is-hero',
+    '.rel-display.is-section',
+    '.plane-lede',
+    '.aside-title',
+    '.aside-quote',
+    '.faq-q',
+    '.rel-footer-inner'              /* R28.36 — anchor weft through ghost footer band */
+  ],
+  titles: '.rel-display.is-hero, .rel-display.is-section',
+  /* contact-sales palette — calm + editorial (forest, deep ink, ochre) */
+  roles: [['--viz-1', '--viz-3'], ['--viz-6', '--viz-5']],
+  /* Sparse canvas — form page feels quieter with fewer crossing threads */
+  hWeftCap: 1,
+  vWeftCap: 1,
+  /* Phase 2: density 0.35 — particles subordinate to grid (§0.4 P2.1).
+     Form is the conversion CTA, particles must not compete with it. */
+  includeSpanRight: true,
+  warpExclude: ['.rel-nav', '.rel-footer', '.sec-hero'],
+  edgeFade: { right: 28 }
+};
+</script>
+<script src="/release/page.js" defer></script>
+
+</body>
+</html>

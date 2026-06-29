@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Droploft = People × Graph × Weave · three-layer stack</title>
+<meta name="description" content="Droploft is not another document tool. It's three stacked layers: people relationships + knowledge graph + woven documents — all feeding each other.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (droploft-three-layers):
+   v1   lab-f Vercel Precision + 1100px shell + ad-hoc inline styles
+   v1.1 v3.1 standard applied (2026-05-05): typography unified
+   v1.2 (current, 2026-05-05) bg swapped lab-f → lab-d Wave Wefts —
+        user "其他的背景动画可以换成再显眼一些的逻辑" — lab-f's
+        sparse particles were too quiet. lab-d gives 12 horizontal
+        weft threads undulating with spatial sine waves, matching
+        the 3-layer stacked-bands metaphor. PERIOD 6s release-wide.
+        The 5 SVG @keyframes (nodeBreath / fiberFlow / layerFloat)
+        on the centerpiece diagram are unchanged.
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── Self-contained token bundle (extracted from /release/tokens.css) ── */
+:root {
+  --bg:           #f8f8f5;
+  --surface:      #ffffff;
+  --border:       #e6e2d5;
+  --text:         #1a1a16;
+  --text-2:       #6f6a5e;
+  --text-3:       #a69f91;
+  --accent:       #1f3c1d;
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  margin: 0;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+
+/* ── H1 + lede ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 80px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Body sections ── */
+.demo-section { margin: 0 0 80px; }
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+.demo-section p em { font-style: italic; color: var(--text-2); }
+
+/* ── Three-layer hero diagram (breakout, viewport-centered) ──
+   v1.2 (2026-05-05): user "截图部分需要居中". Old calc-based breakout
+   margin was unreliable at certain viewport widths. Switched to
+   `position:relative + left:50% + transform:translateX(-50%)` —
+   the canonical viewport-centered breakout pattern. */
+.tri-stage {
+  margin: 56px 0;
+  width: min(880px, 100vw - 48px);
+  aspect-ratio: 4 / 3;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.tri-stage svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ── Three layer cards (legend) ── */
+.tri-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 48px 0;
+}
+.tri-card {
+  padding: 22px 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.tri-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.tri-card.layer-people .tri-tag { color: #a04025; }
+.tri-card.layer-graph  .tri-tag { color: #1f3c1d; }
+.tri-card.layer-woven  .tri-tag { color: #a88744; }
+.tri-name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.014em;
+  line-height: 1.2;
+  margin: 0 0 10px;
+  color: var(--text);
+}
+.tri-desc {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-2);
+  margin: 0;
+}
+
+/* ── Cross-layer rows ── */
+.stacked {
+  margin: 40px 0;
+  display: grid;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.stacked-row {
+  padding: 22px 28px;
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.stacked-key {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.02em;
+}
+.stacked-val {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.stacked-val strong { color: var(--text); font-weight: 600; }
+.stacked-val em { font-style: italic; color: var(--text-2); }
+
+/* ── Footer signature ── */
+.artifact-sig {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artifact-sig em {
+  font-style: italic;
+  color: var(--text-3);
+  font-weight: inherit;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .tri-legend { grid-template-columns: 1fr; }
+  .stacked-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    padding: 18px 22px;
+  }
+}
+
+/* ── SVG layer animations (lab-f signature: 5 staggered keyframes) ── */
+@keyframes nodeBreath {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50%      { transform: scale(1.08); opacity: 1; }
+}
+@keyframes fiberFlow {
+  0%   { stroke-dashoffset: 0; opacity: 0; }
+  20%  { opacity: 0.9; }
+  80%  { opacity: 0.9; }
+  100% { stroke-dashoffset: -40; opacity: 0; }
+}
+@keyframes layerFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-3px); }
+}
+.tri-svg .layer { transform-origin: center; animation: layerFloat 6s ease-in-out infinite; }
+.tri-svg .layer.people { animation-delay: 0s; }
+.tri-svg .layer.graph  { animation-delay: -2s; }
+.tri-svg .layer.woven  { animation-delay: -4s; }
+.tri-svg .node {
+  transform-origin: center;
+  animation: nodeBreath 4s ease-in-out infinite;
+  transform-box: fill-box;
+}
+.tri-svg .node.n2 { animation-delay: -0.6s; }
+.tri-svg .node.n3 { animation-delay: -1.2s; }
+.tri-svg .node.n4 { animation-delay: -1.8s; }
+.tri-svg .node.n5 { animation-delay: -2.4s; }
+.tri-svg .node.n6 { animation-delay: -3s; }
+.tri-svg .fiber {
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  stroke-dasharray: 4 4;
+  fill: none;
+  opacity: 0.9;
+  animation: fiberFlow 3s linear infinite;
+}
+.tri-svg .fiber.f2 { animation-delay: -1s; }
+.tri-svg .fiber.f3 { animation-delay: -2s; }
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">HTML</span>
+    <span>14 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 03</span>
+  </div>
+
+  <h1 class="demo-title">Droploft = People × Graph × <em>Weave.</em></h1>
+
+  <p class="lede">
+    We're not another Notion. Droploft is <strong>three stacked layers</strong>:
+    real human relationships at the base, an AI-built knowledge graph in the middle, and on top —
+    artifacts re-woven on demand for the reader. The three layers feed each other — no other tool does this.
+  </p>
+
+  <!-- ── Three-layer SVG diagram ── -->
+  <div class="tri-stage" aria-label="Droploft three-layer stack diagram">
+    <svg viewBox="0 0 880 660" class="tri-svg" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- Backdrop guides -->
+      <defs>
+        <linearGradient id="layerSheetPeople" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a04025" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="#a04025" stop-opacity="0.10"/>
+        </linearGradient>
+        <linearGradient id="layerSheetGraph" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1f3c1d" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="#1f3c1d" stop-opacity="0.10"/>
+        </linearGradient>
+        <linearGradient id="layerSheetDroploft" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#a88744" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="#a88744" stop-opacity="0.10"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Layer 1: People — lowest plane (back) -->
+      <g class="layer people" transform="translate(0, 0)">
+        <polygon points="60,520 820,520 760,580 120,580" fill="url(#layerSheetPeople)" stroke="#a04025" stroke-opacity="0.35" stroke-width="1"/>
+        <text x="80" y="568" font-family="ui-monospace, SF Mono, monospace" font-size="11" font-weight="600" letter-spacing="2" fill="#a04025">PEOPLE</text>
+        <g>
+          <circle class="node n1" cx="220" cy="540" r="10" fill="#a04025"/>
+          <circle class="node n2" cx="350" cy="544" r="9"  fill="#a04025"/>
+          <circle class="node n3" cx="460" cy="538" r="11" fill="#a04025"/>
+          <circle class="node n4" cx="560" cy="546" r="8"  fill="#a04025"/>
+          <circle class="node n5" cx="660" cy="540" r="10" fill="#a04025"/>
+          <line x1="220" y1="540" x2="350" y2="544" stroke="#a04025" stroke-opacity="0.4" stroke-width="1.2"/>
+          <line x1="350" y1="544" x2="460" y2="538" stroke="#a04025" stroke-opacity="0.4" stroke-width="1.2"/>
+          <line x1="460" y1="538" x2="560" y2="546" stroke="#a04025" stroke-opacity="0.4" stroke-width="1.2"/>
+          <line x1="560" y1="546" x2="660" y2="540" stroke="#a04025" stroke-opacity="0.4" stroke-width="1.2"/>
+          <line x1="220" y1="540" x2="460" y2="538" stroke="#a04025" stroke-opacity="0.25" stroke-width="0.8"/>
+          <line x1="350" y1="544" x2="560" y2="546" stroke="#a04025" stroke-opacity="0.25" stroke-width="0.8"/>
+        </g>
+      </g>
+
+      <!-- Layer 2: Knowledge Graph — middle plane -->
+      <g class="layer graph" transform="translate(0, 0)">
+        <polygon points="60,310 820,310 760,370 120,370" fill="url(#layerSheetGraph)" stroke="#1f3c1d" stroke-opacity="0.40" stroke-width="1"/>
+        <text x="80" y="358" font-family="ui-monospace, SF Mono, monospace" font-size="11" font-weight="600" letter-spacing="2" fill="#1f3c1d">KNOWLEDGE</text>
+        <g>
+          <rect class="node n1" x="184" y="324" width="14" height="14" fill="#1f3c1d"/>
+          <rect class="node n3" x="400" y="320" width="14" height="14" fill="#1f3c1d"/>
+          <rect class="node n5" x="612" y="324" width="14" height="14" fill="#1f3c1d"/>
+          <circle class="node n2" cx="284" cy="338" r="8"  fill="#54733b"/>
+          <circle class="node n4" cx="510" cy="338" r="8"  fill="#54733b"/>
+          <circle class="node n6" cx="700" cy="338" r="8"  fill="#54733b"/>
+          <line x1="191" y1="338" x2="284" y2="338" stroke="#1f3c1d" stroke-opacity="0.45" stroke-width="1.2"/>
+          <line x1="284" y1="338" x2="407" y2="334" stroke="#1f3c1d" stroke-opacity="0.45" stroke-width="1.2"/>
+          <line x1="407" y1="334" x2="510" y2="338" stroke="#1f3c1d" stroke-opacity="0.45" stroke-width="1.2"/>
+          <line x1="510" y1="338" x2="619" y2="334" stroke="#1f3c1d" stroke-opacity="0.45" stroke-width="1.2"/>
+          <line x1="619" y1="334" x2="700" y2="338" stroke="#1f3c1d" stroke-opacity="0.45" stroke-width="1.2"/>
+          <line x1="284" y1="338" x2="510" y2="338" stroke="#54733b" stroke-opacity="0.30" stroke-width="0.8"/>
+          <line x1="191" y1="338" x2="510" y2="338" stroke="#1f3c1d" stroke-opacity="0.20" stroke-width="0.7"/>
+        </g>
+      </g>
+
+      <!-- Layer 3: Droploft Documents — top plane -->
+      <g class="layer woven" transform="translate(0, 0)">
+        <polygon points="60,80 820,80 760,140 120,140" fill="url(#layerSheetDroploft)" stroke="#a88744" stroke-opacity="0.40" stroke-width="1"/>
+        <text x="80" y="128" font-family="ui-monospace, SF Mono, monospace" font-size="11" font-weight="600" letter-spacing="2" fill="#a88744">DOCUMENTS</text>
+        <g>
+          <rect class="node n1" x="172" y="92" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.85"/>
+          <rect class="node n2" x="232" y="98" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.65"/>
+          <rect class="node n3" x="392" y="92" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.85"/>
+          <rect class="node n4" x="452" y="98" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.65"/>
+          <rect class="node n5" x="604" y="92" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.85"/>
+          <rect class="node n6" x="664" y="98" width="34" height="22" rx="3" fill="#a88744" fill-opacity="0.65"/>
+          <line x1="178" y1="100" x2="200" y2="100" stroke="#fff" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="178" y1="105" x2="195" y2="105" stroke="#fff" stroke-opacity="0.40" stroke-width="0.8"/>
+          <line x1="398" y1="100" x2="420" y2="100" stroke="#fff" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="398" y1="105" x2="415" y2="105" stroke="#fff" stroke-opacity="0.40" stroke-width="0.8"/>
+          <line x1="610" y1="100" x2="632" y2="100" stroke="#fff" stroke-opacity="0.55" stroke-width="1"/>
+          <line x1="610" y1="105" x2="627" y2="105" stroke="#fff" stroke-opacity="0.40" stroke-width="0.8"/>
+        </g>
+      </g>
+
+      <!-- Cross-layer fibers — same entity threads through all 3 layers -->
+      <g>
+        <path class="fiber f1" d="M 220,540 Q 200,440 191,338 Q 175,200 189,103" />
+        <path class="fiber f2" d="M 460,538 Q 450,440 407,334 Q 400,200 409,103" />
+        <path class="fiber f3" d="M 660,540 Q 640,440 619,334 Q 615,200 621,103" />
+      </g>
+
+      <!-- Annotations -->
+      <g font-family="ui-monospace, SF Mono, monospace" font-size="10" fill="#706B5F">
+        <text x="240" y="540" dy="-18" text-anchor="middle">Researcher</text>
+        <text x="464" y="538" dy="-18" text-anchor="middle">PM</text>
+        <text x="664" y="540" dy="-18" text-anchor="middle">Engineer</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- ── Three layer cards (legend) ── -->
+  <div class="tri-legend">
+    <div class="tri-card layer-people">
+      <div class="tri-tag">LAYER 1 · Base</div>
+      <h2 class="tri-name">People</h2>
+      <p class="tri-desc">
+        Who produces? Who reads? Who owns this artifact?
+        Droploft makes human relationships the base structure — team, collaboration, ownership are not
+        afterthoughts; they're the foundation.
+      </p>
+    </div>
+    <div class="tri-card layer-graph">
+      <div class="tri-tag">LAYER 2 · Middle</div>
+      <h2 class="tri-name">Knowledge · Graph</h2>
+      <p class="tri-desc">
+        Every artifact is auto-parsed into entities + relations + context.
+        Related artifacts cluster automatically; topics that span documents can be searched, recomposed, and synthesized.
+      </p>
+    </div>
+    <div class="tri-card layer-woven">
+      <div class="tri-tag">LAYER 3 · Top</div>
+      <h2 class="tri-name">Documents · Weave</h2>
+      <p class="tri-desc">
+        Artifacts are no longer isolated files. The same concept can be "woven" into long-read, summary,
+        cross-doc synthesis, mobile card. The reader picks the layer based on context.
+      </p>
+    </div>
+  </div>
+
+  <section class="demo-section">
+    <h2>01 · Why all three layers must stack</h2>
+    <p>
+      People-only = LinkedIn. Graph-only = Roam. Document-only = Notion.
+      <strong>Real product value appears where the three layers feed each other —</strong>
+      because they're not independent features, they're <em>three sides of the same information</em>.
+    </p>
+
+    <div class="stacked">
+      <div class="stacked-row">
+        <div class="stacked-key">People → Graph</div>
+        <div class="stacked-val">
+          <strong>People decide which artifacts matter</strong>. Clicks, dwell time, and forwards feed weights
+          back into the graph, so it reflects "what the team actually cares about," not what AI guesses.
+        </div>
+      </div>
+      <div class="stacked-row">
+        <div class="stacked-key">Graph → Weave</div>
+        <div class="stacked-val">
+          <strong>The graph tells the weave how to recompose</strong>. "Show me everything mentioning the API refactor
+          this quarter" — this query spans many artifacts, and graph topology decides which excerpts to pull from where.
+        </div>
+      </div>
+      <div class="stacked-row">
+        <div class="stacked-key">Weave → People</div>
+        <div class="stacked-val">
+          <strong>Droploft views recommend people back</strong>. When the system sees three engineers all reading
+          "graph-engine design" artifacts, it suggests creating a loft that links them and the artifacts together.
+        </div>
+      </div>
+      <div class="stacked-row">
+        <div class="stacked-key">People → Weave</div>
+        <div class="stacked-val">
+          <strong>Who shares, with whom, decides the artifact's shape</strong>.
+          PM forwarding to sales = 1-page summary; to engineering = full HTML; to a customer = PDF.
+          Same source artifact, three woven views, auto-generated.
+        </div>
+      </div>
+      <div class="stacked-row">
+        <div class="stacked-key">Graph → People</div>
+        <div class="stacked-val">
+          <strong>Topic gravity auto-forms teams</strong>. When the graph notices 5 people independently produced
+          artifacts about the same concept, it suggests they're actually working on the same thing —
+          forming an implicit team (the holy grail of ad-hoc project collaboration).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>02 · This is the shape of the Droploft product</h2>
+    <p>
+      Plainly: you drop an artifact, the system places it in the right loft + graph cluster,
+      auto-generates different "weaves" (reader / mobile / summary / cross-doc), and
+      auto-builds relations to your teammates ("who might care about this").
+    </p>
+    <p>
+      What you see on the dashboard is 8 cards, but underneath, these three layers are running.
+    </p>
+  </section>
+
+  <footer class="artifact-sig">
+    <span>Droploft / Founding narrative · 2026-04</span>
+    <span><em>end of artifact</em></span>
+  </footer>
+
+</article>
+</main>
+
+<!-- ── Wave Wefts background (lab-d adapted): 12 horizontal weft threads
+     undulating with spatial sine waves. Each thread travels L→R or
+     R→L with a "shuttle" head dot. Matches the 3-layer stacked
+     metaphor — horizontal bands of fabric, woven through. PERIOD 6s. -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W=0, H=0, dpr=1;
+  var PERIOD = 6;
+
+  /* Match Droploft viz palette (forest / amber / madder / sage / gray spectrum) */
+  var COLORS = ['#1f3c1d','#54733b','#a88744','#a04025','#706B5F','#8E9B8A','#3d5727','#8b6f30'];
+  var GRID_COLS = 12;
+  var WEFT_COUNT = 12;
+  var vLines = [], hLines = [], wefts = [];
+
+  function hexRgba(h, a){
+    var r = parseInt(h.slice(1,3),16),
+        g = parseInt(h.slice(3,5),16),
+        b = parseInt(h.slice(5,7),16);
+    return 'rgba(' + r + ',' + g + ',' + b + ',' + a + ')';
+  }
+  function buildGrid(){
+    vLines.length = 0; hLines.length = 0;
+    for (var i=1;i<GRID_COLS;i++) vLines.push((i/GRID_COLS)*W);
+    for (var j=0;j<=WEFT_COUNT;j++) hLines.push(H*(0.08 + j*(0.84/WEFT_COUNT)));
+  }
+  function buildWefts(){
+    wefts.length = 0;
+    for (var i=0;i<WEFT_COUNT;i++) {
+      var goRight = i % 2 === 0;
+      wefts.push({
+        track:   hLines[i],
+        head:    goRight ? -80 - Math.random()*W*0.3 : W + 80 + Math.random()*W*0.3,
+        speed:   (80 + Math.random()*50) * (goRight ? 1 : -1),
+        pause:   Math.random() * 1.8,
+        color:   COLORS[(i*2 + 3) % 8],
+        phase:   i % 2,
+        tailLen: 280 + Math.random()*200,
+        waveAmp: 10 + Math.random()*14,
+        waveLen: W * (0.20 + Math.random()*0.25),
+        waveOff: Math.random() * Math.PI * 2,
+        travelDir: goRight ? 1 : -1
+      });
+    }
+  }
+  function resize(){
+    dpr = window.devicePixelRatio || 1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildGrid(); buildWefts();
+  }
+  window.addEventListener('resize', resize); resize();
+
+  var last = performance.now(), clockT = 0;
+  function waveY(w, x, breath){
+    return w.waveAmp * breath * Math.sin(
+      (2*Math.PI*x) / w.waveLen + w.waveOff + clockT * 0.6 * w.travelDir
+    );
+  }
+  function draw(now){
+    var dt = Math.min(0.05,(now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5 + 0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+    var speedMul = 0.30 + 1.20*breath;
+    var weftOpacityMul = 0.30 + 0.70*breath;
+
+    ctx.clearRect(0,0,W,H);
+
+    /* Grid hairlines */
+    var gridA = 0.06*(0.45+0.55*breath);
+    ctx.strokeStyle = 'rgba(20,20,20,'+gridA+')';
+    ctx.lineWidth = 0.5;
+    for (var i=0;i<vLines.length;i++) {
+      ctx.beginPath(); ctx.moveTo(vLines[i],0); ctx.lineTo(vLines[i],H); ctx.stroke();
+    }
+    var hLinesMajor = [H*0.10, H*0.36, H*0.50, H*0.78, H*0.92];
+    for (var j=0;j<hLinesMajor.length;j++) {
+      ctx.beginPath(); ctx.moveTo(0,hLinesMajor[j]); ctx.lineTo(W,hLinesMajor[j]); ctx.stroke();
+    }
+
+    /* Intersection ticks */
+    var tickA = 0.16*(0.45+0.55*breath);
+    ctx.strokeStyle = 'rgba(20,20,20,'+tickA+')';
+    ctx.lineWidth = 1;
+    for (var i2=0;i2<vLines.length;i2++) for (var j2=0;j2<hLinesMajor.length;j2++) {
+      var x = vLines[i2], y = hLinesMajor[j2];
+      ctx.beginPath();
+      ctx.moveTo(x-3,y); ctx.lineTo(x+3,y);
+      ctx.moveTo(x,y-3); ctx.lineTo(x,y+3);
+      ctx.stroke();
+    }
+
+    /* Wavy wefts traveling across */
+    for (var k=0;k<wefts.length;k++) {
+      var w = wefts[k];
+      if (w.pause>0) { w.pause -= dt; continue; }
+      w.head += w.speed * dt * speedMul;
+      var goRight = w.speed > 0;
+      if (goRight && w.head > W+80) { w.head=-80; w.pause = 0.6+Math.random()*1.2; continue; }
+      if (!goRight && w.head < -80) { w.head=W+80; w.pause = 0.6+Math.random()*1.2; continue; }
+
+      var x0 = goRight ? Math.max(-60, w.head - w.tailLen) : w.head;
+      var x1 = goRight ? w.head : Math.min(W+60, w.head + w.tailLen);
+      if (x1 < -10 || x0 > W+10) continue;
+
+      var xs = [Math.max(0,x0)];
+      for (var v=0;v<vLines.length;v++) if (vLines[v] > x0 && vLines[v] < x1) xs.push(vLines[v]);
+      xs.push(Math.min(W,x1));
+
+      for (var s=0;s<xs.length-1;s++) {
+        var a = xs[s], b = xs[s+1];
+        if (a >= b) continue;
+        var over = (s + w.phase) % 2 === 0;
+        var headFrac = goRight
+          ? (a-x0)/Math.max(1,x1-x0)
+          : 1 - (b-x0)/Math.max(1,x1-x0);
+        var baseA = over ? 0.55 : 0.16;
+        var segA = baseA * (0.30 + 0.70*headFrac) * weftOpacityMul;
+
+        ctx.strokeStyle = hexRgba(w.color, segA);
+        ctx.lineWidth   = over ? 1.6 : 0.8;
+
+        ctx.beginPath();
+        var step = 4;
+        for (var xx=a; xx<=b; xx+=step) {
+          var yy = w.track + waveY(w, xx, breath);
+          if (xx === a) ctx.moveTo(xx, yy);
+          else          ctx.lineTo(xx, yy);
+        }
+        ctx.lineTo(b, w.track + waveY(w, b, breath));
+        ctx.stroke();
+      }
+
+      /* Shuttle dot at head */
+      if (w.head>0 && w.head<W) {
+        var dotY = w.track + waveY(w, w.head, breath);
+        ctx.beginPath();
+        ctx.arc(w.head, dotY, 2.8, 0, Math.PI*2);
+        ctx.fillStyle = hexRgba(w.color, 0.88 * weftOpacityMul);
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

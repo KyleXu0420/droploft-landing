@@ -1,0 +1,13 @@
+# local-preview-only self symlink (/release/* handled by vercel.json rewrite in prod)
+release
+
+# Vercel CLI project link
+.vercel
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# unreferenced historical hate-illustration backups (kept on local disk, excluded from repo)
+assets/hate/_v1-2026-05-12-backup/
+assets/hate/_pre-v18-backup/

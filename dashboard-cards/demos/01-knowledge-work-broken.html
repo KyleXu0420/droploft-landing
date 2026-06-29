@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Knowledge work is breaking · Droploft</title>
+<meta name="description" content="AI gives you 6 HTML files, 3 Markdown notes, 2 data sheets in one shot. Where do they go? The first reason we built Droploft.">
+<link rel="icon" type="image/svg+xml" href="/release/logo/favicon.svg">
+<style>
+/* ──────────────────────────────────────────────────────────────────
+   Iteration history (knowledge-work-broken):
+   v1   lab-j Drift Field + 1100px shell + ad-hoc inline styles
+   v1.1 (current) v3.1 standard applied (2026-05-05):
+        · 720px article column
+        · h1/h2/body type scale unified, line-height locked
+        · artifact-sig refactored from inline styles to class
+        · demo-meta separators wrapped in .sep
+        · stats / cmp / chaos preserved (page-specific viz)
+        · bg lab-j drift KEPT (user 2026-05-04: "保留前三篇背景效果")
+   ──────────────────────────────────────────────────────────────── */
+
+/* ── Self-contained token bundle (extracted from /release/tokens.css) ── */
+:root {
+  --bg:           #f8f8f5;
+  --surface:      #ffffff;
+  --border:       #e6e2d5;
+  --text:         #1a1a16;
+  --text-2:       #6f6a5e;
+  --text-3:       #a69f91;
+  --accent:       #1f3c1d;
+  --font-sans:    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Iowan Old Style", "Times New Roman", serif;
+  --font-mono:    ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+html { background: var(--bg); color: var(--text); }
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-sans);
+  margin: 0;
+}
+main { padding-bottom: 0; position: relative; z-index: 1; }
+
+#bgCanvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* ── Article column ── */
+.demo-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 96px 24px 144px;
+  position: relative;
+}
+
+/* ── Top meta strip ── */
+.demo-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin-bottom: 40px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-meta .badge {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text-2);
+  font-weight: 600;
+}
+.demo-meta .sep { color: var(--text-3); opacity: 0.45; }
+
+/* ── H1 + lede ── */
+h1.demo-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 5.2vw, 72px);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.05;
+  margin: 0 0 28px;
+  max-width: 18ch;
+  color: var(--text);
+}
+h1.demo-title em { font-style: italic; color: var(--text-2); font-weight: inherit; }
+
+p.lede {
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--text-2);
+  max-width: 60ch;
+  margin: 0 0 80px;
+}
+p.lede strong { color: var(--text); font-weight: 600; }
+
+/* ── Body sections ── */
+.demo-section { margin: 0 0 80px; }
+.demo-section h2 {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  margin: 0 0 20px;
+}
+.demo-section p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--text);
+  max-width: 64ch;
+  margin: 0 0 18px;
+}
+.demo-section p strong { color: var(--text); font-weight: 600; }
+.demo-section p em { font-style: italic; color: var(--text-2); }
+.demo-section p.muted { color: var(--text-2); }
+
+/* ── Chaos viz: floating file pills ── */
+.chaos {
+  display: flex; flex-wrap: wrap; gap: 9px; justify-content: center;
+  margin: 48px 0; padding: 24px 0;
+}
+.chaos-file {
+  padding: 8px 12px; border-radius: 6px; font-family: var(--font-mono);
+  font-size: 11px; font-weight: 600; border: 1px solid; white-space: nowrap;
+  transform: rotate(var(--rot, 0deg)); opacity: var(--op, 1);
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+.chaos-file.html { background: rgba(31,60,29,0.04);  border-color: rgba(31,60,29,0.18);  color: #1f3c1d; }
+.chaos-file.md   { background: rgba(168,135,68,0.06); border-color: rgba(168,135,68,0.22); color: #8b6f30; }
+.chaos-file.csv  { background: rgba(84,115,59,0.06);  border-color: rgba(84,115,59,0.22);  color: #54733b; }
+.chaos-file.txt  { background: rgba(112,107,95,0.06); border-color: rgba(112,107,95,0.22); color: #706B5F; }
+.chaos-file.png  { background: rgba(184,69,47,0.05);  border-color: rgba(184,69,47,0.20);  color: #a04025; }
+.chaos-file.json { background: rgba(48,72,124,0.05);  border-color: rgba(48,72,124,0.20);  color: #30487c; }
+
+/* ── Stat blocks ── */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin: 48px 0;
+}
+.stat {
+  padding: 24px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.stat-num {
+  font-family: var(--font-display);
+  font-size: 38px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.stat-num .unit { font-size: 20px; color: var(--text-2); }
+.stat-label { font-size: 13px; color: var(--text-2); line-height: 1.55; }
+.stat-label strong { color: var(--text); font-weight: 600; }
+
+.source-note {
+  font-size: 12px;
+  color: var(--text-3);
+  margin-top: 16px;
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+/* ── Inline cmp (era-vs-era table) ── */
+.cmp {
+  margin: 40px 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.cmp-row { display: grid; grid-template-columns: 1fr 1fr; }
+.cmp-row + .cmp-row { border-top: 1px solid var(--border); }
+.cmp-cell { padding: 16px 20px; font-size: 13.5px; line-height: 1.55; }
+.cmp-cell:first-child { border-right: 1px solid var(--border); color: var(--text-2); }
+.cmp-cell.head {
+  background: rgba(31,60,29,0.04);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cmp-cell strong { color: var(--text); font-weight: 600; }
+
+/* ── Footer signature ── */
+.artifact-sig {
+  margin-top: 96px;
+  padding-top: 32px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.artifact-sig em {
+  font-style: italic;
+  color: var(--text-3);
+  font-weight: inherit;
+}
+
+/* ── Responsive ── */
+@media (max-width: 720px) {
+  .demo-shell { padding: 64px 22px 96px; }
+  .stats { grid-template-columns: 1fr; }
+  .cmp-row { grid-template-columns: 1fr; }
+  .cmp-cell:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--border);
+  }
+}
+</style>
+</head>
+<body data-page="droploft-demo">
+
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<main>
+<article class="demo-shell">
+
+  <div class="demo-meta">
+    <span class="badge">HTML</span>
+    <span>12 min read</span>
+    <span class="sep">·</span>
+    <span>2026-04</span>
+    <span class="sep">·</span>
+    <span>Droploft / Founding narrative · 01</span>
+  </div>
+
+  <h1 class="demo-title">Knowledge work is <em>breaking.</em></h1>
+
+  <p class="lede">
+    AI gives you 6 HTML files, 3 Markdown notes, 2 data sheets in one shot.
+    Where do they go? Who can find the RFC Claude drafted last week?
+    The first reason we built Droploft.
+  </p>
+
+  <section class="demo-section">
+    <h2>01 · Files everywhere</h2>
+    <p>
+      Generative AI changed the cadence of knowledge work. Six artifacts per prompt is the new normal —
+      the bottleneck is no longer your typing speed; it's that you cannot organize what comes out.
+    </p>
+    <p class="muted">
+      Below — a real distribution of files a typical knowledge worker received from ChatGPT / Claude / Cursor / Notion AI over the past 7 days:
+    </p>
+
+    <div class="chaos" id="chaosViz">
+      <span class="chaos-file html" style="--rot:-3deg;--op:.95">q3-okrs.html</span>
+      <span class="chaos-file md"   style="--rot:1deg;--op:.85">meeting-notes-04-21.md</span>
+      <span class="chaos-file html" style="--rot:-1deg;--op:.78">api-design-v3.html</span>
+      <span class="chaos-file csv"  style="--rot:2deg;--op:.92">churn-analysis.csv</span>
+      <span class="chaos-file md"   style="--rot:-2deg;--op:.70">spike-notes.md</span>
+      <span class="chaos-file html" style="--rot:3deg;--op:.88">vendor-eval.html</span>
+      <span class="chaos-file json" style="--rot:-1deg;--op:.65">prompt-templates.json</span>
+      <span class="chaos-file txt"  style="--rot:2deg;--op:.55">brainstorm-raw.txt</span>
+      <span class="chaos-file html" style="--rot:-3deg;--op:.95">customer-synthesis.html</span>
+      <span class="chaos-file md"   style="--rot:1deg;--op:.80">post-mortem-401.md</span>
+      <span class="chaos-file png"  style="--rot:-2deg;--op:.62">data-flow.png</span>
+      <span class="chaos-file html" style="--rot:3deg;--op:.88">rfc-graph-engine.html</span>
+      <span class="chaos-file csv"  style="--rot:-1deg;--op:.72">user-interview-tags.csv</span>
+      <span class="chaos-file html" style="--rot:2deg;--op:.84">competitive-deep-dive.html</span>
+      <span class="chaos-file md"   style="--rot:-2deg;--op:.76">product-thesis.md</span>
+      <span class="chaos-file html" style="--rot:1deg;--op:.92">ai-routing-arch.html</span>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>02 · Where do they go?</h2>
+    <p>
+      You opened them. Read them. Then? Most got closed. Or saved to Downloads/.
+      Or pasted into an "AI Outputs" Notion page, never opened again.
+    </p>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">73<span class="unit">%</span></div>
+        <div class="stat-label">of AI artifacts are forgotten / closed / lost within 24 hours of being generated</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">6.2</div>
+        <div class="stat-label">AI files per knowledge worker per week (including drafts they abandoned)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">11<span class="unit">s</span></div>
+        <div class="stat-label">average time to find an old AI output to reuse — most of the time it's <strong>impossible</strong>, so people just have AI regenerate it</div>
+      </div>
+    </div>
+
+    <p class="source-note">
+      Source: Droploft user interviews (n=42, 2026-Q1) + internal dogfooding telemetry.
+    </p>
+  </section>
+
+  <section class="demo-section">
+    <h2>03 · Legacy KM tools aren't the answer</h2>
+    <p>
+      Notion / Confluence / Roam were built a decade ago for human collaboration —
+      designed for the era when typing was slow, output was precious, every output was meaningful.
+      They assume you <em>actually will</em> copy-paste your "api-v3.html" into the right workspace.
+    </p>
+    <p>
+      AI changed the economics of output. When generation cost approaches zero, the bottleneck shifts from
+      "produce" to "decide what's worth keeping" — and human brains can't keep up with that decision.
+    </p>
+
+    <div class="cmp">
+      <div class="cmp-row">
+        <div class="cmp-cell head">KM in the human era</div>
+        <div class="cmp-cell head">What the AI era needs</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Manual organize → slow but worth it (output was rare)</div>
+        <div class="cmp-cell"><strong>Auto-archive</strong> → because the volume outruns you</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Folder hierarchy → I decide</div>
+        <div class="cmp-cell"><strong>Relation graph</strong> → AI sees X and Y are the same topic</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Share by link → email / IM the PDF</div>
+        <div class="cmp-cell"><strong>Distribute = drop</strong> → drop turns into a mobile-ready link instantly</div>
+      </div>
+      <div class="cmp-row">
+        <div class="cmp-cell">Read = open the file</div>
+        <div class="cmp-cell"><strong>Read = multi-layer recompose</strong> (Tidy / summary / cross-doc synthesis)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>04 · This is Droploft's first answer</h2>
+    <p>
+      We're not building "another Notion." The physics of knowledge work has shifted, and an artifact-first
+      tool worthy of the AI era is something this generation of knowledge workers needs.
+    </p>
+    <p>
+      The next 7 documents lay out how we think, how we build, and where we are today.
+    </p>
+  </section>
+
+  <footer class="artifact-sig">
+    <span>Droploft / Founding narrative · 2026-04</span>
+    <span><em>end of artifact</em></span>
+  </footer>
+
+</article>
+</main>
+
+<!-- ── Drift Field background canvas (lab-j adapted, slow drift for content reading) ── -->
+<script>
+(function(){
+  var cv = document.getElementById('bgCanvas');
+  if (!cv) return;
+  var ctx = cv.getContext('2d');
+  var W=0, H=0, dpr=1;
+  var COLORS = ['#1f3c1d','#54733b','#a88744','#706B5F','#8E9B8A','#a04025','#30487c','#7a5e8a'];
+  var PARTICLE_COUNT = 60;
+  var TRAIL_LEN = 10;
+  var particles = [];
+
+  function hexA(h, a){
+    var r=parseInt(h.slice(1,3),16),
+        g=parseInt(h.slice(3,5),16),
+        b=parseInt(h.slice(5,7),16);
+    return 'rgba('+r+','+g+','+b+','+a+')';
+  }
+
+  function buildParticles(){
+    particles = [];
+    for (var i=0;i<PARTICLE_COUNT;i++){
+      particles.push({
+        x: Math.random()*W, y: Math.random()*H,
+        angle: Math.random()*Math.PI*2,
+        rotSpeed: (0.3+Math.random()*0.4) * (Math.random()<0.5?1:-1),
+        speed: 18+Math.random()*22,
+        color: COLORS[Math.floor(Math.random()*COLORS.length)],
+        r: 0.8+Math.random()*0.7, trail: []
+      });
+    }
+  }
+
+  function resize(){
+    dpr = window.devicePixelRatio||1;
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W*dpr; cv.height = H*dpr;
+    cv.style.width = W+'px'; cv.style.height = H+'px';
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    buildParticles();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  var last = performance.now(), clockT = 0;
+  var PERIOD = 6;
+  function draw(now){
+    var dt = Math.min(0.05,(now-last)/1000);
+    last = now; clockT += dt;
+    var breath = 0.5+0.5*Math.sin(2*Math.PI*clockT/PERIOD);
+    var speedMul = 0.40+0.85*breath;
+    var opacityMul = 0.12+0.65*breath;
+
+    ctx.clearRect(0,0,W,H);
+
+    for (var i=0;i<particles.length;i++){
+      var p = particles[i];
+      p.angle += p.rotSpeed * dt * speedMul;
+      p.x += Math.cos(p.angle)*p.speed*dt*speedMul;
+      p.y += Math.sin(p.angle)*p.speed*dt*speedMul;
+      if (p.x<-20) p.x=W+20; else if (p.x>W+20) p.x=-20;
+      if (p.y<-20) p.y=H+20; else if (p.y>H+20) p.y=-20;
+
+      p.trail.push({x:p.x,y:p.y});
+      if (p.trail.length > TRAIL_LEN) p.trail.shift();
+
+      for (var t=0;t<p.trail.length-1;t++){
+        var frac = t/(TRAIL_LEN-1);
+        var segA = frac*frac*0.30*opacityMul;
+        ctx.strokeStyle = hexA(p.color, segA);
+        ctx.lineWidth = p.r*(0.4+frac*0.6);
+        ctx.beginPath();
+        ctx.moveTo(p.trail[t].x,p.trail[t].y);
+        ctx.lineTo(p.trail[t+1].x,p.trail[t+1].y);
+        ctx.stroke();
+      }
+
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = hexA(p.color, 0.50*opacityMul); ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
+
+</body>
+</html>

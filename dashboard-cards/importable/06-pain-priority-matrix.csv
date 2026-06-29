@@ -1,0 +1,17 @@
+#,Pain Point,Quote,Source,Freq,Severity,Feature,Status
+1,AI gave me 6 HTML files and I don't know where to store them,"I have a ChatGPT folder, but I never open it.",42 mentions · all roles,0.93,High,Drop & Loft,Shipped
+2,Can't find the AI summary I read two weeks ago,I just had it write another one. Close enough.,38 mentions · research / PM,0.85,High,Knowledge Graph + Search,Shipped
+3,Long RFCs posted in chat get ignored,Who's clicking a 3000-word link?,31 mentions · engineering / design,0.71,High,Reader Layers,Shipped
+4,PDFs are unreadable on mobile,,29 mentions · all roles,0.65,High,Reader Layers (mobile),Shipped
+5,"Same doc, three audiences, three rewrites",I spend 3 hours a week rewriting the same paragraph in Slack.,27 mentions · PM / design,0.61,High,Reader Layers (audience),Shipped
+6,My read papers + AI summaries + my notes are scattered,,26 mentions · research / academia,0.58,High,Knowledge Graph,Shipped
+7,"After forwarding an RFC, no follow-up mechanism",,23 mentions · engineering,0.51,Mid,Distribute & Routing,Beta · 60% users
+8,Links posted in Slack go unread,,22 mentions · all roles,0.49,Mid,Distribute (smart route),Beta · 60% users
+9,I don't know my teammates are doing the same research,Reinventing the wheel is the most demoralizing.,21 mentions · research / engineering,0.47,Mid,Graph (cross-person),Shipped
+10,Can't cross-compare across multiple customer calls,,19 mentions · PM,0.42,Mid,Graph (cluster),Shipped
+11,Bilingual teams have inconsistent doc reading experience,,17 mentions · cross-border teams,0.38,Mid,Translation Engine,Preview
+12,My desktop fills up with AI output in a month,,16 mentions · all roles,0.36,Mid,Drop (auto-loft),Shipped
+13,Converting PDF to slides means redoing it,,14 mentions · PM / sales,0.31,Mid,Translation (format),Preview
+14,AI files have no review / approval flow,,12 mentions · enterprise,0.27,Mid,Distribute (review),Q3 2026
+15,"AI prompt isn't saved, can't trace back",,10 mentions · research,0.22,Low,Drop (metadata),Shipped
+16,Want to know which model produced this output,,8 mentions · engineering,0.18,Low,Drop (model meta),Shipped

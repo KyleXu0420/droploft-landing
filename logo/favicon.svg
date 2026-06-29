@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Droploft · Mark · R28.32 drop + anchor + tilted tick (2026-05-25)
+  ─────────────────────────────────────────────────────────────────
+  Replaces R28.31 2-pill drop-echo. Per Figma moodboard node 252:268.
+  Geometry pulled VIA Figma MCP asset SVG (vector data, not raster
+  trace) — no more pixel-tracing approximations.
+
+  Composition (1032×1273 canvas):
+    Drop      Vector 37 path                    x=0      y=0
+              raw path, no transform            w=511.78 h=1272.5
+              fill #7A8B78 (sage green)
+    Pill 1    rect w=100 h=1066 rx=50           at (641, 177)
+              fill #223D1E (dark forest)
+    Pill 2    Vector "Rectangle 448" path       group-local
+              (tilted ~13° rectangle, native    coords inside
+              path, no SVG rotate transform     translate(641, 177)
+              needed — tilt is baked in)
+              fill #223D1E (dark forest)
+
+  Reading: drop is the "ground" backdrop (sage, muted); the vertical
+  pill is the "anchor" mark companion to the drop; the tilted tick
+  is the "departure" — small accent leaning right-down off the
+  anchor, introducing motion the previous parallel-pill version
+  lacked. Concept: not echo decay (R29.x) but signature + tick.
+
+  Color (2-tone per 252:268):
+    Light mode  drop #7A8B78  pills #223D1E
+    Dark mode   drop #4A5547  pills #f5f4f1
+    Drop stays muted (a darker neutral in dark mode) so the
+    hierarchy "drop = backdrop, pills = ink" survives both modes.
+
+  Iteration log (drop-echo direction):
+    R29       2026-05-20  drop-echo symmetric (wrong)
+    R29.1     2026-05-20  drop-echo asymmetric, wrong apex
+    R29.2     2026-05-20  3-pill drop-echo (175:4792)
+    R28.30    2026-05-24  2-pill bicolor (Figma 201:176)
+    R28.31    2026-05-24  Frame 48 monochrome variant
+    R28.32    2026-05-25  drop + anchor + tilted tick
+                          (Figma 252:268, vector data via MCP)
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1032 1273" role="img" aria-label="Droploft">
+  <style>
+    .drop { fill: #7A8B78; }
+    .ink  { fill: #223D1E; }
+    @media (prefers-color-scheme: dark) {
+      .drop { fill: #4A5547; }
+      .ink  { fill: #f5f4f1; }
+    }
+  </style>
+  <path class="drop" d="M96.9619 458.903C58.9613 526.903 -2.71032 640.301 0.0922952 816.302C2.89491 992.304 122 1139.5 187 1186C252 1232.5 340.863 1272.5 380 1272.5C440.697 1272.5 469.662 1239.13 484.831 1172.52C500 1105.9 511.782 940.903 511.782 684.614C511.782 487.117 492.644 122.459 483.816 59.1806C474.987 -4.09741 410.967 -20.5972 371.966 29.1239C306.818 112.178 134.962 390.903 96.9619 458.903Z"/>
+  <g transform="translate(641 177)">
+    <rect class="ink" width="100" height="1066" rx="50"/>
+    <path class="ink" d="M280.918 525.259C285.189 509.819 298.852 497.613 311.812 492.068C350.028 475.717 391.403 509.777 380.993 549.019L314.977 797.874C303.057 842.805 242.184 853.127 214.062 814.986C203.652 800.866 200.631 782.927 205.905 766.541L280.918 525.259Z"/>
+  </g>
+</svg>
